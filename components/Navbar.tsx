@@ -41,7 +41,7 @@ export default function Navbar() {
       <div className="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
         <Link className="flex items-center gap-3" href="/">
           <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white font-bold text-xl">
-            N
+            C
           </div>
           <span className="font-semibold text-lg text-gray-900">CCYMCR</span>
         </Link>

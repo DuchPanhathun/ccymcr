@@ -8,7 +8,7 @@ export default function Footer() {
           <div>
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white font-bold text-xl">
-                N
+                C
               </div>
               <span className="font-semibold text-lg text-white">CCYMCR</span>
             </div>

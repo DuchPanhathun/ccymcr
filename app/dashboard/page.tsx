@@ -21,7 +21,7 @@ export default async function DashboardPage() {
             <div className="flex">
               <Link href="/" className="flex items-center">
                 <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white font-bold">
-                  N
+                  C
                 </div>
                 <span className="ml-2 text-xl font-semibold text-gray-900">CCYMCR</span>
               </Link>
