@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const { title, description, badge, badge_color, link, image_url, display_order } = body;
+  const { title, description, badge, badge_color, link, image_url, display_order, author, read_time, featured, excerpt, category } = body;
 
   const { data, error } = await supabase
     .from('news_stories')
@@ -38,6 +38,11 @@ export async function POST(request: Request) {
       link,
       image_url,
       display_order,
+      author,
+      read_time,
+      featured,
+      excerpt,
+      category,
       updated_by: user.id,
     })
     .select()
@@ -60,7 +65,7 @@ export async function PUT(request: Request) {
   }
 
   const body = await request.json();
-  const { id, title, description, badge, badge_color, link, image_url } = body;
+  const { id, title, description, badge, badge_color, link, image_url, author, read_time, featured, excerpt, category } = body;
 
   const { data, error } = await supabase
     .from('news_stories')
@@ -71,6 +76,11 @@ export async function PUT(request: Request) {
       badge_color,
       link,
       image_url,
+      author,
+      read_time,
+      featured,
+      excerpt,
+      category,
       updated_at: new Date().toISOString(),
       updated_by: user.id,
     })

@@ -1,14 +1,15 @@
 import { createClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 
-export async function GET() {
+export async function GET(request: Request) {
   const supabase = await createClient();
+  const { searchParams } = new URL(request.url);
+  const page = searchParams.get('page') || 'home';
   
   const { data, error } = await supabase
     .from('hero_content')
     .select('*')
-    .order('created_at', { ascending: false })
-    .limit(1)
+    .eq('page', page)
     .single();
 
   if (error) {

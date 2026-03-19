@@ -17,9 +17,10 @@ interface HeroContent {
 
 interface EditableHeroProps {
   variant?: 'default' | 'centered' | 'split';
+  page?: string;
 }
 
-export default function EditableHero({ variant = 'default' }: EditableHeroProps) {
+export default function EditableHero({ variant = 'default', page = 'home' }: EditableHeroProps) {
   const [content, setContent] = useState<HeroContent | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -42,7 +43,7 @@ export default function EditableHero({ variant = 'default' }: EditableHeroProps)
   };
 
   const fetchHeroContent = async () => {
-    const response = await fetch('/api/hero');
+    const response = await fetch(`/api/hero?page=${page}`);
     if (response.ok) {
       const data = await response.json();
       setContent(data);
@@ -90,6 +91,162 @@ export default function EditableHero({ variant = 'default' }: EditableHeroProps)
   }
 
   const displayContent = isEditing ? editForm! : content;
+
+  if (variant === 'centered') {
+    return (
+      <section 
+        className="relative bg-gradient-to-br from-primary/10 to-secondary-green/10 overflow-hidden"
+        style={
+          displayContent.background_image
+            ? {
+                backgroundImage: `linear-gradient(rgba(15, 161, 76, 0.85), rgba(2, 129, 33, 0.85)), url(${displayContent.background_image})`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }
+            : {}
+        }
+      >
+        <div className="relative group">
+          {isAuthenticated && !isEditing && (
+            <button
+              onClick={handleEdit}
+              className="absolute top-4 right-4 z-10 p-2 bg-white rounded-full shadow-lg hover:bg-gray-100 transition-all opacity-0 group-hover:opacity-100"
+              title="Edit Hero Section"
+            >
+              <svg
+                className="w-5 h-5 text-gray-700"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                />
+              </svg>
+            </button>
+          )}
+
+          {isEditing && (
+            <div className="absolute top-4 right-4 z-10 flex gap-2">
+              <button
+                onClick={handleCancel}
+                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all"
+                disabled={isSaving}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSave}
+                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all disabled:opacity-50"
+                disabled={isSaving}
+              >
+                {isSaving ? 'Saving...' : 'Save'}
+              </button>
+            </div>
+          )}
+
+          <div className="mx-auto max-w-7xl px-6 py-24 md:py-32 text-center">
+            {isEditing ? (
+              <>
+                <textarea
+                  value={displayContent.title}
+                  onChange={(e) => setEditForm({ ...editForm!, title: e.target.value })}
+                  className="w-full text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight mb-6 leading-tight border-2 border-primary rounded-lg p-3 resize-none"
+                  rows={2}
+                />
+                <textarea
+                  value={displayContent.subtitle}
+                  onChange={(e) => setEditForm({ ...editForm!, subtitle: e.target.value })}
+                  className="w-full text-lg md:text-xl max-w-3xl mx-auto mb-10 leading-relaxed border-2 border-primary rounded-lg p-3 resize-none"
+                  rows={3}
+                />
+                {(displayContent.primary_cta_text || displayContent.secondary_cta_text) && (
+                  <div className="space-y-3 mb-8 max-w-3xl mx-auto">
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="Primary button text"
+                        value={displayContent.primary_cta_text || ''}
+                        onChange={(e) => setEditForm({ ...editForm!, primary_cta_text: e.target.value })}
+                        className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Primary button link"
+                        value={displayContent.primary_cta_href || ''}
+                        onChange={(e) => setEditForm({ ...editForm!, primary_cta_href: e.target.value })}
+                        className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="Secondary button text"
+                        value={displayContent.secondary_cta_text || ''}
+                        onChange={(e) => setEditForm({ ...editForm!, secondary_cta_text: e.target.value })}
+                        className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Secondary button link"
+                        value={displayContent.secondary_cta_href || ''}
+                        onChange={(e) => setEditForm({ ...editForm!, secondary_cta_href: e.target.value })}
+                        className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
+                      />
+                    </div>
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <h1
+                  className={`text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight mb-6 ${
+                    displayContent.background_image ? "text-white" : "text-gray-900"
+                  }`}
+                >
+                  {displayContent.title}
+                </h1>
+                <p
+                  className={`text-lg md:text-xl max-w-3xl mx-auto mb-10 leading-relaxed ${
+                    displayContent.background_image ? "text-white/95" : "text-gray-600"
+                  }`}
+                >
+                  {displayContent.subtitle}
+                </p>
+                {(displayContent.primary_cta_text || displayContent.secondary_cta_text) && (
+                  <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    {displayContent.primary_cta_text && displayContent.primary_cta_href && (
+                      <Link
+                        href={displayContent.primary_cta_href}
+                        className="inline-block px-8 py-3.5 rounded-lg bg-primary text-white font-semibold shadow-lg hover:bg-[#0d8a40] transition-all hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-secondary-blue"
+                      >
+                        {displayContent.primary_cta_text}
+                      </Link>
+                    )}
+                    {displayContent.secondary_cta_text && displayContent.secondary_cta_href && (
+                      <Link
+                        href={displayContent.secondary_cta_href}
+                        className={`inline-block px-8 py-3.5 rounded-lg border-2 font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue ${
+                          displayContent.background_image
+                            ? "border-white text-white hover:bg-white hover:text-primary"
+                            : "border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white"
+                        }`}
+                      >
+                        {displayContent.secondary_cta_text}
+                      </Link>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="bg-white relative group">

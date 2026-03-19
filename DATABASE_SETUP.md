@@ -44,6 +44,31 @@ You need to run the SQL migration files in your Supabase dashboard to create the
    - Paste into the SQL Editor
    - Click "Run" (or press Cmd/Ctrl + Enter)
 
+9. **Run Migration 007 (Update News Stories Schema)**
+   - Copy the contents of `supabase/migrations/007_update_news_stories_schema.sql`
+   - Paste into the SQL Editor
+   - Click "Run" (or press Cmd/Ctrl + Enter)
+
+10. **Run Migration 008 (Add Page to Hero Content)**
+   - Copy the contents of `supabase/migrations/008_add_page_to_hero_content.sql`
+   - Paste into the SQL Editor
+   - Click "Run" (or press Cmd/Ctrl + Enter)
+
+11. **Run Migration 009 (Create About Content)**
+   - Copy the contents of `supabase/migrations/009_create_about_content.sql`
+   - Paste into the SQL Editor
+   - Click "Run" (or press Cmd/Ctrl + Enter)
+
+12. **Run Migration 010 (Create Team Members)**
+   - Copy the contents of `supabase/migrations/010_create_team_members.sql`
+   - Paste into the SQL Editor
+   - Click "Run" (or press Cmd/Ctrl + Enter)
+
+13. **Run Migration 011 (Create Timeline Milestones)**
+   - Copy the contents of `supabase/migrations/011_create_timeline_milestones.sql`
+   - Paste into the SQL Editor
+   - Click "Run" (or press Cmd/Ctrl + Enter)
+
 ### Verify Tables Created
 
 After running the migrations, verify the tables exist:
@@ -58,6 +83,10 @@ You should see:
 - `hero_content`
 - `metrics`
 - `programs`
+- `news_stories`
+- `about_content`
+- `team_members`
+- `timeline_milestones`
 
 ### Test the Data
 
@@ -72,6 +101,18 @@ SELECT * FROM metrics ORDER BY display_order;
 
 -- Check programs
 SELECT * FROM programs ORDER BY display_order;
+
+-- Check news stories
+SELECT * FROM news_stories ORDER BY published_at DESC;
+
+-- Check about content
+SELECT * FROM about_content;
+
+-- Check team members
+SELECT * FROM team_members ORDER BY display_order;
+
+-- Check timeline milestones
+SELECT * FROM timeline_milestones ORDER BY display_order;
 ```
 
 ## Features Now Available
@@ -95,6 +136,43 @@ SELECT * FROM programs ORDER BY display_order;
 - All changes are saved to Supabase in real-time
 - Available on both homepage (`/`) and programs page (`/programs`)
 - Programs page includes category filtering that works with Supabase data
+
+### 4. Editable News Section (Full CRUD)
+- Hover over the news section when logged in to see the edit icon
+- Click to enter edit mode
+- **Add New**: Click the "Add New Story" card to create a news story
+- **Edit**: Click the edit icon on any news card to modify it
+- **Delete**: Click the delete icon on any news card to remove it
+- All changes are saved to Supabase in real-time
+- Available on both homepage (`/`) and news page (`/news`)
+
+### 5. Editable About Page Hero Section
+- Hover over the hero section on the about page when logged in to see the edit icon
+- Click to edit title and subtitle
+- Changes are saved to Supabase
+- Supports "centered" variant for the about page
+
+### 6. Editable About Content Section
+- Hover over the "Our Story" section when logged in to see the edit icon
+- Click to edit:
+  - Story eyebrow and title
+  - Three paragraphs of story content
+  - Our Approach card (title and description)
+  - Our Values card (title and description)
+  - Our Impact card (title and description)
+- All changes are saved to Supabase
+
+### 7. Editable Team Members Section (Full CRUD)
+- Hover over the team section on the about page when logged in to see the edit icon
+- Click to enter edit mode
+- **Add New**: Click the "Add New Team Member" card to create a team member
+- **Edit**: Click the edit icon on any team member card to modify:
+  - Name, role, bio
+  - Image URL
+  - LinkedIn, Twitter, Email links
+  - Display order
+- **Delete**: Click the delete icon on any team member card to remove it
+- All changes are saved to Supabase in real-time
 
 ### Authentication Required
 - Only authenticated users can see the edit icons
