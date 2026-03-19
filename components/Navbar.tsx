@@ -1,10 +1,40 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { createClient } from "@/lib/supabase/client";
+import type { User } from "@supabase/supabase-js";
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const supabase = createClient();
+
+  useEffect(() => {
+    const getUser = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      setUser(user);
+      setLoading(false);
+    };
+
+    getUser();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, [supabase.auth]);
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    window.location.href = "/";
+  };
 
   return (
     <header className="bg-white shadow-sm sticky top-0 z-50">
@@ -41,12 +71,22 @@ export default function Navbar() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <Link
-            className="hidden md:inline-block px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium hover:border-secondary-blue hover:text-secondary-blue transition-colors focus:outline-none focus:ring-2 focus:ring-secondary-blue"
-            href="/volunteer"
-          >
-            Volunteer
-          </Link>
+          {!loading && user && (
+            <>
+              <Link
+                href="/dashboard"
+                className="hidden md:inline-block px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-700 hover:border-secondary-blue hover:text-secondary-blue transition-colors focus:outline-none focus:ring-2 focus:ring-secondary-blue"
+              >
+                Dashboard
+              </Link>
+              <button
+                onClick={handleSignOut}
+                className="hidden md:inline-block px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:text-gray-900"
+              >
+                Sign Out
+              </button>
+            </>
+          )}
           <Link
             className="inline-block px-6 py-2.5 rounded-lg bg-primary text-white font-semibold shadow-sm hover:bg-[#0d8a40] transition-colors focus:outline-none focus:ring-2 focus:ring-secondary-blue"
             href="/donate"
@@ -113,6 +153,21 @@ export default function Navbar() {
             <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/reports">
               Annual Reports
             </Link>
+            <div className="border-t border-gray-200 pt-3 mt-3">
+              {user && (
+                <>
+                  <Link className="text-gray-700 hover:text-secondary-blue py-2 block" href="/dashboard">
+                    Dashboard
+                  </Link>
+                  <button
+                    onClick={handleSignOut}
+                    className="text-gray-700 hover:text-secondary-blue py-2 block text-left w-full"
+                  >
+                    Sign Out
+                  </button>
+                </>
+              )}
+            </div>
           </nav>
         </div>
       )}
