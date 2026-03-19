@@ -1,15 +1,27 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  
+  /* Primary Color */
+  --color-primary: #0fa14c;
+  
+  /* Secondary Colors */
+  --color-secondary-red: #E50000;
+  --color-secondary-orange: #FF8D00;
+  --color-secondary-green: #028121;
+  --color-secondary-blue: #004cff;
+  --color-secondary-white: #ffffff;
+  
+  /* Background and Foreground */
+  --color-background: #ffffff;
+  --color-foreground: #171717;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
