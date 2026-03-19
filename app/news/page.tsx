@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { createBrowserClient } from '@supabase/ssr';
-import Hero from "@/components/Hero";
+import EditableHero from "@/components/EditableHero";
+import EditablePressItems from "@/components/EditablePressItems";
 import SectionHeading from "@/components/SectionHeading";
 import Link from "next/link";
 
@@ -186,10 +187,9 @@ export default function NewsPage() {
   if (!mounted) {
     return (
       <>
-        <Hero
+        <EditableHero
           variant="centered"
-          title="News, Stories & Impact"
-          subtitle="Read about the lives we're transforming, the communities we're serving, and the lasting change we're creating together."
+          page="news"
         />
         <section className="py-20 bg-white">
           <div className="mx-auto max-w-7xl px-6">
@@ -204,10 +204,9 @@ export default function NewsPage() {
 
   return (
     <>
-      <Hero
+      <EditableHero
         variant="centered"
-        title="News, Stories & Impact"
-        subtitle="Read about the lives we're transforming, the communities we're serving, and the lasting change we're creating together."
+        page="news"
       />
 
       <section className="py-20 bg-white relative group">
@@ -578,58 +577,7 @@ export default function NewsPage() {
         </div>
       </section>
 
-      <section className="py-20 bg-white">
-        <div className="mx-auto max-w-7xl px-6">
-          <SectionHeading eyebrow="Media" title="In the Press" subtitle="Recent media coverage and press releases." />
-          <div className="max-w-4xl mx-auto space-y-6">
-            {[
-              {
-                outlet: "Global Development Journal",
-                title: "NGO Impact Ranked Top 10 for Transparency",
-                date: "March 2026",
-                link: "#",
-              },
-              {
-                outlet: "International Herald",
-                title: "How One Organization is Transforming Education in Rural Africa",
-                date: "February 2026",
-                link: "#",
-              },
-              {
-                outlet: "Philanthropy Today",
-                title: "Microfinance Programs Show 85% Success Rate",
-                date: "January 2026",
-                link: "#",
-              },
-              {
-                outlet: "Tech for Good Magazine",
-                title: "Digital Literacy Programs Bridge the Technology Gap",
-                date: "December 2025",
-                link: "#",
-              },
-            ].map((press, index) => (
-              <a
-                key={index}
-                href={press.link}
-                className="block p-6 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors group"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1">
-                    <span className="text-sm font-semibold text-primary mb-2 block">{press.outlet}</span>
-                    <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-primary transition-colors">
-                      {press.title}
-                    </h3>
-                    <span className="text-sm text-gray-500">{press.date}</span>
-                  </div>
-                  <svg className="w-5 h-5 text-gray-400 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
+      <EditablePressItems />
     </>
   );
 }
