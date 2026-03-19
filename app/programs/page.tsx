@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { createBrowserClient } from '@supabase/ssr';
-import Hero from "@/components/Hero";
+import EditableHero from "@/components/EditableHero";
+import EditableProgramsApproach from "@/components/EditableProgramsApproach";
 import SectionHeading from "@/components/SectionHeading";
 import Card from "@/components/Card";
 
@@ -265,11 +266,9 @@ export default function ProgramsPage() {
 
   return (
     <>
-      <Hero
+      <EditableHero
         variant="centered"
-        title="Our Programs & Projects"
-        subtitle="Sustainable, community-driven initiatives addressing the root causes of poverty and inequality across the globe."
-        primaryCTA={{ text: "Support Our Work", href: "/donate" }}
+        page="programs"
       />
 
       <section className="py-20 bg-white relative group">
@@ -651,76 +650,7 @@ export default function ProgramsPage() {
         </div>
       )}
 
-      <section className="py-20 bg-gray-50">
-        <div className="mx-auto max-w-7xl px-6">
-          <SectionHeading
-            eyebrow="Our Approach"
-            title="How We Implement Programs"
-            subtitle="Every program follows our proven methodology for sustainable impact."
-          />
-          <div className="grid md:grid-cols-4 gap-8">
-            <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-primary text-white font-bold text-2xl flex items-center justify-center mx-auto mb-4">
-                1
-              </div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2">Community Assessment</h3>
-              <p className="text-gray-600 text-sm leading-relaxed">
-                We listen to local needs and work with community leaders to identify priorities.
-              </p>
-            </div>
-            <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-primary text-white font-bold text-2xl flex items-center justify-center mx-auto mb-4">
-                2
-              </div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2">Co-Design Solutions</h3>
-              <p className="text-gray-600 text-sm leading-relaxed">
-                Together with local partners, we design culturally appropriate and sustainable programs.
-              </p>
-            </div>
-            <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-primary text-white font-bold text-2xl flex items-center justify-center mx-auto mb-4">
-                3
-              </div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2">Implementation & Training</h3>
-              <p className="text-gray-600 text-sm leading-relaxed">
-                We provide resources and training, empowering local teams to lead implementation.
-              </p>
-            </div>
-            <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-primary text-white font-bold text-2xl flex items-center justify-center mx-auto mb-4">
-                4
-              </div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2">Monitor & Sustain</h3>
-              <p className="text-gray-600 text-sm leading-relaxed">
-                Ongoing evaluation and community ownership ensure long-term success and impact.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-20 bg-primary text-white">
-        <div className="mx-auto max-w-7xl px-6 text-center">
-          <h2 className="text-3xl md:text-4xl font-extrabold mb-6">Support a Program Today</h2>
-          <p className="text-lg mb-10 max-w-2xl mx-auto opacity-95">
-            Your donation directly funds these life-changing programs. Choose a cause close to your heart and make a difference.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href="/donate"
-              className="inline-block px-8 py-3.5 rounded-lg bg-white text-primary font-semibold shadow-lg hover:shadow-xl transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue"
-            >
-              Donate Now
-            </a>
-            <a
-              href="/impact"
-              className="inline-block px-8 py-3.5 rounded-lg border-2 border-white text-white font-semibold hover:bg-white hover:text-primary transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue"
-            >
-              See Our Impact
-            </a>
-          </div>
-        </div>
-      </section>
+      <EditableProgramsApproach />
     </>
   );
 }
