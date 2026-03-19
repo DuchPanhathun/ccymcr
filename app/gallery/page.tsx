@@ -1,40 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import EditableHero from "@/components/EditableHero";
+import EditableGallery from "@/components/EditableGallery";
 import SectionHeading from "@/components/SectionHeading";
 
 export default function GalleryPage() {
-  const [activeFilter, setActiveFilter] = useState("all");
-
-  const filters = [
-    { id: "all", label: "All" },
-    { id: "education", label: "Education" },
-    { id: "healthcare", label: "Healthcare" },
-    { id: "water", label: "Water Projects" },
-    { id: "community", label: "Community" },
-    { id: "events", label: "Events" },
-  ];
-
-  const galleryItems = Array.from({ length: 24 }, (_, i) => ({
-    id: i + 1,
-    category: ["education", "healthcare", "water", "community", "events"][i % 5],
-    caption: [
-      "Children in newly built classroom",
-      "Mobile clinic serving rural village",
-      "Community well installation",
-      "Women's cooperative meeting",
-      "Annual fundraising gala",
-      "Teacher training workshop",
-      "Healthcare worker with patient",
-      "Clean water celebration",
-      "Youth skills program",
-      "Volunteer appreciation event",
-    ][i % 10],
-  }));
-
-  const filteredItems = activeFilter === "all" ? galleryItems : galleryItems.filter((item) => item.category === activeFilter);
-
   return (
     <>
       <EditableHero
@@ -42,46 +12,7 @@ export default function GalleryPage() {
         page="gallery"
       />
 
-      <section className="py-20 bg-white">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="flex flex-wrap gap-3 justify-center mb-12">
-            {filters.map((filter) => (
-              <button
-                key={filter.id}
-                onClick={() => setActiveFilter(filter.id)}
-                className={`px-6 py-2.5 rounded-full font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue ${
-                  activeFilter === filter.id
-                    ? "bg-primary text-white shadow-lg"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                }`}
-              >
-                {filter.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="mb-8 text-center">
-            <p className="text-gray-600">
-              Showing <span className="font-semibold text-gray-900">{filteredItems.length}</span> photos
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {filteredItems.map((item) => (
-              <button
-                key={item.id}
-                className="group relative aspect-square rounded-xl overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200 hover:shadow-xl transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue"
-              >
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-secondary-green/20 group-hover:scale-110 transition-transform duration-300" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                <div className="absolute bottom-0 left-0 right-0 p-4 text-white text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-                  {item.caption}
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
+      <EditableGallery />
 
       <section className="py-20 bg-gray-50">
         <div className="mx-auto max-w-7xl px-6">
