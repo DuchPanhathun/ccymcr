@@ -157,8 +157,8 @@ export default function VolunteerPage() {
                 </div>
               </div>
               <p className="text-gray-600 leading-relaxed italic">
-                "Teaching in rural Peru was life-changing. The kids were so eager to learn, and seeing their progress over six
-                months made every challenge worth it. I came to give, but I received so much more."
+                Teaching in rural Peru was life-changing. The kids were so eager to learn, and seeing their progress over six
+                months made every challenge worth it. I came to give, but I received so much more.
               </p>
             </div>
             <div className="bg-white p-8 rounded-xl shadow-md">
@@ -170,8 +170,8 @@ export default function VolunteerPage() {
                 </div>
               </div>
               <p className="text-gray-600 leading-relaxed italic">
-                "Running the mobile clinic in remote villages showed me medicine at its purest. We saved lives with basic care.
-                The gratitude and resilience of the communities inspired me every day."
+                Running the mobile clinic in remote villages showed me medicine at its purest. We saved lives with basic care.
+                The gratitude and resilience of the communities inspired me every day.
               </p>
             </div>
             <div className="bg-white p-8 rounded-xl shadow-md">
@@ -183,8 +183,8 @@ export default function VolunteerPage() {
                 </div>
               </div>
               <p className="text-gray-600 leading-relaxed italic">
-                "As a remote volunteer, I helped with social media and translation. It's amazing how much impact you can have from
-                home. I'm now part of a global community working toward the same goals."
+                As a remote volunteer, I helped with social media and translation. It&apos;s amazing how much impact you can have from
+                home. I&apos;m now part of a global community working toward the same goals.
               </p>
             </div>
           </div>
@@ -336,7 +336,7 @@ export default function VolunteerPage() {
             </button>
 
             <p className="text-sm text-gray-500 text-center mt-4">
-              We'll review your application and contact you within 1-2 weeks to discuss next steps.
+              We&apos;ll review your application and contact you within 1-2 weeks to discuss next steps.
             </p>
           </form>
         </div>
@@ -377,7 +377,7 @@ export default function VolunteerPage() {
                 </svg>
               </summary>
               <p className="text-gray-600 mt-4 leading-relaxed">
-                For on-site volunteers, we typically cover accommodation and meals, but travel costs are usually the volunteer's
+                For on-site volunteers, we typically cover accommodation and meals, but travel costs are usually the volunteer&apos;s
                 responsibility. We can help with fundraising and some grants may be available for longer commitments.
               </p>
             </details>
@@ -402,7 +402,7 @@ export default function VolunteerPage() {
 
             <details className="bg-white rounded-xl p-6 shadow-md group">
               <summary className="font-bold text-gray-900 cursor-pointer list-none flex items-center justify-between">
-                What's the application process?
+                What&apos;s the application process?
                 <svg
                   className="w-5 h-5 text-gray-500 group-open:rotate-180 transition-transform"
                   fill="none"
@@ -413,7 +413,7 @@ export default function VolunteerPage() {
                 </svg>
               </summary>
               <p className="text-gray-600 mt-4 leading-relaxed">
-                After submitting your application, we'll review it within 1-2 weeks. If there's a good match, we'll schedule an
+                After submitting your application, we&apos;ll review it within 1-2 weeks. If there&apos;s a good match, we&apos;ll schedule an
                 interview (video call). Successful applicants receive training materials and pre-departure orientation before
                 starting.
               </p>

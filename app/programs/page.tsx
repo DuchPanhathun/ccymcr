@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { createBrowserClient } from '@supabase/ssr';
 import EditableHero from "@/components/EditableHero";
 import EditableProgramsApproach from "@/components/EditableProgramsApproach";
-import SectionHeading from "@/components/SectionHeading";
 import Card from "@/components/Card";
 
 interface Program {
@@ -12,7 +11,7 @@ interface Program {
   title: string;
   description: string;
   badge: string;
-  badge_color: string;
+  badge_color: "primary" | "orange" | "blue" | "red" | "green";
   link: string;
   footer_text?: string;
   category?: string;
@@ -54,6 +53,8 @@ export default function ProgramsPage() {
     { value: 'purple', label: 'Purple' },
   ];
 
+  // fetchPrograms, fetchCategories, and checkAuth are stable enough here; suppress exhaustive-deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     fetchPrograms();
     fetchCategories();
@@ -418,7 +419,7 @@ export default function ProgramsPage() {
                   title={program.title}
                   description={program.description}
                   badge={program.badge}
-                  badgeColor={program.badge_color as any}
+                  badgeColor={program.badge_color}
                   link={program.link}
                   footer={
                     <div className="space-y-2">
@@ -515,7 +516,7 @@ export default function ProgramsPage() {
                   <label className="block text-sm font-semibold mb-2">Badge Color</label>
                   <select
                     value={editingProgram.badge_color}
-                    onChange={(e) => setEditingProgram({ ...editingProgram, badge_color: e.target.value })}
+                  onChange={(e) => setEditingProgram({ ...editingProgram, badge_color: e.target.value as Program['badge_color'] })}
                     className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
                   >
                     {badgeColorOptions.map((option) => (

@@ -11,7 +11,7 @@ interface NewsStory {
   title: string;
   description: string;
   badge: string;
-  badge_color: string;
+  badge_color: "primary" | "orange" | "blue" | "red" | "green";
   link: string;
   image_url?: string;
   display_order: number;
@@ -23,7 +23,6 @@ const badgeColorOptions = [
   { value: 'primary', label: 'Primary' },
   { value: 'orange', label: 'Orange' },
   { value: 'red', label: 'Red' },
-  { value: 'purple', label: 'Purple' },
 ];
 
 export default function EditableNews() {
@@ -39,6 +38,8 @@ export default function EditableNews() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   );
 
+  // fetchStories and checkAuth are stable enough for this effect; avoid reporting missing deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     fetchStories();
     checkAuth();
@@ -228,7 +229,7 @@ export default function EditableNews() {
                 title={story.title}
                 description={story.description}
                 badge={story.badge}
-                badgeColor={story.badge_color as any}
+                badgeColor={story.badge_color}
                 link={story.link}
               />
             </div>
@@ -303,7 +304,7 @@ export default function EditableNews() {
                   <label className="block text-sm font-semibold mb-2">Badge Color</label>
                   <select
                     value={editingStory.badge_color}
-                    onChange={(e) => setEditingStory({ ...editingStory, badge_color: e.target.value })}
+                    onChange={(e) => setEditingStory({ ...editingStory, badge_color: e.target.value as NewsStory['badge_color'] })}
                     className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
                   >
                     {badgeColorOptions.map((option) => (

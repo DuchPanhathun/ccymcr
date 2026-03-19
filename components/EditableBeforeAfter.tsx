@@ -17,7 +17,7 @@ interface BeforeAfterCard {
   title: string;
   description: string;
   badge: string;
-  badge_color: string;
+  badge_color: "primary" | "orange" | "blue" | "red" | "green";
   display_order: number;
 }
 
@@ -270,6 +270,7 @@ export default function EditableBeforeAfter() {
                       onChange={(e) => updateCard(index, 'badge_color', e.target.value)}
                       className="w-full px-3 py-2 border-2 border-primary rounded-lg"
                     >
+                      <option value="primary">Primary</option>
                       <option value="green">Green</option>
                       <option value="blue">Blue</option>
                       <option value="orange">Orange</option>

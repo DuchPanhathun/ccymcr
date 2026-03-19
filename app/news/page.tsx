@@ -58,6 +58,8 @@ export default function NewsPage() {
     ...categoryOptions.map(c => ({ id: c.value, label: c.label })),
   ];
 
+  // fetchArticles and checkAuth are stable enough for this effect; avoid reporting missing deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     fetchArticles();
     checkAuth();

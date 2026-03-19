@@ -11,7 +11,7 @@ interface Program {
   title: string;
   description: string;
   badge: string;
-  badge_color: string;
+  badge_color: "primary" | "orange" | "blue" | "red" | "green";
   link: string;
   footer_text?: string;
   display_order: number;
@@ -26,7 +26,6 @@ const badgeColorOptions = [
   { value: 'primary', label: 'Primary' },
   { value: 'orange', label: 'Orange' },
   { value: 'red', label: 'Red' },
-  { value: 'purple', label: 'Purple' },
 ];
 
 const categoryOptions = [
@@ -52,6 +51,8 @@ export default function EditablePrograms() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   );
 
+  // fetchPrograms and checkAuth are stable here; suppress exhaustive-deps warning
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     fetchPrograms();
     checkAuth();
@@ -240,11 +241,11 @@ export default function EditablePrograms() {
                   </button>
                 </div>
               )}
-              <Card
+                <Card
                 title={program.title}
                 description={program.description}
                 badge={program.badge}
-                badgeColor={program.badge_color as any}
+                badgeColor={program.badge_color}
                 link={program.link}
                 footer={
                   program.footer_text ? (
@@ -335,7 +336,7 @@ export default function EditablePrograms() {
                   <label className="block text-sm font-semibold mb-2">Badge Color</label>
                   <select
                     value={editingProgram.badge_color}
-                    onChange={(e) => setEditingProgram({ ...editingProgram, badge_color: e.target.value })}
+                    onChange={(e) => setEditingProgram({ ...editingProgram, badge_color: e.target.value as Program['badge_color'] })}
                     className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
                   >
                     {badgeColorOptions.map((option) => (

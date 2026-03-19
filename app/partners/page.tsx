@@ -241,7 +241,7 @@ export default function PartnersPage() {
           <div className="max-w-3xl mx-auto bg-primary/5 border border-primary/20 rounded-2xl p-8 text-center">
             <h3 className="text-2xl font-bold text-gray-900 mb-4">Ready to Partner With Us?</h3>
             <p className="text-gray-600 mb-6">
-              Let's discuss how we can work together to create lasting impact. Our partnerships team will connect with you to
+              Let&apos;s discuss how we can work together to create lasting impact. Our partnerships team will connect with you to
               explore opportunities.
             </p>
             <a

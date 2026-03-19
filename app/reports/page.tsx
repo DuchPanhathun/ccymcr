@@ -295,7 +295,7 @@ export default function ReportsPage() {
         <div className="mx-auto max-w-4xl px-6 text-center">
           <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-6">Request Paper Copies</h2>
           <p className="text-lg text-gray-600 mb-8">
-            Need a printed copy of our annual report or financial statements? We're happy to mail them to you free of charge.
+            Need a printed copy of our annual report or financial statements? We&apos;re happy to mail them to you free of charge.
           </p>
           <a
             href="/contact"

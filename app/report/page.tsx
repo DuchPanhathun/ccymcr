@@ -19,9 +19,11 @@ export default function ReportPage() {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [caseRef, setCaseRef] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setCaseRef(`RC-${Date.now()}`);
     setSubmitted(true);
   };
 
@@ -40,7 +42,7 @@ export default function ReportPage() {
             hours. If you provided contact information, we will reach out if we need additional details.
           </p>
           <p className="text-sm text-gray-500 mb-8">
-            Case Reference Number: <span className="font-mono font-semibold text-gray-900">RC-{Date.now()}</span>
+            Case Reference Number: <span className="font-mono font-semibold text-gray-900">{caseRef}</span>
           </p>
           <button
             onClick={() => setSubmitted(false)}

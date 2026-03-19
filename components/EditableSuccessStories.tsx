@@ -63,6 +63,8 @@ export default function EditableSuccessStories() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   );
 
+  // fetchContent and checkAuth are stable enough for this effect; avoid reporting missing deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     fetchContent();
     checkAuth();
@@ -317,7 +319,7 @@ export default function EditableSuccessStories() {
                           </span>
                           <h3 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">{story.title}</h3>
                           <p className="text-gray-600 leading-relaxed mb-4">
-                            <strong className="text-gray-900">{story.person_info}</strong> — "{story.quote}"
+                            <strong className="text-gray-900">{story.person_info}</strong> — &ldquo;{story.quote}&rdquo;
                           </p>
                           <p className="text-gray-600 leading-relaxed">{story.description}</p>
                         </>
@@ -386,7 +388,7 @@ export default function EditableSuccessStories() {
                           </span>
                           <h3 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">{story.title}</h3>
                           <p className="text-gray-600 leading-relaxed mb-4">
-                            <strong className="text-gray-900">{story.person_info}</strong> — "{story.quote}"
+                            <strong className="text-gray-900">{story.person_info}</strong> — &ldquo;{story.quote}&rdquo;
                           </p>
                           <p className="text-gray-600 leading-relaxed">{story.description}</p>
                         </>

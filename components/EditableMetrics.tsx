@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactElement } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
 import MetricCounter from './MetricCounter';
 
@@ -13,7 +13,7 @@ interface Metric {
   display_order: number;
 }
 
-const iconMap: Record<string, JSX.Element> = {
+const iconMap: Record<string, ReactElement> = {
   users: (
     <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path

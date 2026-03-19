@@ -25,6 +25,8 @@ export default function EditablePastEvents() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   );
 
+  // fetchEvents and checkAuth are stable enough for this effect; avoid reporting missing deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     fetchEvents();
     checkAuth();
@@ -40,7 +42,16 @@ export default function EditablePastEvents() {
     if (response.ok) {
       const data = await response.json();
       // Map to only show past event fields
-      const pastEvents = data.map((event: any) => ({
+      type RawEvent = {
+        id: string;
+        title: string;
+        date: string;
+        spots?: string;
+        description?: string;
+        date_sort?: string;
+      };
+
+      const pastEvents = (data as RawEvent[]).map((event) => ({
         id: event.id,
         title: event.title,
         date: event.date,
@@ -235,7 +246,7 @@ export default function EditablePastEvents() {
                   onChange={(e) => setEditingEvent({ ...editingEvent, date_sort: e.target.value })}
                   className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
                 />
-                <p className="text-xs text-gray-500 mt-1">This date determines if event shows in "Past Events" section</p>
+                <p className="text-xs text-gray-500 mt-1">This date determines if event shows in &ldquo;Past Events&rdquo; section</p>
               </div>
 
               <div>

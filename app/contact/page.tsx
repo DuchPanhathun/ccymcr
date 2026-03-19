@@ -31,7 +31,7 @@ export default function ContactPage() {
           </div>
           <h2 className="text-3xl font-bold text-gray-900 mb-4">Message Sent Successfully</h2>
           <p className="text-gray-600 mb-8">
-            Thank you for contacting us! We'll get back to you within 1-2 business days.
+            Thank you for contacting us! We&apos;ll get back to you within 1-2 business days.
           </p>
           <button
             onClick={() => setSubmitted(false)}
