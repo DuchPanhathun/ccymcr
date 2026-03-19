@@ -122,7 +122,7 @@ export default function DonatePage() {
                       className="mt-1 w-4 h-4 text-primary border-gray-300 rounded focus:ring-secondary-blue"
                     />
                     <span className="text-sm text-gray-600">
-                      I would like to receive updates about the impact of my donation and news about NGO Impact programs.
+                      I would like to receive updates about the impact of my donation and news about CCYMCR programs.
                     </span>
                   </label>
                 </div>
@@ -239,7 +239,7 @@ export default function DonatePage() {
                   <div>
                     <h4 className="font-bold text-gray-900 mb-2">Tax Deductible</h4>
                     <p className="text-gray-600 text-sm">
-                      NGO Impact is a registered 501(c)(3) nonprofit. Your donation is tax-deductible to the fullest extent of the
+                      CCYMCR is a registered 501(c)(3) nonprofit. Your donation is tax-deductible to the fullest extent of the
                       law. Tax ID: XX-XXXXXXX
                     </p>
                   </div>

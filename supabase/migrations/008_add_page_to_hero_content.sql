@@ -18,7 +18,7 @@ INSERT INTO hero_content (
   secondary_cta_href
 ) VALUES (
   'about',
-  'About NGO Impact',
+  'About CCYMCR',
   'We believe in the power of communities to create lasting change. Since 2005, we''ve partnered with local leaders, volunteers, and donors to address the world''s most pressing challenges.',
   NULL,
   NULL,

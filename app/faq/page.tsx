@@ -20,9 +20,9 @@ export default function FAQPage() {
   const faqs = [
     {
       category: "general",
-      question: "What does NGO Impact do?",
+      question: "What does CCYMCR do?",
       answer:
-        "NGO Impact is a global non-profit organization working to address poverty and inequality through sustainable programs in education, healthcare, water access, women's empowerment, and environmental conservation. We partner with local communities in 35 countries to create lasting positive change.",
+        "CCYMCR is a global non-profit organization working to address poverty and inequality through sustainable programs in education, healthcare, water access, women's empowerment, and environmental conservation. We partner with local communities in 35 countries to create lasting positive change.",
     },
     {
       category: "general",
@@ -32,7 +32,7 @@ export default function FAQPage() {
     },
     {
       category: "general",
-      question: "How is NGO Impact funded?",
+      question: "How is CCYMCR funded?",
       answer:
         "We're funded through individual donations, corporate partnerships, foundation grants, and institutional funding from organizations like the UN and World Bank. We maintain a 95% program efficiency ratio, meaning 95 cents of every dollar goes directly to programs.",
     },
@@ -46,7 +46,7 @@ export default function FAQPage() {
       category: "donations",
       question: "Are donations tax-deductible?",
       answer:
-        "Yes! NGO Impact is a registered 501(c)(3) nonprofit organization. All donations are tax-deductible to the fullest extent permitted by law. You'll receive a receipt for tax purposes after every donation. Our Tax ID is XX-XXXXXXX.",
+        "Yes! CCYMCR is a registered 501(c)(3) nonprofit organization. All donations are tax-deductible to the fullest extent permitted by law. You'll receive a receipt for tax purposes after every donation. Our Tax ID is XX-XXXXXXX.",
     },
     {
       category: "donations",

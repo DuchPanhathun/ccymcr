@@ -23,7 +23,7 @@ export default async function DashboardPage() {
                 <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white font-bold">
                   N
                 </div>
-                <span className="ml-2 text-xl font-semibold text-gray-900">NGO Impact</span>
+                <span className="ml-2 text-xl font-semibold text-gray-900">CCYMCR</span>
               </Link>
             </div>
             <div className="flex items-center gap-4">

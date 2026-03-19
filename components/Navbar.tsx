@@ -43,7 +43,7 @@ export default function Navbar() {
           <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white font-bold text-xl">
             N
           </div>
-          <span className="font-semibold text-lg text-gray-900">NGO Impact</span>
+          <span className="font-semibold text-lg text-gray-900">CCYMCR</span>
         </Link>
 
         <nav className="hidden lg:flex gap-6 items-center">

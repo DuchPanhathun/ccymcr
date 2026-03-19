@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Hero from "@/components/Hero";
+import EditableHero from "@/components/EditableHero";
 import SectionHeading from "@/components/SectionHeading";
 
 export default function GalleryPage() {
@@ -37,10 +37,9 @@ export default function GalleryPage() {
 
   return (
     <>
-      <Hero
+      <EditableHero
         variant="centered"
-        title="Photo & Video Gallery"
-        subtitle="Visual stories from the field. See the faces and places behind our impact."
+        page="gallery"
       />
 
       <section className="py-20 bg-white">

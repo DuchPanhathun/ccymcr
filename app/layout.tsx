@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NGO Impact - Empowering Communities",
+  title: "CCYMCR - Empowering Communities",
   description: "Creating lasting change through sustainable programs and dedicated service",
 };
 

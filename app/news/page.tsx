@@ -99,7 +99,7 @@ export default function NewsPage() {
       badge_color: 'blue',
       link: '/news/',
       image_url: '',
-      author: 'NGO Impact Team',
+      author: 'CCYMCR Team',
       read_time: '5 min read',
       featured: false,
       excerpt: '',

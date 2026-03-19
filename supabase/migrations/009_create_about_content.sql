@@ -55,7 +55,7 @@ INSERT INTO about_content (
 ) VALUES (
   'Our Story',
   'Building a Better Future Together',
-  'Founded in 2005, NGO Impact began with a simple mission: to empower communities through sustainable programs that address the root causes of poverty and inequality.',
+  'Founded in 2005, CCYMCR began with a simple mission: to empower communities through sustainable programs that address the root causes of poverty and inequality.',
   'What started as a small education initiative in rural Kenya has grown into a global movement, working across 35 countries with over 5,000 dedicated volunteers and staff members.',
   'Our approach is built on partnership and respect. We work alongside local communities, listening to their needs and co-creating solutions that are culturally appropriate, environmentally sustainable, and economically viable.',
   'Our Approach',

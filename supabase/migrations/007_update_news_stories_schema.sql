@@ -8,7 +8,7 @@ ADD COLUMN IF NOT EXISTS category TEXT;
 
 -- Update existing news stories with default values
 UPDATE news_stories SET 
-  author = 'NGO Impact Team',
+  author = 'CCYMCR Team',
   read_time = '5 min read',
   featured = false,
   excerpt = description,

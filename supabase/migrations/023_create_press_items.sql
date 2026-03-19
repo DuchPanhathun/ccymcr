@@ -41,7 +41,7 @@ CREATE POLICY "Authenticated users can delete press items"
 
 -- Insert default press items
 INSERT INTO press_items (outlet, title, date, link, display_order) VALUES
-  ('Global Development Journal', 'NGO Impact Ranked Top 10 for Transparency', 'March 2026', '#', 1),
+  ('Global Development Journal', 'CCYMCR Ranked Top 10 for Transparency', 'March 2026', '#', 1),
   ('International Herald', 'How One Organization is Transforming Education in Rural Africa', 'February 2026', '#', 2),
   ('Philanthropy Today', 'Microfinance Programs Show 85% Success Rate', 'January 2026', '#', 3),
   ('Tech for Good Magazine', 'Digital Literacy Programs Bridge the Technology Gap', 'December 2025', '#', 4);

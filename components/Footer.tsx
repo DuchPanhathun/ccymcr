@@ -10,7 +10,7 @@ export default function Footer() {
               <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white font-bold text-xl">
                 N
               </div>
-              <span className="font-semibold text-lg text-white">NGO Impact</span>
+              <span className="font-semibold text-lg text-white">CCYMCR</span>
             </div>
             <p className="text-sm leading-relaxed mb-4">
               Empowering communities and creating lasting change through sustainable programs and dedicated service.
@@ -168,7 +168,7 @@ export default function Footer() {
 
         <div className="border-t border-gray-800 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
-            <p>&copy; 2026 NGO Impact. All rights reserved.</p>
+            <p>&copy; 2026 CCYMCR. All rights reserved.</p>
             <div className="flex gap-6">
               <Link href="/privacy" className="hover:text-primary transition-colors">
                 Privacy Policy
