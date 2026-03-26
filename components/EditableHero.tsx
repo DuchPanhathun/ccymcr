@@ -9,10 +9,14 @@ interface HeroContent {
   id: string;
   title: string;
   subtitle: string;
+  title_km?: string;
+  subtitle_km?: string;
   primary_cta_text?: string;
   primary_cta_href?: string;
+  primary_cta_text_km?: string;
   secondary_cta_text?: string;
   secondary_cta_href?: string;
+  secondary_cta_text_km?: string;
   background_image?: string;
   background_images?: string[];
   hero_image?: string;
@@ -31,6 +35,12 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
   const [editForm, setEditForm] = useState<HeroContent | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [language, setLanguage] = useState<"en" | "km">(() => {
+    if (typeof window !== 'undefined') {
+      return (localStorage.getItem("language") as "en" | "km") || "en";
+    }
+    return "en";
+  });
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -40,6 +50,13 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
   useEffect(() => {
     fetchHeroContent();
     checkAuth();
+
+    const handleLanguageChange = (e: CustomEvent) => {
+      setLanguage(e.detail);
+    };
+    
+    window.addEventListener("languageChange", handleLanguageChange as EventListener);
+    return () => window.removeEventListener("languageChange", handleLanguageChange as EventListener);
   }, []);
 
   useEffect(() => {
@@ -264,7 +281,7 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
                   className="w-full h-full object-cover"
                   loading={index === 0 ? "eager" : "lazy"}
                 />
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/85 to-secondary-green/85" />
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/85 to-secondary-green/10" />
               </div>
             ))}
           </div>
@@ -325,54 +342,100 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
           <div className="mx-auto max-w-7xl px-6 py-24 md:py-32 text-center">
             {isEditing ? (
               <>
-                <textarea
-                  value={displayContent.title}
-                  onChange={(e) => setEditForm({ ...editForm!, title: e.target.value })}
-                  className="w-full text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight mb-6 leading-tight border-2 border-primary rounded-lg p-3 resize-none"
-                  rows={2}
-                />
-                <textarea
-                  value={displayContent.subtitle}
-                  onChange={(e) => setEditForm({ ...editForm!, subtitle: e.target.value })}
-                  className="w-full text-lg md:text-xl max-w-3xl mx-auto mb-10 leading-relaxed border-2 border-primary rounded-lg p-3 resize-none"
-                  rows={3}
-                />
-                {(displayContent.primary_cta_text || displayContent.secondary_cta_text) && (
-                  <div className="space-y-3 mb-8 max-w-3xl mx-auto">
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        placeholder="Primary button text"
-                        value={displayContent.primary_cta_text || ''}
-                        onChange={(e) => setEditForm({ ...editForm!, primary_cta_text: e.target.value })}
-                        className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Primary button link"
-                        value={displayContent.primary_cta_href || ''}
-                        onChange={(e) => setEditForm({ ...editForm!, primary_cta_href: e.target.value })}
-                        className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
-                      />
+                <div className="max-w-3xl mx-auto bg-white/95 backdrop-blur-sm rounded-xl p-6 shadow-xl mb-6">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">🇺🇸 English Content</h3>
+                  <textarea
+                    value={displayContent.title}
+                    onChange={(e) => setEditForm({ ...editForm!, title: e.target.value })}
+                    placeholder="Title (English)"
+                    className="w-full text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight mb-4 leading-tight border-2 border-primary rounded-lg p-3 resize-none"
+                    rows={2}
+                  />
+                  <textarea
+                    value={displayContent.subtitle}
+                    onChange={(e) => setEditForm({ ...editForm!, subtitle: e.target.value })}
+                    placeholder="Subtitle (English)"
+                    className="w-full text-lg md:text-xl mb-4 leading-relaxed border-2 border-primary rounded-lg p-3 resize-none"
+                    rows={3}
+                  />
+                  {(displayContent.primary_cta_text || displayContent.secondary_cta_text) && (
+                    <div className="space-y-3">
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          placeholder="Primary button text (English)"
+                          value={displayContent.primary_cta_text || ''}
+                          onChange={(e) => setEditForm({ ...editForm!, primary_cta_text: e.target.value })}
+                          className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Primary button link"
+                          value={displayContent.primary_cta_href || ''}
+                          onChange={(e) => setEditForm({ ...editForm!, primary_cta_href: e.target.value })}
+                          className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
+                        />
+                      </div>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          placeholder="Secondary button text (English)"
+                          value={displayContent.secondary_cta_text || ''}
+                          onChange={(e) => setEditForm({ ...editForm!, secondary_cta_text: e.target.value })}
+                          className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Secondary button link"
+                          value={displayContent.secondary_cta_href || ''}
+                          onChange={(e) => setEditForm({ ...editForm!, secondary_cta_href: e.target.value })}
+                          className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
+                        />
+                      </div>
                     </div>
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        placeholder="Secondary button text"
-                        value={displayContent.secondary_cta_text || ''}
-                        onChange={(e) => setEditForm({ ...editForm!, secondary_cta_text: e.target.value })}
-                        className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
-                      />
-                      <input
-                        type="text"
-                        placeholder="Secondary button link"
-                        value={displayContent.secondary_cta_href || ''}
-                        onChange={(e) => setEditForm({ ...editForm!, secondary_cta_href: e.target.value })}
-                        className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
-                      />
+                  )}
+                </div>
+
+                <div className="max-w-3xl mx-auto bg-white/95 backdrop-blur-sm rounded-xl p-6 shadow-xl mb-6">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">🇰🇭 Khmer Content</h3>
+                  <textarea
+                    value={displayContent.title_km || ''}
+                    onChange={(e) => setEditForm({ ...editForm!, title_km: e.target.value })}
+                    placeholder="ចំណងជើង (ភាសាខ្មែរ)"
+                    className="w-full text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight mb-4 leading-tight border-2 border-primary rounded-lg p-3 resize-none"
+                    rows={2}
+                  />
+                  <textarea
+                    value={displayContent.subtitle_km || ''}
+                    onChange={(e) => setEditForm({ ...editForm!, subtitle_km: e.target.value })}
+                    placeholder="ចំណងជើងរង (ភាសាខ្មែរ)"
+                    className="w-full text-lg md:text-xl mb-4 leading-relaxed border-2 border-primary rounded-lg p-3 resize-none"
+                    rows={3}
+                  />
+                  {(displayContent.primary_cta_text || displayContent.secondary_cta_text) && (
+                    <div className="space-y-3">
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          placeholder="ប៊ូតុងសំខាន់ (ភាសាខ្មែរ)"
+                          value={displayContent.primary_cta_text_km || ''}
+                          onChange={(e) => setEditForm({ ...editForm!, primary_cta_text_km: e.target.value })}
+                          className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
+                        />
+                      </div>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          placeholder="ប៊ូតុងរង (ភាសាខ្មែរ)"
+                          value={displayContent.secondary_cta_text_km || ''}
+                          onChange={(e) => setEditForm({ ...editForm!, secondary_cta_text_km: e.target.value })}
+                          className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
+                        />
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
+
                 <div className="max-w-3xl mx-auto bg-white/95 backdrop-blur-sm rounded-xl p-6 shadow-xl">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">Background Images Carousel</h3>
                   
@@ -467,14 +530,14 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
                     (displayContent.background_images && displayContent.background_images.length > 0) || displayContent.background_image ? "text-white" : "text-gray-900"
                   }`}
                 >
-                  {displayContent.title}
+                  {language === "km" && displayContent.title_km ? displayContent.title_km : displayContent.title}
                 </h1>
                 <p
                   className={`text-lg md:text-xl max-w-3xl mx-auto mb-10 leading-relaxed ${
                     (displayContent.background_images && displayContent.background_images.length > 0) || displayContent.background_image ? "text-white/95" : "text-gray-600"
                   }`}
                 >
-                  {displayContent.subtitle}
+                  {language === "km" && displayContent.subtitle_km ? displayContent.subtitle_km : displayContent.subtitle}
                 </p>
                 {(displayContent.primary_cta_text || displayContent.secondary_cta_text) && (
                   <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
@@ -483,7 +546,7 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
                         href={displayContent.primary_cta_href}
                         className="inline-block px-8 py-3.5 rounded-lg bg-primary text-white font-semibold shadow-lg hover:bg-[#0d8a40] transition-all hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-secondary-blue"
                       >
-                        {displayContent.primary_cta_text}
+                        {language === "km" && displayContent.primary_cta_text_km ? displayContent.primary_cta_text_km : displayContent.primary_cta_text}
                       </Link>
                     )}
                     {displayContent.secondary_cta_text && displayContent.secondary_cta_href && (
@@ -495,7 +558,7 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
                             : "border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white"
                         }`}
                       >
-                        {displayContent.secondary_cta_text}
+                        {language === "km" && displayContent.secondary_cta_text_km ? displayContent.secondary_cta_text_km : displayContent.secondary_cta_text}
                       </Link>
                     )}
                   </div>
@@ -571,49 +634,88 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
         <div className="flex-1 max-w-xl">
           {isEditing ? (
             <>
-              <textarea
-                value={displayContent.title}
-                onChange={(e) => setEditForm({ ...editForm!, title: e.target.value })}
-                className="w-full text-4xl md:text-5xl font-extrabold text-gray-900 mb-6 leading-tight tracking-tight border-2 border-primary rounded-lg p-3 resize-none"
-                rows={2}
-              />
-              <textarea
-                value={displayContent.subtitle}
-                onChange={(e) => setEditForm({ ...editForm!, subtitle: e.target.value })}
-                className="w-full text-lg text-gray-600 mb-8 leading-relaxed border-2 border-primary rounded-lg p-3 resize-none"
-                rows={3}
-              />
-              <div className="space-y-3 mb-8">
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    placeholder="Primary button text"
-                    value={displayContent.primary_cta_text || ''}
-                    onChange={(e) => setEditForm({ ...editForm!, primary_cta_text: e.target.value })}
-                    className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Primary button link"
-                    value={displayContent.primary_cta_href || ''}
-                    onChange={(e) => setEditForm({ ...editForm!, primary_cta_href: e.target.value })}
-                    className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
-                  />
+              <div className="bg-blue-50 border-2 border-blue-300 rounded-xl p-4 mb-4">
+                <h3 className="text-md font-semibold text-gray-900 mb-3">🇺🇸 English Content</h3>
+                <textarea
+                  value={displayContent.title}
+                  onChange={(e) => setEditForm({ ...editForm!, title: e.target.value })}
+                  placeholder="Title (English)"
+                  className="w-full text-4xl md:text-5xl font-extrabold text-gray-900 mb-3 leading-tight tracking-tight border-2 border-primary rounded-lg p-3 resize-none"
+                  rows={2}
+                />
+                <textarea
+                  value={displayContent.subtitle}
+                  onChange={(e) => setEditForm({ ...editForm!, subtitle: e.target.value })}
+                  placeholder="Subtitle (English)"
+                  className="w-full text-lg text-gray-600 mb-3 leading-relaxed border-2 border-primary rounded-lg p-3 resize-none"
+                  rows={3}
+                />
+                <div className="space-y-3">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Primary button text (English)"
+                      value={displayContent.primary_cta_text || ''}
+                      onChange={(e) => setEditForm({ ...editForm!, primary_cta_text: e.target.value })}
+                      className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Primary button link"
+                      value={displayContent.primary_cta_href || ''}
+                      onChange={(e) => setEditForm({ ...editForm!, primary_cta_href: e.target.value })}
+                      className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Secondary button text (English)"
+                      value={displayContent.secondary_cta_text || ''}
+                      onChange={(e) => setEditForm({ ...editForm!, secondary_cta_text: e.target.value })}
+                      className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Secondary button link"
+                      value={displayContent.secondary_cta_href || ''}
+                      onChange={(e) => setEditForm({ ...editForm!, secondary_cta_href: e.target.value })}
+                      className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
+                    />
+                  </div>
                 </div>
-                <div className="flex gap-2">
+              </div>
+
+              <div className="bg-red-50 border-2 border-red-300 rounded-xl p-4">
+                <h3 className="text-md font-semibold text-gray-900 mb-3">🇰🇭 Khmer Content</h3>
+                <textarea
+                  value={displayContent.title_km || ''}
+                  onChange={(e) => setEditForm({ ...editForm!, title_km: e.target.value })}
+                  placeholder="ចំណងជើង (ភាសាខ្មែរ)"
+                  className="w-full text-4xl md:text-5xl font-extrabold text-gray-900 mb-3 leading-tight tracking-tight border-2 border-primary rounded-lg p-3 resize-none"
+                  rows={2}
+                />
+                <textarea
+                  value={displayContent.subtitle_km || ''}
+                  onChange={(e) => setEditForm({ ...editForm!, subtitle_km: e.target.value })}
+                  placeholder="ចំណងជើងរង (ភាសាខ្មែរ)"
+                  className="w-full text-lg text-gray-600 mb-3 leading-relaxed border-2 border-primary rounded-lg p-3 resize-none"
+                  rows={3}
+                />
+                <div className="space-y-3">
                   <input
                     type="text"
-                    placeholder="Secondary button text"
-                    value={displayContent.secondary_cta_text || ''}
-                    onChange={(e) => setEditForm({ ...editForm!, secondary_cta_text: e.target.value })}
-                    className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
+                    placeholder="ប៊ូតុងសំខាន់ (ភាសាខ្មែរ)"
+                    value={displayContent.primary_cta_text_km || ''}
+                    onChange={(e) => setEditForm({ ...editForm!, primary_cta_text_km: e.target.value })}
+                    className="w-full px-3 py-2 border-2 border-primary rounded-lg"
                   />
                   <input
                     type="text"
-                    placeholder="Secondary button link"
-                    value={displayContent.secondary_cta_href || ''}
-                    onChange={(e) => setEditForm({ ...editForm!, secondary_cta_href: e.target.value })}
-                    className="flex-1 px-3 py-2 border-2 border-primary rounded-lg"
+                    placeholder="ប៊ូតុងរង (ភាសាខ្មែរ)"
+                    value={displayContent.secondary_cta_text_km || ''}
+                    onChange={(e) => setEditForm({ ...editForm!, secondary_cta_text_km: e.target.value })}
+                    className="w-full px-3 py-2 border-2 border-primary rounded-lg"
                   />
                 </div>
               </div>
@@ -621,9 +723,11 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
           ) : (
             <>
               <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6 leading-tight tracking-tight">
-                {displayContent.title}
+                {language === "km" && displayContent.title_km ? displayContent.title_km : displayContent.title}
               </h1>
-              <p className="text-lg text-gray-600 mb-8 leading-relaxed">{displayContent.subtitle}</p>
+              <p className="text-lg text-gray-600 mb-8 leading-relaxed">
+                {language === "km" && displayContent.subtitle_km ? displayContent.subtitle_km : displayContent.subtitle}
+              </p>
             </>
           )}
 
@@ -634,7 +738,7 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
                   href={displayContent.primary_cta_href}
                   className="inline-block px-8 py-3.5 rounded-lg bg-primary text-white font-semibold shadow-lg hover:bg-[#0d8a40] transition-all hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-secondary-blue text-center"
                 >
-                  {displayContent.primary_cta_text}
+                  {language === "km" && displayContent.primary_cta_text_km ? displayContent.primary_cta_text_km : displayContent.primary_cta_text}
                 </Link>
               )}
               {displayContent.secondary_cta_text && displayContent.secondary_cta_href && (
@@ -642,7 +746,7 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
                   href={displayContent.secondary_cta_href}
                   className="inline-block px-8 py-3.5 rounded-lg border-2 border-gray-900 text-gray-900 font-semibold hover:bg-gray-900 hover:text-white transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue text-center"
                 >
-                  {displayContent.secondary_cta_text}
+                  {language === "km" && displayContent.secondary_cta_text_km ? displayContent.secondary_cta_text_km : displayContent.secondary_cta_text}
                 </Link>
               )}
             </div>

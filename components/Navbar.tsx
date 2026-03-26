@@ -6,10 +6,17 @@ import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import LogoImage from "@/public/logo.png";
 import Image from "next/image";
+
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [language, setLanguage] = useState<"en" | "km">(() => {
+    if (typeof window !== 'undefined') {
+      return (localStorage.getItem("language") as "en" | "km") || "en";
+    }
+    return "en";
+  });
   const supabase = createClient();
 
   useEffect(() => {
@@ -31,6 +38,13 @@ export default function Navbar() {
 
     return () => subscription.unsubscribe();
   }, [supabase.auth]);
+
+  const toggleLanguage = () => {
+    const newLanguage = language === "en" ? "km" : "en";
+    setLanguage(newLanguage);
+    localStorage.setItem("language", newLanguage);
+    window.dispatchEvent(new CustomEvent("languageChange", { detail: newLanguage }));
+  };
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
@@ -82,6 +96,15 @@ export default function Navbar() {
               </button>
             </>
           )}
+          <button
+            onClick={toggleLanguage}
+            className="hidden lg:flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-700 hover:border-secondary-blue hover:text-secondary-blue transition-colors focus:outline-none focus:ring-2 focus:ring-secondary-blue"
+            aria-label="Toggle language"
+            title={language === "en" ? "Switch to Khmer" : "Switch to English"}
+          >
+            <span className="text-xl">{language === "en" ? "🇺🇸" : "🇰🇭"}</span>
+            <span>{language === "en" ? "EN" : "ខ្មែរ"}</span>
+          </button>
           <Link
             className="inline-block px-6 py-2.5 rounded-lg bg-primary text-white font-semibold shadow-sm hover:bg-[#0d8a40] transition-colors focus:outline-none focus:ring-2 focus:ring-secondary-blue"
             href="/donate"
@@ -109,6 +132,13 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-gray-200 bg-white">
           <nav className="px-6 py-4 flex flex-col gap-3">
+            <button
+              onClick={toggleLanguage}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-700 hover:border-secondary-blue hover:text-secondary-blue transition-colors w-full"
+            >
+              <span className="text-xl">{language === "en" ? "🇺🇸" : "🇰🇭"}</span>
+              <span>{language === "en" ? "Switch to Khmer" : "Switch to English"}</span>
+            </button>
             <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/about">
               About Us
             </Link>

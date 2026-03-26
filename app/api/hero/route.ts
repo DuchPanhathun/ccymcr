@@ -29,17 +29,36 @@ export async function PUT(request: Request) {
   }
 
   const body = await request.json();
-  const { id, title, subtitle, primary_cta_text, primary_cta_href, secondary_cta_text, secondary_cta_href, hero_image, background_image, background_images } = body;
+  const { 
+    id, 
+    title, 
+    subtitle, 
+    title_km,
+    subtitle_km,
+    primary_cta_text, 
+    primary_cta_href, 
+    primary_cta_text_km,
+    secondary_cta_text, 
+    secondary_cta_href, 
+    secondary_cta_text_km,
+    hero_image, 
+    background_image, 
+    background_images 
+  } = body;
 
   const { data, error } = await supabase
     .from('hero_content')
     .update({
       title,
       subtitle,
+      title_km,
+      subtitle_km,
       primary_cta_text,
       primary_cta_href,
+      primary_cta_text_km,
       secondary_cta_text,
       secondary_cta_href,
+      secondary_cta_text_km,
       hero_image,
       background_image,
       background_images,
