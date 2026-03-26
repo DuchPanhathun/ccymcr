@@ -9,10 +9,12 @@ interface MissionContent {
   mission_title: string;
   mission_paragraph_1: string;
   mission_paragraph_2: string;
+  mission_image?: string;
   vision_eyebrow: string;
   vision_title: string;
   vision_paragraph_1: string;
   vision_paragraph_2: string;
+  vision_image?: string;
 }
 
 export default function EditableMissionContent() {
@@ -21,6 +23,8 @@ export default function EditableMissionContent() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [editForm, setEditForm] = useState<MissionContent | null>(null);
+  const [isUploadingMissionImage, setIsUploadingMissionImage] = useState(false);
+  const [isUploadingVisionImage, setIsUploadingVisionImage] = useState(false);
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -78,6 +82,64 @@ export default function EditableMissionContent() {
       alert('Failed to save changes');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleMissionImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingMissionImage(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `mission-images/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('public-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('public-images')
+        .getPublicUrl(filePath);
+
+      setEditForm({ ...editForm!, mission_image: data.publicUrl });
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      alert('Failed to upload image');
+    } finally {
+      setIsUploadingMissionImage(false);
+    }
+  };
+
+  const handleVisionImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingVisionImage(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `mission-images/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('public-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('public-images')
+        .getPublicUrl(filePath);
+
+      setEditForm({ ...editForm!, vision_image: data.publicUrl });
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      alert('Failed to upload image');
+    } finally {
+      setIsUploadingVisionImage(false);
     }
   };
 
@@ -182,7 +244,69 @@ export default function EditableMissionContent() {
                 </>
               )}
             </div>
-            <div className="aspect-[4/3] rounded-2xl bg-gradient-to-br from-primary/20 to-secondary-green/20 shadow-xl" />
+            {isEditing ? (
+              <div className="space-y-4">
+                <div className="aspect-[4/3] rounded-2xl bg-gray-100 shadow-xl overflow-hidden relative">
+                  {displayContent.mission_image ? (
+                    <img
+                      src={displayContent.mission_image}
+                      alt="Mission"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-secondary-green/20">
+                      <p className="text-gray-500">No image</p>
+                    </div>
+                  )}
+                </div>
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Image URL
+                    </label>
+                    <input
+                      type="url"
+                      placeholder="https://example.com/image.jpg"
+                      value={displayContent.mission_image || ''}
+                      onChange={(e) => setEditForm({ ...editForm!, mission_image: e.target.value })}
+                      className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                    />
+                  </div>
+                  <div className="relative">
+                    <div className="flex items-center justify-center">
+                      <span className="text-sm text-gray-500">or</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Upload Image
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleMissionImageUpload}
+                      disabled={isUploadingMissionImage}
+                      className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-[#0d8a40] file:cursor-pointer disabled:opacity-50"
+                    />
+                    {isUploadingMissionImage && (
+                      <p className="text-sm text-gray-500 mt-2">Uploading...</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="aspect-[4/3] rounded-2xl shadow-xl overflow-hidden">
+                {displayContent.mission_image ? (
+                  <img
+                    src={displayContent.mission_image}
+                    alt="Mission"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-primary/20 to-secondary-green/20" />
+                )}
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -212,7 +336,69 @@ export default function EditableMissionContent() {
 
         <div className="mx-auto max-w-7xl px-6">
           <div className="grid md:grid-cols-2 gap-16">
-            <div className="aspect-[4/3] rounded-2xl bg-gradient-to-br from-secondary-blue/20 to-primary/20 shadow-xl order-2 md:order-1" />
+            {isEditing ? (
+              <div className="space-y-4 order-2 md:order-1">
+                <div className="aspect-[4/3] rounded-2xl bg-gray-100 shadow-xl overflow-hidden relative">
+                  {displayContent.vision_image ? (
+                    <img
+                      src={displayContent.vision_image}
+                      alt="Vision"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-secondary-blue/20 to-primary/20">
+                      <p className="text-gray-500">No image</p>
+                    </div>
+                  )}
+                </div>
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Image URL
+                    </label>
+                    <input
+                      type="url"
+                      placeholder="https://example.com/image.jpg"
+                      value={displayContent.vision_image || ''}
+                      onChange={(e) => setEditForm({ ...editForm!, vision_image: e.target.value })}
+                      className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                    />
+                  </div>
+                  <div className="relative">
+                    <div className="flex items-center justify-center">
+                      <span className="text-sm text-gray-500">or</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Upload Image
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleVisionImageUpload}
+                      disabled={isUploadingVisionImage}
+                      className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-[#0d8a40] file:cursor-pointer disabled:opacity-50"
+                    />
+                    {isUploadingVisionImage && (
+                      <p className="text-sm text-gray-500 mt-2">Uploading...</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="aspect-[4/3] rounded-2xl shadow-xl overflow-hidden order-2 md:order-1">
+                {displayContent.vision_image ? (
+                  <img
+                    src={displayContent.vision_image}
+                    alt="Vision"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-secondary-blue/20 to-primary/20" />
+                )}
+              </div>
+            )}
             <div className="flex flex-col justify-center order-1 md:order-2">
               {isEditing ? (
                 <>

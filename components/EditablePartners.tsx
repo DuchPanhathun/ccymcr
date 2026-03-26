@@ -10,6 +10,7 @@ interface Partner {
   logo_url: string;
   row_number: number;
   display_order: number;
+  isUploading?: boolean;
 }
 
 interface PartnersHeading {
@@ -150,6 +151,65 @@ export default function EditablePartners() {
     }
   };
 
+  const handleImageUpload = async (row: number, index: number, file: File) => {
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `partner-logos/${fileName}`;
+
+      if (row === 1) {
+        const newPartners = [...editPartnersRowOne];
+        newPartners[index] = { ...newPartners[index], isUploading: true };
+        setEditPartnersRowOne(newPartners);
+      } else {
+        const newPartners = [...editPartnersRowTwo];
+        newPartners[index] = { ...newPartners[index], isUploading: true };
+        setEditPartnersRowTwo(newPartners);
+      }
+
+      const { error: uploadError } = await supabase.storage
+        .from('public-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('public-images')
+        .getPublicUrl(filePath);
+
+      if (row === 1) {
+        const newPartners = [...editPartnersRowOne];
+        newPartners[index] = { 
+          ...newPartners[index], 
+          logo_url: data.publicUrl,
+          isUploading: false 
+        };
+        setEditPartnersRowOne(newPartners);
+      } else {
+        const newPartners = [...editPartnersRowTwo];
+        newPartners[index] = { 
+          ...newPartners[index], 
+          logo_url: data.publicUrl,
+          isUploading: false 
+        };
+        setEditPartnersRowTwo(newPartners);
+      }
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      alert('Failed to upload image');
+      
+      if (row === 1) {
+        const newPartners = [...editPartnersRowOne];
+        newPartners[index] = { ...newPartners[index], isUploading: false };
+        setEditPartnersRowOne(newPartners);
+      } else {
+        const newPartners = [...editPartnersRowTwo];
+        newPartners[index] = { ...newPartners[index], isUploading: false };
+        setEditPartnersRowTwo(newPartners);
+      }
+    }
+  };
+
   if (!heading) {
     return <div className="h-96 bg-gray-100 animate-pulse" />;
   }
@@ -159,7 +219,7 @@ export default function EditablePartners() {
   const displayRowTwo = isEditing ? editPartnersRowTwo : partnersRowTwo;
 
   return (
-    <section className="py-20 bg-gray-50 overflow-hidden relative group">
+    <section id="partners" className="py-20 bg-gray-50 overflow-hidden relative group">
       {isAuthenticated && !isEditing && (
         <button
           onClick={handleEdit}
@@ -248,13 +308,45 @@ export default function EditablePartners() {
                 <div key={partner.id} className="border-2 border-primary rounded-lg p-4 relative">
                   <button
                     onClick={() => deletePartner(1, index)}
-                    className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-full hover:bg-red-600 transition-all"
+                    className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-full hover:bg-red-600 transition-all z-10"
                     title="Delete partner"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                     </svg>
                   </button>
+                  
+                  {partner.logo_url && (
+                    <div className="mb-3 relative h-24 bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center">
+                      <Image
+                        src={partner.logo_url}
+                        alt={partner.name}
+                        width={160}
+                        height={80}
+                        className="object-contain max-h-full max-w-full"
+                      />
+                    </div>
+                  )}
+                  
+                  <div className="mb-2">
+                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                      Upload Logo
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleImageUpload(1, index, file);
+                      }}
+                      disabled={partner.isUploading}
+                      className="w-full text-sm text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-[#0d8a40] file:cursor-pointer disabled:opacity-50"
+                    />
+                    {partner.isUploading && (
+                      <p className="text-xs text-primary mt-1">Uploading...</p>
+                    )}
+                  </div>
+
                   <input
                     type="text"
                     value={partner.name}
@@ -267,7 +359,7 @@ export default function EditablePartners() {
                     value={partner.logo_url}
                     onChange={(e) => updatePartner(1, index, 'logo_url', e.target.value)}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                    placeholder="Logo URL (optional)"
+                    placeholder="Logo URL (or upload above)"
                   />
                 </div>
               ))}
@@ -289,13 +381,45 @@ export default function EditablePartners() {
                 <div key={partner.id} className="border-2 border-primary rounded-lg p-4 relative">
                   <button
                     onClick={() => deletePartner(2, index)}
-                    className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-full hover:bg-red-600 transition-all"
+                    className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-full hover:bg-red-600 transition-all z-10"
                     title="Delete member"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                     </svg>
                   </button>
+                  
+                  {partner.logo_url && (
+                    <div className="mb-3 relative h-24 bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center">
+                      <Image
+                        src={partner.logo_url}
+                        alt={partner.name}
+                        width={160}
+                        height={80}
+                        className="object-contain max-h-full max-w-full"
+                      />
+                    </div>
+                  )}
+                  
+                  <div className="mb-2">
+                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                      Upload Logo
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleImageUpload(2, index, file);
+                      }}
+                      disabled={partner.isUploading}
+                      className="w-full text-sm text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-[#0d8a40] file:cursor-pointer disabled:opacity-50"
+                    />
+                    {partner.isUploading && (
+                      <p className="text-xs text-primary mt-1">Uploading...</p>
+                    )}
+                  </div>
+
                   <input
                     type="text"
                     value={partner.name}
@@ -308,7 +432,7 @@ export default function EditablePartners() {
                     value={partner.logo_url}
                     onChange={(e) => updatePartner(2, index, 'logo_url', e.target.value)}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                    placeholder="Logo URL (optional)"
+                    placeholder="Logo URL (or upload above)"
                   />
                 </div>
               ))}
@@ -360,7 +484,7 @@ export default function EditablePartners() {
                         alt={partner.name}
                         width={160}
                         height={80}
-                        className="object-contain"
+                        className="object-contain max-w-full max-h-full"
                       />
                     ) : (
                       <span className="text-gray-700 font-semibold text-center text-sm">
@@ -385,7 +509,7 @@ export default function EditablePartners() {
                         alt={partner.name}
                         width={160}
                         height={80}
-                        className="object-contain"
+                        className="object-contain max-w-full max-h-full"
                       />
                     ) : (
                       <span className="text-gray-700 font-semibold text-center text-sm">

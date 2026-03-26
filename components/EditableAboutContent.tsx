@@ -11,6 +11,7 @@ interface AboutContent {
   story_paragraph_1: string;
   story_paragraph_2: string;
   story_paragraph_3: string;
+  story_image?: string;
   approach_title: string;
   approach_description: string;
   values_title: string;
@@ -25,6 +26,7 @@ export default function EditableAboutContent() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [editForm, setEditForm] = useState<AboutContent | null>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -82,6 +84,35 @@ export default function EditableAboutContent() {
       alert('Failed to save changes');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingImage(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `about-images/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('public-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('public-images')
+        .getPublicUrl(filePath);
+
+      setEditForm({ ...editForm!, story_image: data.publicUrl });
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      alert('Failed to upload image');
+    } finally {
+      setIsUploadingImage(false);
     }
   };
 
@@ -196,7 +227,69 @@ export default function EditableAboutContent() {
               </>
             )}
           </div>
-          <div className="aspect-[4/3] rounded-2xl bg-gradient-to-br from-primary/20 to-secondary-green/20 shadow-xl" />
+          {isEditing ? (
+            <div className="space-y-4">
+              <div className="aspect-[4/3] rounded-2xl bg-gray-100 shadow-xl overflow-hidden relative">
+                {displayContent.story_image ? (
+                  <img
+                    src={displayContent.story_image}
+                    alt="Our Story"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-secondary-green/20">
+                    <p className="text-gray-500">No image</p>
+                  </div>
+                )}
+              </div>
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Image URL
+                  </label>
+                  <input
+                    type="url"
+                    placeholder="https://example.com/image.jpg"
+                    value={displayContent.story_image || ''}
+                    onChange={(e) => setEditForm({ ...editForm!, story_image: e.target.value })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                  />
+                </div>
+                <div className="relative">
+                  <div className="flex items-center justify-center">
+                    <span className="text-sm text-gray-500">or</span>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Upload Image
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    disabled={isUploadingImage}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-[#0d8a40] file:cursor-pointer disabled:opacity-50"
+                  />
+                  {isUploadingImage && (
+                    <p className="text-sm text-gray-500 mt-2">Uploading...</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="aspect-[4/3] rounded-2xl shadow-xl overflow-hidden">
+              {displayContent.story_image ? (
+                <img
+                  src={displayContent.story_image}
+                  alt="Our Story"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-primary/20 to-secondary-green/20" />
+              )}
+            </div>
+          )}
         </div>
 
         <div className="grid md:grid-cols-3 gap-8 mb-20">

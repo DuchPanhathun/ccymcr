@@ -11,7 +11,6 @@ interface TeamMember {
   bio: string;
   image?: string;
   linkedin?: string;
-  twitter?: string;
   email?: string;
   display_order: number;
 }
@@ -22,7 +21,6 @@ const emptyMember: Omit<TeamMember, 'id'> = {
   bio: '',
   image: '',
   linkedin: '',
-  twitter: '',
   email: '',
   display_order: 0,
 };
@@ -34,6 +32,7 @@ export default function EditableTeam() {
   const [editingMemberId, setEditingMemberId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<Partial<TeamMember>>({});
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -150,6 +149,35 @@ export default function EditableTeam() {
     setEditForm({});
   };
 
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingImage(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `team-images/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('public-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('public-images')
+        .getPublicUrl(filePath);
+
+      setEditForm({ ...editForm, image: data.publicUrl });
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      alert('Failed to upload image');
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
   return (
     <section className="py-20 bg-gray-50 relative group">
       {isAuthenticated && !isEditing && (
@@ -216,7 +244,17 @@ export default function EditableTeam() {
                   </button>
                 </div>
               )}
-              <div className="aspect-square bg-gradient-to-br from-primary/20 to-secondary-green/20" />
+              <div className="aspect-square bg-gradient-to-br from-primary/20 to-secondary-green/20 overflow-hidden">
+                {member.image ? (
+                  <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <svg className="w-20 h-20 text-gray-300" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                    </svg>
+                  </div>
+                )}
+              </div>
               <div className="p-6">
                 <h3 className="text-xl font-bold text-gray-900 mb-1">{member.name}</h3>
                 <p className="text-primary font-semibold mb-3 text-sm">{member.role}</p>
@@ -230,17 +268,6 @@ export default function EditableTeam() {
                     >
                       <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-                      </svg>
-                    </a>
-                  )}
-                  {member.twitter && (
-                    <a
-                      href={member.twitter}
-                      className="text-gray-400 hover:text-secondary-blue transition-colors focus:outline-none focus:ring-2 focus:ring-secondary-blue rounded"
-                      aria-label="Twitter"
-                    >
-                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z" />
                       </svg>
                     </a>
                   )}
@@ -324,14 +351,34 @@ export default function EditableTeam() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Image URL</label>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">Image</label>
+                  {editForm.image && (
+                    <div className="mb-3 w-32 h-32 rounded-lg overflow-hidden">
+                      <img src={editForm.image} alt="Preview" className="w-full h-full object-cover" />
+                    </div>
+                  )}
                   <input
                     type="text"
                     value={editForm.image || ''}
                     onChange={(e) => setEditForm({ ...editForm, image: e.target.value })}
-                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none mb-2"
                     placeholder="https://example.com/image.jpg"
                   />
+                  <div className="relative">
+                    <div className="flex items-center justify-center mb-2">
+                      <span className="text-sm text-gray-500">or</span>
+                    </div>
+                  </div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    disabled={isUploadingImage}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-[#0d8a40] file:cursor-pointer disabled:opacity-50"
+                  />
+                  {isUploadingImage && (
+                    <p className="text-sm text-gray-500 mt-2">Uploading...</p>
+                  )}
                 </div>
 
                 <div>
@@ -342,17 +389,6 @@ export default function EditableTeam() {
                     onChange={(e) => setEditForm({ ...editForm, linkedin: e.target.value })}
                     className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
                     placeholder="https://linkedin.com/in/username"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Twitter URL</label>
-                  <input
-                    type="text"
-                    value={editForm.twitter || ''}
-                    onChange={(e) => setEditForm({ ...editForm, twitter: e.target.value })}
-                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
-                    placeholder="https://twitter.com/username"
                   />
                 </div>
 

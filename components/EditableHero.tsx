@@ -239,33 +239,48 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
   }
 
   const displayContent = isEditing ? editForm! : content;
-  
-  const getActiveBackgroundImage = () => {
-    const backgroundImages = displayContent?.background_images;
-    if (backgroundImages && backgroundImages.length > 0) {
-      return backgroundImages[currentImageIndex % backgroundImages.length];
-    }
-    return displayContent?.background_image;
-  };
 
   if (variant === 'centered') {
-    const activeBackground = getActiveBackgroundImage();
+    const backgroundImages = displayContent?.background_images;
+    const hasMultipleImages = backgroundImages && backgroundImages.length > 0;
     
     return (
       <section 
-        className="relative bg-gradient-to-br from-primary/10 to-secondary-green/10 overflow-hidden"
-        style={
-          activeBackground
-            ? {
-                backgroundImage: `linear-gradient(rgba(15, 161, 76, 0.85), rgba(2, 129, 33, 0.85)), url(${activeBackground})`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                transition: "background-image 1s ease-in-out",
-              }
-            : {}
-        }
+        className="relative bg-gradient-to-br from-primary/10 to-secondary-green/10 overflow-hidden min-h-[70vh] flex items-center"
       >
-        <div className="relative group">
+        {hasMultipleImages && (
+          <div className="absolute inset-0 z-0">
+            {backgroundImages.map((img, index) => (
+              <div
+                key={img}
+                className="absolute inset-0 transition-opacity duration-1000 ease-in-out"
+                style={{
+                  opacity: currentImageIndex === index ? 1 : 0,
+                }}
+              >
+                <img
+                  src={img}
+                  alt={`Background ${index + 1}`}
+                  className="w-full h-full object-cover"
+                  loading={index === 0 ? "eager" : "lazy"}
+                />
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/85 to-secondary-green/85" />
+              </div>
+            ))}
+          </div>
+        )}
+        {!hasMultipleImages && displayContent?.background_image && (
+          <div className="absolute inset-0 z-0">
+            <img
+              src={displayContent.background_image}
+              alt="Background"
+              className="w-full h-full object-cover"
+              loading="eager"
+            />
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/85 to-secondary-green/85" />
+          </div>
+        )}
+        <div className="relative group w-full z-10">
           {isAuthenticated && !isEditing && (
             <button
               onClick={handleEdit}
@@ -489,15 +504,15 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
             )}
           </div>
           {!isEditing && displayContent.background_images && displayContent.background_images.length > 1 && (
-            <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex gap-2 z-10">
+            <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex gap-2 z-20">
               {displayContent.background_images.map((_, index) => (
                 <button
                   key={index}
                   onClick={() => setCurrentImageIndex(index)}
-                  className={`w-3 h-3 rounded-full transition-all ${
+                  className={`h-3 rounded-full transition-all duration-300 ${
                     currentImageIndex === index
-                      ? 'bg-white w-8'
-                      : 'bg-white/50 hover:bg-white/75'
+                      ? 'bg-white w-8 shadow-lg'
+                      : 'bg-white/50 hover:bg-white/75 w-3'
                   }`}
                   aria-label={`Go to image ${index + 1}`}
                 />

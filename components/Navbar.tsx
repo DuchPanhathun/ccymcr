@@ -127,7 +127,7 @@ export default function Navbar() {
             <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/gallery">
               Gallery
             </Link>
-            <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/partners">
+            <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/about#partners">
               Partners
             </Link>
             <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/network">

@@ -34,10 +34,12 @@ export async function PUT(request: Request) {
     mission_title,
     mission_paragraph_1,
     mission_paragraph_2,
+    mission_image,
     vision_eyebrow,
     vision_title,
     vision_paragraph_1,
-    vision_paragraph_2
+    vision_paragraph_2,
+    vision_image
   } = body;
 
   const { data, error } = await supabase
@@ -47,10 +49,12 @@ export async function PUT(request: Request) {
       mission_title,
       mission_paragraph_1,
       mission_paragraph_2,
+      mission_image,
       vision_eyebrow,
       vision_title,
       vision_paragraph_1,
       vision_paragraph_2,
+      vision_image,
       updated_at: new Date().toISOString(),
       updated_by: user.id,
     })
