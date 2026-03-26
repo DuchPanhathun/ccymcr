@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const { title, date, time, location, description, category, price, spots, display_order, date_sort } = body;
+  const { title, date, time, location, description, category, price, spots, image_url, display_order, date_sort } = body;
 
   const { data, error } = await supabase
     .from('events')
@@ -50,6 +50,7 @@ export async function POST(request: Request) {
       category,
       price,
       spots,
+      image_url,
       display_order,
       date_sort,
       updated_by: user.id,
@@ -74,7 +75,7 @@ export async function PUT(request: Request) {
   }
 
   const body = await request.json();
-  const { id, title, date, time, location, description, category, price, spots, display_order, date_sort } = body;
+  const { id, title, date, time, location, description, category, price, spots, image_url, display_order, date_sort } = body;
 
   const { data, error } = await supabase
     .from('events')
@@ -87,6 +88,7 @@ export async function PUT(request: Request) {
       category,
       price,
       spots,
+      image_url,
       display_order,
       date_sort,
       updated_at: new Date().toISOString(),

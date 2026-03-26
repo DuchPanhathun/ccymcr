@@ -63,7 +63,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/programs" className="hover:text-primary transition-colors">
-                  Programs
+                  Our Works
                 </Link>
               </li>
               <li>

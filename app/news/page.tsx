@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { createBrowserClient } from '@supabase/ssr';
+import Image from "next/image";
 import EditableHero from "@/components/EditableHero";
 import EditablePressItems from "@/components/EditablePressItems";
 import SectionHeading from "@/components/SectionHeading";
@@ -47,6 +48,7 @@ export default function NewsPage() {
   const [editingArticle, setEditingArticle] = useState<Article | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -170,6 +172,34 @@ export default function NewsPage() {
     } catch (error) {
       console.error('Error deleting:', error);
       alert('Failed to delete article');
+    }
+  };
+
+  const handleImageUpload = async (file: File) => {
+    if (!editingArticle) return;
+
+    setIsUploadingImage(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `news-articles/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('public-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('public-images')
+        .getPublicUrl(filePath);
+
+      setEditingArticle({ ...editingArticle, image_url: data.publicUrl });
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      alert('Failed to upload image');
+    } finally {
+      setIsUploadingImage(false);
     }
   };
 
@@ -303,7 +333,16 @@ export default function NewsPage() {
                   href={article.link}
                   className="group block bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden hover:shadow-xl transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue"
                 >
-                  <div className="aspect-video bg-gradient-to-br from-primary/20 to-secondary-green/20" />
+                  <div className="aspect-video relative overflow-hidden bg-gradient-to-br from-primary/20 to-secondary-green/20">
+                    {article.image_url ? (
+                      <Image
+                        src={article.image_url}
+                        alt={article.title}
+                        fill
+                        className="object-cover"
+                      />
+                    ) : null}
+                  </div>
                   <div className="p-6">
                     <div className="flex items-center gap-3 mb-3">
                       <span className="px-3 py-1 rounded-full bg-primary/10 text-primary font-semibold text-xs uppercase">
@@ -375,7 +414,16 @@ export default function NewsPage() {
                   href={article.link}
                   className="group block bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden hover:shadow-xl transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue"
                 >
-                  <div className="aspect-video bg-gradient-to-br from-secondary-blue/20 to-primary/20" />
+                  <div className="aspect-video relative overflow-hidden bg-gradient-to-br from-secondary-blue/20 to-primary/20">
+                    {article.image_url ? (
+                      <Image
+                        src={article.image_url}
+                        alt={article.title}
+                        fill
+                        className="object-cover"
+                      />
+                    ) : null}
+                  </div>
                   <div className="p-6">
                     <div className="flex items-center gap-3 mb-3">
                       <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-700 font-semibold text-xs uppercase">
@@ -400,11 +448,12 @@ export default function NewsPage() {
       </section>
 
       {editingArticle && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-lg max-w-2xl w-full my-8 p-6">
-            <h3 className="text-2xl font-bold mb-6">
-              {isAdding ? 'Add New Article' : 'Edit Article'}
-            </h3>
+        <div className="fixed inset-0 bg-black/50 z-50 overflow-y-auto">
+          <div className="min-h-screen flex items-center justify-center p-4">
+            <div className="bg-white rounded-lg max-w-2xl w-full my-8 p-6 relative">
+              <h3 className="text-2xl font-bold mb-6">
+                {isAdding ? 'Add New Article' : 'Edit Article'}
+              </h3>
 
             <div className="space-y-4">
               <div>
@@ -519,6 +568,45 @@ export default function NewsPage() {
               </div>
 
               <div>
+                <label className="block text-sm font-semibold mb-2">Article Image</label>
+                {editingArticle.image_url && (
+                  <div className="mb-3 relative aspect-video rounded-lg overflow-hidden bg-gray-100">
+                    <Image
+                      src={editingArticle.image_url}
+                      alt="Article preview"
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                )}
+                <div className="space-y-2">
+                  <label className="block">
+                    <span className="sr-only">Choose image</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleImageUpload(file);
+                      }}
+                      disabled={isUploadingImage}
+                      className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-[#0d8a40] file:cursor-pointer disabled:opacity-50"
+                    />
+                  </label>
+                  {isUploadingImage && (
+                    <p className="text-xs text-primary">Uploading image...</p>
+                  )}
+                  <input
+                    type="text"
+                    value={editingArticle.image_url || ''}
+                    onChange={(e) => setEditingArticle({ ...editingArticle, image_url: e.target.value })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none text-sm"
+                    placeholder="Or paste image URL"
+                  />
+                </div>
+              </div>
+
+              <div>
                 <label className="flex items-center gap-2">
                   <input
                     type="checkbox"
@@ -550,6 +638,7 @@ export default function NewsPage() {
                 {isSaving ? 'Saving...' : isAdding ? 'Add Article' : 'Save Changes'}
               </button>
             </div>
+          </div>
           </div>
         </div>
       )}

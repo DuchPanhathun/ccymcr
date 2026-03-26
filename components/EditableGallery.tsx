@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
+import Image from 'next/image';
 
 interface GalleryCategory {
   id: string;
@@ -29,7 +30,9 @@ export default function EditableGallery() {
   const [isAddingItem, setIsAddingItem] = useState(false);
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [showCategoryManager, setShowCategoryManager] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -234,6 +237,34 @@ export default function EditableGallery() {
     }
   };
 
+  const handleImageUpload = async (file: File) => {
+    if (!editingItem) return;
+
+    setIsUploadingImage(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `gallery-images/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('public-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('public-images')
+        .getPublicUrl(filePath);
+
+      setEditingItem({ ...editingItem, image_url: data.publicUrl });
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      alert('Failed to upload image');
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
   const filteredItems = activeFilter === "all" ? items : items.filter((item) => item.category === activeFilter);
 
   return (
@@ -344,66 +375,85 @@ export default function EditableGallery() {
           </div>
         )}
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {filteredItems.map((item) => (
-            <div key={item.id} className="relative">
-              {isEditing && (
-                <div className="absolute -top-2 -right-2 z-10 flex gap-1">
-                  <button
-                    onClick={() => handleEditItem(item)}
-                    className="p-2 bg-primary text-white rounded-full shadow-lg hover:bg-[#0d8a40] transition-all"
-                    title="Edit"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                      />
-                    </svg>
-                  </button>
-                  <button
-                    onClick={() => handleDeleteItem(item.id)}
-                    className="p-2 bg-red-500 text-white rounded-full shadow-lg hover:bg-red-600 transition-all"
-                    title="Delete"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                      />
-                    </svg>
-                  </button>
-                </div>
-              )}
-              <button
-                className="group relative aspect-square rounded-xl overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200 hover:shadow-xl transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue w-full"
-              >
-                {item.image_url ? (
-                  <img src={item.image_url} alt={item.caption} className="absolute inset-0 w-full h-full object-cover" />
-                ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-secondary-green/20 group-hover:scale-110 transition-transform duration-300" />
+        <div className={`${isExpanded ? 'max-h-[600px] overflow-y-auto' : ''} transition-all`}>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {(isExpanded ? filteredItems : filteredItems.slice(0, 8)).map((item) => (
+              <div key={item.id} className="relative">
+                {isEditing && (
+                  <div className="absolute -top-2 -right-2 z-10 flex gap-1">
+                    <button
+                      onClick={() => handleEditItem(item)}
+                      className="p-2 bg-primary text-white rounded-full shadow-lg hover:bg-[#0d8a40] transition-all"
+                      title="Edit"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                        />
+                      </svg>
+                    </button>
+                    <button
+                      onClick={() => handleDeleteItem(item.id)}
+                      className="p-2 bg-red-500 text-white rounded-full shadow-lg hover:bg-red-600 transition-all"
+                      title="Delete"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                        />
+                      </svg>
+                    </button>
+                  </div>
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                <div className="absolute bottom-0 left-0 right-0 p-4 text-white text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-                  {item.caption}
-                </div>
-              </button>
-            </div>
-          ))}
+                <button
+                  className="group relative aspect-square rounded-xl overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200 hover:shadow-xl transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue w-full"
+                >
+                  {item.image_url ? (
+                    <Image
+                      src={item.image_url}
+                      alt={item.caption}
+                      fill
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-secondary-green/20 group-hover:scale-110 transition-transform duration-300" />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <div className="absolute bottom-0 left-0 right-0 p-4 text-white text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+                    {item.caption}
+                  </div>
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
+
+        {filteredItems.length > 8 && (
+          <div className="flex justify-center mt-8">
+            <button
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="px-8 py-3 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all font-semibold shadow-lg"
+            >
+              {isExpanded ? 'View Less' : `View More (${filteredItems.length - 8} more items)`}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Edit Gallery Item Modal */}
       {editingItem && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-lg max-w-2xl w-full my-8 p-6">
-            <h3 className="text-2xl font-bold mb-6">
-              {isAddingItem ? 'Add New Gallery Item' : 'Edit Gallery Item'}
-            </h3>
+        <div className="fixed inset-0 bg-black/50 z-50 overflow-y-auto">
+          <div className="min-h-screen flex items-center justify-center p-4">
+            <div className="bg-white rounded-lg max-w-2xl w-full my-8 p-6 relative">
+              <h3 className="text-2xl font-bold mb-6">
+                {isAddingItem ? 'Add New Gallery Item' : 'Edit Gallery Item'}
+              </h3>
 
             <div className="space-y-4">
               <div>
@@ -433,14 +483,42 @@ export default function EditableGallery() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold mb-2">Image URL (Optional)</label>
-                <input
-                  type="text"
-                  value={editingItem.image_url || ''}
-                  onChange={(e) => setEditingItem({ ...editingItem, image_url: e.target.value })}
-                  className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
-                  placeholder="https://example.com/image.jpg"
-                />
+                <label className="block text-sm font-semibold mb-2">Gallery Image</label>
+                {editingItem.image_url && (
+                  <div className="mb-3 relative aspect-square rounded-lg overflow-hidden bg-gray-100">
+                    <Image
+                      src={editingItem.image_url}
+                      alt="Gallery preview"
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                )}
+                <div className="space-y-2">
+                  <label className="block">
+                    <span className="sr-only">Choose image</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleImageUpload(file);
+                      }}
+                      disabled={isUploadingImage}
+                      className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-[#0d8a40] file:cursor-pointer disabled:opacity-50"
+                    />
+                  </label>
+                  {isUploadingImage && (
+                    <p className="text-xs text-primary">Uploading image...</p>
+                  )}
+                  <input
+                    type="text"
+                    value={editingItem.image_url || ''}
+                    onChange={(e) => setEditingItem({ ...editingItem, image_url: e.target.value })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none text-sm"
+                    placeholder="Or paste image URL"
+                  />
+                </div>
               </div>
 
               <div>
@@ -475,6 +553,7 @@ export default function EditableGallery() {
               </button>
             </div>
           </div>
+          </div>
         </div>
       )}
 
@@ -504,7 +583,7 @@ export default function EditableGallery() {
 
               <div>
                 <label className="block text-sm font-semibold mb-2">Label</label>
-                <input
+                <input 
                   type="text"
                   value={editingCategory.label}
                   onChange={(e) => setEditingCategory({ ...editingCategory, label: e.target.value })}

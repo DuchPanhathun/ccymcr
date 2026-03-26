@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
+import Image from 'next/image';
 import SectionHeading from './SectionHeading';
 
 interface PastEvent {
@@ -10,6 +11,7 @@ interface PastEvent {
   date: string;
   attendees?: string;
   impact?: string;
+  image_url?: string;
   date_sort?: string;
 }
 
@@ -19,6 +21,7 @@ export default function EditablePastEvents() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [editingEvent, setEditingEvent] = useState<PastEvent | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -48,6 +51,7 @@ export default function EditablePastEvents() {
         date: string;
         spots?: string;
         description?: string;
+        image_url?: string;
         date_sort?: string;
       };
 
@@ -57,6 +61,7 @@ export default function EditablePastEvents() {
         date: event.date,
         attendees: event.spots, // Reuse spots field for attendees
         impact: event.description, // Reuse description for impact
+        image_url: event.image_url,
         date_sort: event.date_sort,
       }));
       setEvents(pastEvents);
@@ -91,6 +96,7 @@ export default function EditablePastEvents() {
           date: editingEvent.date,
           spots: editingEvent.attendees,
           description: editingEvent.impact,
+          image_url: editingEvent.image_url,
           date_sort: editingEvent.date_sort,
           // Keep other fields unchanged
           time: '',
@@ -109,6 +115,7 @@ export default function EditablePastEvents() {
           date: updatedEvent.date,
           attendees: updatedEvent.spots,
           impact: updatedEvent.description,
+          image_url: updatedEvent.image_url,
           date_sort: updatedEvent.date_sort,
         } : e)));
       } else {
@@ -120,6 +127,34 @@ export default function EditablePastEvents() {
       alert('Failed to save event');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleImageUpload = async (file: File) => {
+    if (!editingEvent) return;
+
+    setIsUploadingImage(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `event-images/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('public-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('public-images')
+        .getPublicUrl(filePath);
+
+      setEditingEvent({ ...editingEvent, image_url: data.publicUrl });
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      alert('Failed to upload image');
+    } finally {
+      setIsUploadingImage(false);
     }
   };
 
@@ -183,7 +218,16 @@ export default function EditablePastEvents() {
                 </div>
               )}
               <div className="bg-white p-8 rounded-xl shadow-md">
-                <div className="aspect-video rounded-lg bg-gradient-to-br from-primary/20 to-secondary-green/20 mb-4" />
+                <div className="aspect-video rounded-lg bg-gradient-to-br from-primary/20 to-secondary-green/20 mb-4 relative overflow-hidden">
+                  {event.image_url && (
+                    <Image
+                      src={event.image_url}
+                      alt={event.title}
+                      fill
+                      className="object-cover"
+                    />
+                  )}
+                </div>
                 <h3 className="text-xl font-bold text-gray-900 mb-2">{event.title}</h3>
                 <p className="text-sm text-gray-500 mb-4">{event.date}</p>
                 <div className="space-y-2 text-sm">
@@ -211,9 +255,10 @@ export default function EditablePastEvents() {
       </div>
 
       {editingEvent && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-lg max-w-2xl w-full my-8 p-6">
-            <h3 className="text-2xl font-bold mb-6">Edit Past Event</h3>
+        <div className="fixed inset-0 bg-black/50 z-50 overflow-y-auto">
+          <div className="min-h-screen flex items-center justify-center p-4">
+            <div className="bg-white rounded-lg max-w-2xl w-full my-8 p-6 relative">
+              <h3 className="text-2xl font-bold mb-6">Edit Past Event</h3>
 
             <div className="space-y-4">
               <div>
@@ -270,6 +315,45 @@ export default function EditablePastEvents() {
                   placeholder="e.g., Collected gifts for 2,000 children"
                 />
               </div>
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">Event Image</label>
+                {editingEvent.image_url && (
+                  <div className="mb-3 relative aspect-video rounded-lg overflow-hidden bg-gray-100">
+                    <Image
+                      src={editingEvent.image_url}
+                      alt="Event preview"
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                )}
+                <div className="space-y-2">
+                  <label className="block">
+                    <span className="sr-only">Choose image</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleImageUpload(file);
+                      }}
+                      disabled={isUploadingImage}
+                      className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-[#0d8a40] file:cursor-pointer disabled:opacity-50"
+                    />
+                  </label>
+                  {isUploadingImage && (
+                    <p className="text-xs text-primary">Uploading image...</p>
+                  )}
+                  <input
+                    type="text"
+                    value={editingEvent.image_url || ''}
+                    onChange={(e) => setEditingEvent({ ...editingEvent, image_url: e.target.value })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none text-sm"
+                    placeholder="Or paste image URL"
+                  />
+                </div>
+              </div>
             </div>
 
             <div className="flex gap-3 mt-6">
@@ -288,6 +372,7 @@ export default function EditablePastEvents() {
                 {isSaving ? 'Saving...' : 'Save Changes'}
               </button>
             </div>
+          </div>
           </div>
         </div>
       )}

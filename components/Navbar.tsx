@@ -113,7 +113,7 @@ export default function Navbar() {
               About Us
             </Link>
             <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/programs">
-              Programs
+              Our Works
             </Link>
             <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/impact">
               Our Impact

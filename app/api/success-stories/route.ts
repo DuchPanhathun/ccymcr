@@ -86,6 +86,7 @@ export async function PUT(request: Request) {
           person_info: story.person_info,
           quote: story.quote,
           description: story.description,
+          image_url: story.image_url,
           display_order: story.display_order,
           updated_by: user.id,
         })
@@ -106,6 +107,7 @@ export async function PUT(request: Request) {
           person_info: story.person_info,
           quote: story.quote,
           description: story.description,
+          image_url: story.image_url,
           display_order: story.display_order,
           updated_at: new Date().toISOString(),
           updated_by: user.id,

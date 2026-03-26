@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
+import Image from 'next/image';
 import SectionHeading from './SectionHeading';
 
 interface StoriesHeading {
@@ -19,7 +20,9 @@ interface Story {
   person_info: string;
   quote: string;
   description: string;
+  image_url: string;
   display_order: number;
+  isUploading?: boolean;
 }
 
 const getColorClasses = (color: string) => {
@@ -79,10 +82,14 @@ export default function EditableSuccessStories() {
     const response = await fetch('/api/success-stories');
     if (response.ok) {
       const data = await response.json();
+      const storiesWithDefaults = data.stories.map((story: Story) => ({
+        ...story,
+        image_url: story.image_url || ''
+      }));
       setHeading(data.heading);
-      setStories(data.stories);
+      setStories(storiesWithDefaults);
       setEditHeading(data.heading);
-      setEditStories(data.stories);
+      setEditStories(storiesWithDefaults);
     }
   };
 
@@ -114,8 +121,12 @@ export default function EditableSuccessStories() {
 
       if (response.ok) {
         const data = await response.json();
+        const storiesWithDefaults = data.stories.map((story: Story) => ({
+          ...story,
+          image_url: story.image_url || ''
+        }));
         setHeading(data.heading);
-        setStories(data.stories);
+        setStories(storiesWithDefaults);
         setIsEditing(false);
         setDeletedStoryIds([]);
       } else {
@@ -144,6 +155,7 @@ export default function EditableSuccessStories() {
       person_info: 'Name, Age, Location',
       quote: 'Enter quote here',
       description: 'Enter description here',
+      image_url: '',
       display_order: editStories.length + 1
     };
     setEditStories([...editStories, newStory]);
@@ -155,6 +167,43 @@ export default function EditableSuccessStories() {
       setDeletedStoryIds([...deletedStoryIds, storyToDelete.id]);
     }
     setEditStories(editStories.filter((_, i) => i !== index));
+  };
+
+  const handleImageUpload = async (index: number, file: File) => {
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `success-stories/${fileName}`;
+
+      const newStories = [...editStories];
+      newStories[index] = { ...newStories[index], isUploading: true };
+      setEditStories(newStories);
+
+      const { error: uploadError } = await supabase.storage
+        .from('public-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('public-images')
+        .getPublicUrl(filePath);
+
+      const updatedStories = [...editStories];
+      updatedStories[index] = { 
+        ...updatedStories[index], 
+        image_url: data.publicUrl,
+        isUploading: false 
+      };
+      setEditStories(updatedStories);
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      alert('Failed to upload image');
+      
+      const newStories = [...editStories];
+      newStories[index] = { ...newStories[index], isUploading: false };
+      setEditStories(newStories);
+    }
   };
 
   if (!heading || !stories.length) {
@@ -325,11 +374,81 @@ export default function EditableSuccessStories() {
                         </>
                       )}
                     </div>
-                    <div className={`aspect-[4/3] rounded-2xl ${colors.gradient} shadow-xl order-1 md:order-2`} />
+                    <div className={`aspect-[4/3] rounded-2xl ${story.image_url ? '' : colors.gradient} shadow-xl order-1 md:order-2 relative overflow-hidden`}>
+                      {isEditing && (
+                        <div className="absolute inset-0 z-10 bg-black/50 flex flex-col items-center justify-center gap-3 p-4">
+                          <label className="cursor-pointer px-4 py-2 bg-white text-gray-900 rounded-lg hover:bg-gray-100 transition-all font-semibold">
+                            {story.isUploading ? 'Uploading...' : 'Upload Image'}
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) handleImageUpload(index, file);
+                              }}
+                              disabled={story.isUploading}
+                              className="hidden"
+                            />
+                          </label>
+                          <input
+                            type="text"
+                            value={story.image_url || ''}
+                            onChange={(e) => updateStory(index, 'image_url', e.target.value)}
+                            className="w-full px-3 py-2 rounded-lg text-sm"
+                            placeholder="Or paste image URL"
+                          />
+                        </div>
+                      )}
+                      {story.image_url ? (
+                        <Image
+                          src={story.image_url}
+                          alt={story.title}
+                          fill
+                          className="object-cover"
+                        />
+                      ) : (
+                        !isEditing && <div className={`w-full h-full ${colors.gradient}`} />
+                      )}
+                    </div>
                   </>
                 ) : (
                   <>
-                    <div className={`aspect-[4/3] rounded-2xl ${colors.gradient} shadow-xl`} />
+                    <div className={`aspect-[4/3] rounded-2xl ${story.image_url ? '' : colors.gradient} shadow-xl relative overflow-hidden`}>
+                      {isEditing && (
+                        <div className="absolute inset-0 z-10 bg-black/50 flex flex-col items-center justify-center gap-3 p-4">
+                          <label className="cursor-pointer px-4 py-2 bg-white text-gray-900 rounded-lg hover:bg-gray-100 transition-all font-semibold">
+                            {story.isUploading ? 'Uploading...' : 'Upload Image'}
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) handleImageUpload(index, file);
+                              }}
+                              disabled={story.isUploading}
+                              className="hidden"
+                            />
+                          </label>
+                          <input
+                            type="text"
+                            value={story.image_url || ''}
+                            onChange={(e) => updateStory(index, 'image_url', e.target.value)}
+                            className="w-full px-3 py-2 rounded-lg text-sm"
+                            placeholder="Or paste image URL"
+                          />
+                        </div>
+                      )}
+                      {story.image_url ? (
+                        <Image
+                          src={story.image_url}
+                          alt={story.title}
+                          fill
+                          className="object-cover"
+                        />
+                      ) : (
+                        !isEditing && <div className={`w-full h-full ${colors.gradient}`} />
+                      )}
+                    </div>
                     <div>
                       {isEditing ? (
                         <div className="space-y-3">

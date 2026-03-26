@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
+import Image from 'next/image';
 import SectionHeading from './SectionHeading';
 
 interface Event {
@@ -14,6 +15,7 @@ interface Event {
   category: string;
   price: string;
   spots: string;
+  image_url?: string;
   display_order: number;
   date_sort?: string;
 }
@@ -38,6 +40,7 @@ export default function EditableUpcomingEvents({ onRsvp }: EditableUpcomingEvent
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -155,6 +158,34 @@ export default function EditableUpcomingEvents({ onRsvp }: EditableUpcomingEvent
     }
   };
 
+  const handleImageUpload = async (file: File) => {
+    if (!editingEvent) return;
+
+    setIsUploadingImage(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `event-images/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('public-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('public-images')
+        .getPublicUrl(filePath);
+
+      setEditingEvent({ ...editingEvent, image_url: data.publicUrl });
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      alert('Failed to upload image');
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
   return (
     <section className="py-20 bg-white relative group">
       {isAuthenticated && !isEditing && (
@@ -240,6 +271,16 @@ export default function EditableUpcomingEvents({ onRsvp }: EditableUpcomingEvent
                 </div>
               )}
               <div className="bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden flex flex-col h-full">
+                {event.image_url && (
+                  <div className="aspect-video relative overflow-hidden bg-gray-100">
+                    <Image
+                      src={event.image_url}
+                      alt={event.title}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                )}
                 <div className="p-6 flex-1">
                   <div className="flex items-center justify-between mb-4">
                     <span className="px-3 py-1 rounded-full bg-primary/10 text-primary font-semibold text-xs">
@@ -319,11 +360,12 @@ export default function EditableUpcomingEvents({ onRsvp }: EditableUpcomingEvent
       </div>
 
       {editingEvent && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-lg max-w-2xl w-full my-8 p-6">
-            <h3 className="text-2xl font-bold mb-6">
-              {isAdding ? 'Add New Event' : 'Edit Event'}
-            </h3>
+        <div className="fixed inset-0 bg-black/50 z-50 overflow-y-auto">
+          <div className="min-h-screen flex items-center justify-center p-4">
+            <div className="bg-white rounded-lg max-w-2xl w-full my-8 p-6 relative">
+              <h3 className="text-2xl font-bold mb-6">
+                {isAdding ? 'Add New Event' : 'Edit Event'}
+              </h3>
 
             <div className="space-y-4">
               <div>
@@ -444,6 +486,45 @@ export default function EditableUpcomingEvents({ onRsvp }: EditableUpcomingEvent
                   />
                 </div>
               </div>
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">Event Image</label>
+                {editingEvent.image_url && (
+                  <div className="mb-3 relative aspect-video rounded-lg overflow-hidden bg-gray-100">
+                    <Image
+                      src={editingEvent.image_url}
+                      alt="Event preview"
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                )}
+                <div className="space-y-2">
+                  <label className="block">
+                    <span className="sr-only">Choose image</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleImageUpload(file);
+                      }}
+                      disabled={isUploadingImage}
+                      className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-[#0d8a40] file:cursor-pointer disabled:opacity-50"
+                    />
+                  </label>
+                  {isUploadingImage && (
+                    <p className="text-xs text-primary">Uploading image...</p>
+                  )}
+                  <input
+                    type="text"
+                    value={editingEvent.image_url || ''}
+                    onChange={(e) => setEditingEvent({ ...editingEvent, image_url: e.target.value })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none text-sm"
+                    placeholder="Or paste image URL"
+                  />
+                </div>
+              </div>
             </div>
 
             <div className="flex gap-3 mt-6">
@@ -465,6 +546,7 @@ export default function EditableUpcomingEvents({ onRsvp }: EditableUpcomingEvent
                 {isSaving ? 'Saving...' : isAdding ? 'Add Event' : 'Save Changes'}
               </button>
             </div>
+          </div>
           </div>
         </div>
       )}
