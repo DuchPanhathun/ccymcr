@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
 import Link from 'next/link';
+import Image from 'next/image';
 
 interface HeroContent {
   id: string;
@@ -13,6 +14,8 @@ interface HeroContent {
   secondary_cta_text?: string;
   secondary_cta_href?: string;
   background_image?: string;
+  background_images?: string[];
+  hero_image?: string;
 }
 
 interface EditableHeroProps {
@@ -26,6 +29,8 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [editForm, setEditForm] = useState<HeroContent | null>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -37,6 +42,19 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
     checkAuth();
   }, []);
 
+  useEffect(() => {
+    const displayContent = isEditing ? editForm : content;
+    const backgroundImages = displayContent?.background_images;
+    
+    if (!backgroundImages || backgroundImages.length <= 1) return;
+
+    const interval = setInterval(() => {
+      setCurrentImageIndex((prev) => (prev + 1) % backgroundImages.length);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [content, editForm, isEditing]);
+
   const checkAuth = async () => {
     const { data: { user } } = await supabase.auth.getUser();
     setIsAuthenticated(!!user);
@@ -46,8 +64,12 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
     const response = await fetch(`/api/hero?page=${page}`);
     if (response.ok) {
       const data = await response.json();
-      setContent(data);
-      setEditForm(data);
+      const normalizedData = {
+        ...data,
+        background_images: data.background_images || []
+      };
+      setContent(normalizedData);
+      setEditForm(normalizedData);
     }
   };
 
@@ -86,22 +108,159 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
     }
   };
 
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingImage(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `hero-images/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('public-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('public-images')
+        .getPublicUrl(filePath);
+
+      setEditForm({ ...editForm!, hero_image: data.publicUrl });
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      alert('Failed to upload image');
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
+  const handleBackgroundImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingImage(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `hero-images/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('public-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('public-images')
+        .getPublicUrl(filePath);
+
+      const currentImages = editForm?.background_images || [];
+      setEditForm({ 
+        ...editForm!, 
+        background_images: [...currentImages, data.publicUrl] 
+      });
+    } catch (error) {
+      console.error('Error uploading background image:', error);
+      alert('Failed to upload background image');
+    } finally {
+      setIsUploadingImage(false);
+      if (e.target) e.target.value = '';
+    }
+  };
+
+  const handleAddBackgroundImageUrl = () => {
+    const url = prompt('Enter image URL:');
+    if (url) {
+      const currentImages = editForm?.background_images || [];
+      setEditForm({ 
+        ...editForm!, 
+        background_images: [...currentImages, url] 
+      });
+    }
+  };
+
+  const handleRemoveBackgroundImage = (index: number) => {
+    const currentImages = editForm?.background_images || [];
+    const newImages = currentImages.filter((_, i) => i !== index);
+    setEditForm({ 
+      ...editForm!, 
+      background_images: newImages 
+    });
+  };
+
+  const handleReorderBackgroundImages = (fromIndex: number, toIndex: number) => {
+    const currentImages = [...(editForm?.background_images || [])];
+    const [removed] = currentImages.splice(fromIndex, 1);
+    currentImages.splice(toIndex, 0, removed);
+    setEditForm({ 
+      ...editForm!, 
+      background_images: currentImages 
+    });
+  };
+
   if (!content) {
-    return <div className="h-96 bg-gray-100 animate-pulse" />;
+    if (variant === 'centered') {
+      return (
+        <section className="relative bg-gradient-to-br from-primary/10 to-secondary-green/10 overflow-hidden">
+          <div className="mx-auto max-w-7xl px-6 py-24 md:py-32 text-center">
+            <div className="h-12 bg-gray-200 rounded-lg mb-6 animate-pulse mx-auto max-w-3xl" />
+            <div className="h-6 bg-gray-200 rounded-lg mb-4 animate-pulse mx-auto max-w-2xl" />
+            <div className="h-6 bg-gray-200 rounded-lg w-3/4 mb-10 animate-pulse mx-auto max-w-2xl" />
+            <div className="flex gap-4 justify-center">
+              <div className="h-12 w-32 bg-gray-200 rounded-lg animate-pulse" />
+              <div className="h-12 w-32 bg-gray-200 rounded-lg animate-pulse" />
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    return (
+      <section className="bg-white">
+        <div className="mx-auto max-w-7xl px-6 py-16 md:py-24 flex flex-col-reverse md:flex-row items-center gap-12">
+          <div className="flex-1 max-w-xl">
+            <div className="h-12 bg-gray-200 rounded-lg mb-6 animate-pulse" />
+            <div className="h-6 bg-gray-200 rounded-lg mb-4 animate-pulse" />
+            <div className="h-6 bg-gray-200 rounded-lg w-3/4 mb-8 animate-pulse" />
+            <div className="flex gap-4">
+              <div className="h-12 w-32 bg-gray-200 rounded-lg animate-pulse" />
+              <div className="h-12 w-32 bg-gray-200 rounded-lg animate-pulse" />
+            </div>
+          </div>
+          <div className="flex-1">
+            <div className="w-full aspect-[4/3] rounded-2xl bg-gray-200 shadow-2xl animate-pulse" />
+          </div>
+        </div>
+      </section>
+    );
   }
 
   const displayContent = isEditing ? editForm! : content;
+  
+  const getActiveBackgroundImage = () => {
+    const backgroundImages = displayContent?.background_images;
+    if (backgroundImages && backgroundImages.length > 0) {
+      return backgroundImages[currentImageIndex % backgroundImages.length];
+    }
+    return displayContent?.background_image;
+  };
 
   if (variant === 'centered') {
+    const activeBackground = getActiveBackgroundImage();
+    
     return (
       <section 
         className="relative bg-gradient-to-br from-primary/10 to-secondary-green/10 overflow-hidden"
         style={
-          displayContent.background_image
+          activeBackground
             ? {
-                backgroundImage: `linear-gradient(rgba(15, 161, 76, 0.85), rgba(2, 129, 33, 0.85)), url(${displayContent.background_image})`,
+                backgroundImage: `linear-gradient(rgba(15, 161, 76, 0.85), rgba(2, 129, 33, 0.85)), url(${activeBackground})`,
                 backgroundSize: "cover",
                 backgroundPosition: "center",
+                transition: "background-image 1s ease-in-out",
               }
             : {}
         }
@@ -199,19 +358,105 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
                     </div>
                   </div>
                 )}
+                <div className="max-w-3xl mx-auto bg-white/95 backdrop-blur-sm rounded-xl p-6 shadow-xl">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Background Images Carousel</h3>
+                  
+                  {displayContent.background_images && displayContent.background_images.length > 0 && (
+                    <div className="mb-4 space-y-3">
+                      <p className="text-sm text-gray-600">
+                        {displayContent.background_images.length} image(s) - Auto-rotates every 5 seconds
+                      </p>
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        {displayContent.background_images.map((img, index) => (
+                          <div key={index} className="relative group">
+                            <div className="relative w-full h-24 rounded-lg overflow-hidden border-2 border-gray-300">
+                              <img
+                                src={img}
+                                alt={`Background ${index + 1}`}
+                                className="w-full h-full object-cover"
+                              />
+                              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                                <button
+                                  onClick={() => handleRemoveBackgroundImage(index)}
+                                  className="p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-all"
+                                  title="Remove"
+                                >
+                                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                  </svg>
+                                </button>
+                                {index > 0 && (
+                                  <button
+                                    onClick={() => handleReorderBackgroundImages(index, index - 1)}
+                                    className="p-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-all"
+                                    title="Move left"
+                                  >
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                                    </svg>
+                                  </button>
+                                )}
+                                {index < (displayContent.background_images?.length || 0) - 1 && (
+                                  <button
+                                    onClick={() => handleReorderBackgroundImages(index, index + 1)}
+                                    className="p-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-all"
+                                    title="Move right"
+                                  >
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                                    </svg>
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                            <p className="text-xs text-center mt-1 text-gray-600">Image {index + 1}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  
+                  <div className="space-y-3">
+                    <div className="flex gap-2">
+                      <button
+                        onClick={handleAddBackgroundImageUrl}
+                        className="flex-1 px-4 py-3 bg-white border-2 border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition-all font-semibold"
+                      >
+                        + Add Image URL
+                      </button>
+                      <label className="flex-1 cursor-pointer">
+                        <div className="px-4 py-3 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all font-semibold text-center">
+                          {isUploadingImage ? 'Uploading...' : '+ Upload Image'}
+                        </div>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleBackgroundImageUpload}
+                          disabled={isUploadingImage}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+                    {displayContent.background_images && displayContent.background_images.length === 0 && (
+                      <p className="text-sm text-gray-500 text-center">
+                        Add multiple images to create an auto-rotating background carousel
+                      </p>
+                    )}
+                  </div>
+                </div>
               </>
             ) : (
               <>
                 <h1
                   className={`text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight mb-6 ${
-                    displayContent.background_image ? "text-white" : "text-gray-900"
+                    (displayContent.background_images && displayContent.background_images.length > 0) || displayContent.background_image ? "text-white" : "text-gray-900"
                   }`}
                 >
                   {displayContent.title}
                 </h1>
                 <p
                   className={`text-lg md:text-xl max-w-3xl mx-auto mb-10 leading-relaxed ${
-                    displayContent.background_image ? "text-white/95" : "text-gray-600"
+                    (displayContent.background_images && displayContent.background_images.length > 0) || displayContent.background_image ? "text-white/95" : "text-gray-600"
                   }`}
                 >
                   {displayContent.subtitle}
@@ -230,7 +475,7 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
                       <Link
                         href={displayContent.secondary_cta_href}
                         className={`inline-block px-8 py-3.5 rounded-lg border-2 font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue ${
-                          displayContent.background_image
+                          (displayContent.background_images && displayContent.background_images.length > 0) || displayContent.background_image
                             ? "border-white text-white hover:bg-white hover:text-primary"
                             : "border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white"
                         }`}
@@ -243,6 +488,22 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
               </>
             )}
           </div>
+          {!isEditing && displayContent.background_images && displayContent.background_images.length > 1 && (
+            <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex gap-2 z-10">
+              {displayContent.background_images.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => setCurrentImageIndex(index)}
+                  className={`w-3 h-3 rounded-full transition-all ${
+                    currentImageIndex === index
+                      ? 'bg-white w-8'
+                      : 'bg-white/50 hover:bg-white/75'
+                  }`}
+                  aria-label={`Go to image ${index + 1}`}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </section>
     );
@@ -373,7 +634,69 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
           )}
         </div>
         <div className="flex-1">
-          <div className="w-full aspect-[4/3] rounded-2xl bg-gradient-to-br from-primary/20 to-secondary-green/20 shadow-2xl" />
+          {isEditing ? (
+            <div className="space-y-4">
+              <div className="w-full aspect-[4/3] rounded-2xl bg-gray-100 shadow-2xl overflow-hidden relative">
+                {displayContent.hero_image ? (
+                  <img
+                    src={displayContent.hero_image}
+                    alt="Hero"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-secondary-green/20">
+                    <p className="text-gray-500">No image</p>
+                  </div>
+                )}
+              </div>
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Image URL
+                  </label>
+                  <input
+                    type="url"
+                    placeholder="https://example.com/image.jpg"
+                    value={displayContent.hero_image || ''}
+                    onChange={(e) => setEditForm({ ...editForm!, hero_image: e.target.value })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                  />
+                </div>
+                <div className="relative">
+                  <div className="flex items-center justify-center">
+                    <span className="text-sm text-gray-500">or</span>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Upload Image
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    disabled={isUploadingImage}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-[#0d8a40] file:cursor-pointer disabled:opacity-50"
+                  />
+                  {isUploadingImage && (
+                    <p className="text-sm text-gray-500 mt-2">Uploading...</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="w-full aspect-[4/3] rounded-2xl shadow-2xl overflow-hidden">
+              {displayContent.hero_image ? (
+                <img
+                  src={displayContent.hero_image}
+                  alt="Hero"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-primary/20 to-secondary-green/20" />
+              )}
+            </div>
+          )}
         </div>
       </div>
     </section>

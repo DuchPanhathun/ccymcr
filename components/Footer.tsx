@@ -1,5 +1,6 @@
 import Link from "next/link";
-
+import Image from "next/image";
+import LogoImage from "@/public/logo.png";
 export default function Footer() {
   return (
     <footer className="bg-gray-900 text-gray-300">
@@ -7,10 +8,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white font-bold text-xl">
-                C
-              </div>
-              <span className="font-semibold text-lg text-white">CCYMCR</span>
+              <Image src={LogoImage} alt="CCYMCR Logo" width={100} height={100} />
             </div>
             <p className="text-sm leading-relaxed mb-4">
               Empowering communities and creating lasting change through sustainable programs and dedicated service.
@@ -61,11 +59,6 @@ export default function Footer() {
               <li>
                 <Link href="/about" className="hover:text-primary transition-colors">
                   About Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/mission" className="hover:text-primary transition-colors">
-                  Mission & Vision
                 </Link>
               </li>
               <li>

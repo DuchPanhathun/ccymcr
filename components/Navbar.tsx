@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
-
+import LogoImage from "@/public/logo.png";
+import Image from "next/image";
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -40,18 +41,12 @@ export default function Navbar() {
     <header className="bg-white shadow-sm sticky top-0 z-50">
       <div className="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
         <Link className="flex items-center gap-3" href="/">
-          <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-white font-bold text-xl">
-            C
-          </div>
-          <span className="font-semibold text-lg text-gray-900">CCYMCR</span>
+          <Image src={LogoImage} alt="CCYMCR Logo" width={100} height={100} />
         </Link>
 
         <nav className="hidden lg:flex gap-6 items-center">
           <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/about">
             About Us
-          </Link>
-          <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/mission">
-            Mission & Vision
           </Link>
           <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/programs">
             Programs
@@ -116,9 +111,6 @@ export default function Navbar() {
           <nav className="px-6 py-4 flex flex-col gap-3">
             <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/about">
               About Us
-            </Link>
-            <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/mission">
-              Mission & Vision
             </Link>
             <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/programs">
               Programs
