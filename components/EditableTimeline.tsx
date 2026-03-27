@@ -143,7 +143,7 @@ export default function EditableTimeline() {
   };
 
   return (
-    <section className="py-20 bg-white relative group">
+    <section id="timeline" className="py-20 bg-white relative group">
       {isAuthenticated && !isEditing && (
         <button
           onClick={handleEdit}

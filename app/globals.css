@@ -36,3 +36,7 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.font-khmer {
+  font-family: 'Khmer OS Siemreap', 'Noto Sans Khmer', sans-serif;
+}

@@ -26,7 +26,7 @@ export async function PUT(request: Request) {
   }
 
   const body = await request.json();
-  const { id, value, suffix, label } = body;
+  const { id, value, suffix, label, label_km } = body;
 
   const { data, error } = await supabase
     .from('metrics')
@@ -34,6 +34,7 @@ export async function PUT(request: Request) {
       value,
       suffix,
       label,
+      label_km,
       updated_at: new Date().toISOString(),
       updated_by: user.id,
     })

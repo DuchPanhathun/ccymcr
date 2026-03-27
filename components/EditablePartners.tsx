@@ -219,7 +219,7 @@ export default function EditablePartners() {
   const displayRowTwo = isEditing ? editPartnersRowTwo : partnersRowTwo;
 
   return (
-    <section id="partners" className="py-20 bg-gray-50 overflow-hidden relative group">
+    <section id="our-partner" className="py-20 bg-gray-50 overflow-hidden relative group">
       {isAuthenticated && !isEditing && (
         <button
           onClick={handleEdit}

@@ -118,7 +118,7 @@ export default async function DashboardPage() {
                   </div>
                   <div className="bg-gray-50 px-5 py-3">
                     <div className="text-sm">
-                      <Link href="/donate" className="font-medium text-primary hover:text-[#0d8a40]">
+                      <Link href="/contact" className="font-medium text-primary hover:text-[#0d8a40]">
                         Make a donation
                       </Link>
                     </div>

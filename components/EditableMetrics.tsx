@@ -9,6 +9,7 @@ interface Metric {
   value: string;
   suffix?: string;
   label: string;
+  label_km?: string;
   icon_name: string;
   display_order: number;
 }
@@ -62,6 +63,12 @@ export default function EditableMetrics() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [editingMetrics, setEditingMetrics] = useState<Metric[]>([]);
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [language, setLanguage] = useState<"en" | "km">(() => {
+    if (typeof window !== 'undefined') {
+      return (localStorage.getItem("language") as "en" | "km") || "en";
+    }
+    return "en";
+  });
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -71,6 +78,13 @@ export default function EditableMetrics() {
   useEffect(() => {
     fetchMetrics();
     checkAuth();
+
+    const handleLanguageChange = (e: CustomEvent) => {
+      setLanguage(e.detail);
+    };
+    
+    window.addEventListener("languageChange", handleLanguageChange as EventListener);
+    return () => window.removeEventListener("languageChange", handleLanguageChange as EventListener);
   }, []);
 
   const checkAuth = async () => {
@@ -179,27 +193,40 @@ export default function EditableMetrics() {
             <div key={metric.id} className="relative">
               {isEditing ? (
                 <div className="bg-white p-4 rounded-lg shadow-md border-2 border-primary">
-                  <input
-                    type="text"
-                    value={metric.value}
-                    onChange={(e) => handleMetricChange(metric.id, 'value', e.target.value)}
-                    className="w-full mb-2 px-2 py-1 border border-gray-300 rounded text-sm"
-                    placeholder="Value"
-                  />
-                  <input
-                    type="text"
-                    value={metric.suffix || ''}
-                    onChange={(e) => handleMetricChange(metric.id, 'suffix', e.target.value)}
-                    className="w-full mb-2 px-2 py-1 border border-gray-300 rounded text-sm"
-                    placeholder="Suffix (e.g., +)"
-                  />
-                  <input
-                    type="text"
-                    value={metric.label}
-                    onChange={(e) => handleMetricChange(metric.id, 'label', e.target.value)}
-                    className="w-full mb-2 px-2 py-1 border border-gray-300 rounded text-sm"
-                    placeholder="Label"
-                  />
+                  <div className="mb-3 pb-3 border-b border-gray-200">
+                    <p className="text-xs font-semibold text-gray-700 mb-2">🇺🇸 English</p>
+                    <input
+                      type="text"
+                      value={metric.value}
+                      onChange={(e) => handleMetricChange(metric.id, 'value', e.target.value)}
+                      className="w-full mb-2 px-2 py-1 border border-gray-300 rounded text-sm"
+                      placeholder="Value"
+                    />
+                    <input
+                      type="text"
+                      value={metric.suffix || ''}
+                      onChange={(e) => handleMetricChange(metric.id, 'suffix', e.target.value)}
+                      className="w-full mb-2 px-2 py-1 border border-gray-300 rounded text-sm"
+                      placeholder="Suffix (e.g., +)"
+                    />
+                    <input
+                      type="text"
+                      value={metric.label}
+                      onChange={(e) => handleMetricChange(metric.id, 'label', e.target.value)}
+                      className="w-full px-2 py-1 border border-gray-300 rounded text-sm"
+                      placeholder="Label (English)"
+                    />
+                  </div>
+                  <div className="mb-3">
+                    <p className="text-xs font-semibold text-gray-700 mb-2">🇰🇭 Khmer</p>
+                    <input
+                      type="text"
+                      value={metric.label_km || ''}
+                      onChange={(e) => handleMetricChange(metric.id, 'label_km', e.target.value)}
+                      className="w-full px-2 py-1 border border-gray-300 rounded text-sm"
+                      placeholder="ស្លាក (ភាសាខ្មែរ)"
+                    />
+                  </div>
                   <button
                     onClick={() => handleSave(metric)}
                     disabled={savingId === metric.id}
@@ -215,7 +242,7 @@ export default function EditableMetrics() {
                 <MetricCounter
                   value={metric.value}
                   suffix={metric.suffix}
-                  label={metric.label}
+                  label={language === "km" && metric.label_km ? metric.label_km : metric.label}
                   icon={iconMap[metric.icon_name] || iconMap.users}
                 />
               )}

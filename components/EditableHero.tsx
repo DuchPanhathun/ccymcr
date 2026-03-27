@@ -221,7 +221,7 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
   if (!content) {
     if (variant === 'centered') {
       return (
-        <section className="relative bg-gradient-to-br from-primary/10 to-secondary-green/10 overflow-hidden">
+        <section className="relative from-primary/10  overflow-hidden">
           <div className="mx-auto max-w-7xl px-6 py-24 md:py-32 text-center">
             <div className="h-12 bg-gray-200 rounded-lg mb-6 animate-pulse mx-auto max-w-3xl" />
             <div className="h-6 bg-gray-200 rounded-lg mb-4 animate-pulse mx-auto max-w-2xl" />

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import LogoImage from "@/public/logo.png";
@@ -9,6 +9,7 @@ import Image from "next/image";
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [aboutDropdownOpen, setAboutDropdownOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [language, setLanguage] = useState<"en" | "km">(() => {
@@ -17,6 +18,7 @@ export default function Navbar() {
     }
     return "en";
   });
+  const dropdownTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const supabase = createClient();
 
   useEffect(() => {
@@ -51,6 +53,28 @@ export default function Navbar() {
     window.location.href = "/";
   };
 
+  const handleDropdownMouseEnter = () => {
+    if (dropdownTimeoutRef.current) {
+      clearTimeout(dropdownTimeoutRef.current);
+      dropdownTimeoutRef.current = null;
+    }
+    setAboutDropdownOpen(true);
+  };
+
+  const handleDropdownMouseLeave = () => {
+    dropdownTimeoutRef.current = setTimeout(() => {
+      setAboutDropdownOpen(false);
+    }, 150);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (dropdownTimeoutRef.current) {
+        clearTimeout(dropdownTimeoutRef.current);
+      }
+    };
+  }, []);
+
   return (
     <header className="bg-white shadow-sm sticky top-0 z-50">
       <div className="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
@@ -59,11 +83,83 @@ export default function Navbar() {
         </Link>
 
         <nav className="hidden lg:flex gap-6 items-center">
-          <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/about">
-            About Us
-          </Link>
+          <div 
+            className="relative"
+            onMouseEnter={handleDropdownMouseEnter}
+            onMouseLeave={handleDropdownMouseLeave}
+          >
+            <Link 
+              className="text-gray-700 hover:text-secondary-blue transition-colors cursor-pointer flex items-center gap-1 py-2" 
+              href="/about"
+            >
+              About Us
+              <svg 
+                className={`w-4 h-4 transition-transform ${aboutDropdownOpen ? 'rotate-180' : ''}`} 
+                fill="none" 
+                stroke="currentColor" 
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </Link>
+            
+            {aboutDropdownOpen && (
+              <div className="absolute top-full left-0 pt-1 w-56 z-50">
+                <div className="bg-white rounded-lg shadow-lg border border-gray-200 py-2">
+                  <Link 
+                    href="/about#our-story" 
+                    className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
+                  >
+                    Our Story
+                  </Link>
+                  <Link 
+                    href="/about#our-mission" 
+                    className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
+                  >
+                    Our Mission
+                  </Link>
+                  <Link 
+                    href="/about#our-vision" 
+                    className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
+                  >
+                    Our Vision
+                  </Link>
+                  <Link 
+                    href="/about#core-values" 
+                    className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
+                  >
+                    Core Values
+                  </Link>
+                  <Link 
+                    href="/about#our-commitment" 
+                    className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
+                  >
+                    Our Commitment
+                  </Link>
+                  <Link 
+                    href="/about#timeline" 
+                    className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
+                  >
+                    Timeline
+                  </Link>
+                  <Link 
+                    href="/about#our-team" 
+                    className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
+                  >
+                    Our Team
+                  </Link>
+                  <Link 
+                    href="/about#our-partner" 
+                    className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
+                  >
+                    Our Partner
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
           <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/programs">
-            Programs
+            Our Works
           </Link>
           <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/impact">
             Our Impact
@@ -76,6 +172,9 @@ export default function Navbar() {
           </Link>
           <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/gallery">
             Gallery
+          </Link>
+          <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/network">
+            Network Members
           </Link>
         </nav>
 
@@ -107,7 +206,7 @@ export default function Navbar() {
           </button>
           <Link
             className="inline-block px-6 py-2.5 rounded-lg bg-primary text-white font-semibold shadow-sm hover:bg-[#0d8a40] transition-colors focus:outline-none focus:ring-2 focus:ring-secondary-blue"
-            href="/donate"
+            href="/contact"
           >
             Donate
           </Link>
@@ -139,9 +238,84 @@ export default function Navbar() {
               <span className="text-xl">{language === "en" ? "🇺🇸" : "🇰🇭"}</span>
               <span>{language === "en" ? "Switch to Khmer" : "Switch to English"}</span>
             </button>
-            <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/about">
-              About Us
-            </Link>
+            
+            <div className="border-b border-gray-100 pb-2">
+              <button
+                onClick={() => setAboutDropdownOpen(!aboutDropdownOpen)}
+                className="text-gray-700 hover:text-secondary-blue py-2 flex items-center justify-between w-full font-medium"
+              >
+                <span>About Us</span>
+                <svg 
+                  className={`w-4 h-4 transition-transform ${aboutDropdownOpen ? 'rotate-180' : ''}`} 
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              {aboutDropdownOpen && (
+                <div className="ml-4 mt-2 flex flex-col gap-2">
+                  <Link 
+                    href="/about#our-story" 
+                    className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Our Story
+                  </Link>
+                  <Link 
+                    href="/about#our-mission" 
+                    className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Our Mission
+                  </Link>
+                  <Link 
+                    href="/about#our-vision" 
+                    className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Our Vision
+                  </Link>
+                  <Link 
+                    href="/about#core-values" 
+                    className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Core Values
+                  </Link>
+                  <Link 
+                    href="/about#our-commitment" 
+                    className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Our Commitment
+                  </Link>
+                  <Link 
+                    href="/about#timeline" 
+                    className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Timeline
+                  </Link>
+                  <Link 
+                    href="/about#our-team" 
+                    className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Our Team
+                  </Link>
+                  <Link 
+                    href="/about#our-partner" 
+                    className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Our Partner
+                  </Link>
+                </div>
+              )}
+            </div>
+            
             <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/programs">
               Our Works
             </Link>

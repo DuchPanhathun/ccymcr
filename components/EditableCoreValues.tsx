@@ -172,7 +172,7 @@ export default function EditableCoreValues() {
   const displayValues = isEditing ? editValues : values;
 
   return (
-    <section className="py-20 bg-white relative group">
+    <section id="core-values" className="py-20 bg-white relative group">
       {isAuthenticated && !isEditing && (
         <button
           onClick={handleEdit}

@@ -108,7 +108,7 @@ export default function EditableMissionCommitment() {
 
   return (
     <>
-      <section className="py-20 bg-gray-50 relative group">
+      <section id="our-commitment" className="py-20 bg-gray-50 relative group">
         {isAuthenticated && !isEditing && (
           <button
             onClick={handleEdit}

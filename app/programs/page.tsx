@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { createBrowserClient } from '@supabase/ssr';
 import EditableHero from "@/components/EditableHero";
 import EditableProgramsApproach from "@/components/EditableProgramsApproach";
-import Card from "@/components/Card";
 
 interface Program {
   id: string;
@@ -18,6 +17,9 @@ interface Program {
   countries?: number;
   beneficiaries?: string;
   display_order: number;
+  goal?: string;
+  priority_activities?: string;
+  image?: string;
 }
 
 interface Category {
@@ -27,7 +29,7 @@ interface Category {
 }
 
 export default function ProgramsPage() {
-  const [activeFilter, setActiveFilter] = useState("all");
+  const [selectedProgramId, setSelectedProgramId] = useState<string | null>(null);
   const [programs, setPrograms] = useState<Program[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [isEditing, setIsEditing] = useState(false);
@@ -38,6 +40,7 @@ export default function ProgramsPage() {
   const [isEditingCategories, setIsEditingCategories] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [isAddingCategory, setIsAddingCategory] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -60,6 +63,12 @@ export default function ProgramsPage() {
     fetchCategories();
     checkAuth();
   }, []);
+
+  useEffect(() => {
+    if (programs.length > 0 && !selectedProgramId) {
+      setSelectedProgramId(programs[0].id);
+    }
+  }, [programs, selectedProgramId]);
 
   const checkAuth = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -109,9 +118,43 @@ export default function ProgramsPage() {
       category: 'other',
       countries: 0,
       beneficiaries: '',
+      goal: '',
+      priority_activities: '',
+      image: '',
     };
     setEditingProgram(newProgram);
     setIsAdding(true);
+  };
+
+  const handleImageUpload = async (file: File) => {
+    setIsUploadingImage(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random()}.${fileExt}`;
+      const filePath = `programs/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('images')
+        .upload(filePath, file);
+
+      if (uploadError) {
+        alert('Failed to upload image');
+        return;
+      }
+
+      const { data } = supabase.storage
+        .from('images')
+        .getPublicUrl(filePath);
+
+      if (editingProgram) {
+        setEditingProgram({ ...editingProgram, image: data.publicUrl });
+      }
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      alert('Failed to upload image');
+    } finally {
+      setIsUploadingImage(false);
+    }
   };
 
   const handleSaveProgram = async () => {
@@ -251,9 +294,6 @@ export default function ProgramsPage() {
 
       if (response.ok) {
         setCategories(categories.filter((c) => c.id !== id));
-        if (activeFilter === id) {
-          setActiveFilter('all');
-        }
       } else {
         alert('Failed to delete category');
       }
@@ -263,7 +303,7 @@ export default function ProgramsPage() {
     }
   };
 
-  const filteredPrograms = activeFilter === "all" ? programs : programs.filter((p) => p.category === activeFilter);
+  const selectedProgram = programs.find(p => p.id === selectedProgramId);
 
   return (
     <>
@@ -298,6 +338,12 @@ export default function ProgramsPage() {
         {isEditing && (
           <div className="absolute top-4 right-4 z-10 flex gap-2">
             <button
+              onClick={handleAddNew}
+              className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all"
+            >
+              Add New Program
+            </button>
+            <button
               onClick={handleCancel}
               className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all"
             >
@@ -307,124 +353,83 @@ export default function ProgramsPage() {
         )}
 
         <div className="mx-auto max-w-7xl px-6">
-          <div className="flex flex-wrap gap-3 justify-center mb-12 relative">
-            {categories.map((filter) => (
-              <div key={filter.id} className="relative">
-                <button
-                  onClick={() => setActiveFilter(filter.id)}
-                  className={`px-6 py-2.5 rounded-full font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue ${
-                    activeFilter === filter.id
-                      ? "bg-primary text-white shadow-lg"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                  }`}
-                >
-                  {filter.label}
-                </button>
-                {isEditingCategories && filter.id !== 'all' && (
-                  <div className="absolute -top-1 -right-1 flex gap-1">
-                    <button
-                      onClick={() => handleEditCategory(filter)}
-                      className="p-1 bg-primary text-white rounded-full shadow-lg hover:bg-[#0d8a40] transition-all"
-                      title="Edit category"
-                    >
-                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                      </svg>
-                    </button>
-                    <button
-                      onClick={() => handleDeleteCategory(filter.id)}
-                      className="p-1 bg-red-500 text-white rounded-full shadow-lg hover:bg-red-600 transition-all"
-                      title="Delete category"
-                    >
-                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    </button>
-                  </div>
-                )}
+          <div className="flex gap-8">
+            {/* Sidebar */}
+            <div className="w-80 flex-shrink-0">
+              <div className="bg-gray-50 rounded-lg p-4 sticky top-6">
+                <h2 className="text-lg font-bold text-gray-900 mb-4 px-3">Programs</h2>
+                <nav className="space-y-1">
+                  {programs.map((program) => (
+                    <div key={program.id} className="relative group/item">
+                      <button
+                        onClick={() => setSelectedProgramId(program.id)}
+                        className={`w-full text-left px-4 py-3 rounded-lg font-medium transition-all ${
+                          selectedProgramId === program.id
+                            ? "bg-primary text-white shadow-md"
+                            : "text-gray-700 hover:bg-gray-200"
+                        }`}
+                      >
+                        <div className="flex items-start gap-2">
+                          <span className="flex-1">{program.title}</span>
+                          <span className={`text-xs px-2 py-1 rounded-full ${
+                            selectedProgramId === program.id
+                              ? "bg-white/20 text-white"
+                              : "bg-primary/10 text-primary"
+                          }`}>
+                            {program.badge}
+                          </span>
+                        </div>
+                      </button>
+                      {isEditing && (
+                        <div className="absolute -top-1 -right-1 flex gap-1 opacity-0 group-hover/item:opacity-100 transition-opacity">
+                          <button
+                            onClick={() => handleEditProgram(program)}
+                            className="p-1.5 bg-primary text-white rounded-full shadow-lg hover:bg-[#0d8a40] transition-all"
+                            title="Edit"
+                          >
+                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                              />
+                            </svg>
+                          </button>
+                          <button
+                            onClick={() => handleDeleteProgram(program.id)}
+                            className="p-1.5 bg-red-500 text-white rounded-full shadow-lg hover:bg-red-600 transition-all"
+                            title="Delete"
+                          >
+                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                              />
+                            </svg>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </nav>
               </div>
-            ))}
-            {isEditingCategories && (
-              <button
-                onClick={handleAddCategory}
-                className="px-6 py-2.5 rounded-full font-semibold bg-green-100 text-green-700 hover:bg-green-200 transition-all"
-                title="Add new category"
-              >
-                + Add Category
-              </button>
-            )}
-            {isAuthenticated && (
-              <button
-                onClick={() => setIsEditingCategories(!isEditingCategories)}
-                className="absolute -right-0 top-0 p-2 bg-white rounded-full shadow-md hover:bg-gray-100 transition-all text-xs"
-                title={isEditingCategories ? "Done editing categories" : "Edit categories"}
-              >
-                {isEditingCategories ? (
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                ) : (
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                )}
-              </button>
-            )}
-          </div>
+            </div>
 
-          <div className="mb-8 text-center">
-            <p className="text-gray-600">
-              Showing <span className="font-semibold text-gray-900">{filteredPrograms.length}</span>{" "}
-              {activeFilter === "all" ? "programs" : `programs in ${categories.find((f) => f.id === activeFilter)?.label}`}
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredPrograms.map((program) => (
-              <div key={program.id} className="relative">
-                {isEditing && (
-                  <div className="absolute -top-2 -right-2 z-10 flex gap-1">
-                    <button
-                      onClick={() => handleEditProgram(program)}
-                      className="p-2 bg-primary text-white rounded-full shadow-lg hover:bg-[#0d8a40] transition-all"
-                      title="Edit"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                        />
-                      </svg>
-                    </button>
-                    <button
-                      onClick={() => handleDeleteProgram(program.id)}
-                      className="p-2 bg-red-500 text-white rounded-full shadow-lg hover:bg-red-600 transition-all"
-                      title="Delete"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                        />
-                      </svg>
-                    </button>
-                  </div>
-                )}
-                <Card
-                  title={program.title}
-                  description={program.description}
-                  badge={program.badge}
-                  badgeColor={program.badge_color}
-                  link={program.link}
-                  footer={
-                    <div className="space-y-2">
-                      {program.countries !== undefined && program.countries > 0 && (
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
+            {/* Content Area */}
+            <div className="flex-1">
+              {selectedProgram ? (
+                <div className="bg-white rounded-lg border-2 border-gray-200 p-8">
+                  {/* Program Title */}
+                  <div className="mb-6">
+                    <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                      {selectedProgram.title}
+                    </h1>
+                    <div className="flex items-center gap-4 text-sm text-gray-600">
+                      {selectedProgram.countries !== undefined && selectedProgram.countries > 0 && (
+                        <div className="flex items-center gap-2">
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path
                               strokeLinecap="round"
@@ -433,11 +438,11 @@ export default function ProgramsPage() {
                               d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                             />
                           </svg>
-                          <span>{program.countries} Countries</span>
+                          <span>{selectedProgram.countries} Countries</span>
                         </div>
                       )}
-                      {program.beneficiaries && (
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                      {selectedProgram.beneficiaries && (
+                        <div className="flex items-center gap-2">
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path
                               strokeLinecap="round"
@@ -446,33 +451,83 @@ export default function ProgramsPage() {
                               d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
                             />
                           </svg>
-                          <span>{program.beneficiaries}</span>
+                          <span>{selectedProgram.beneficiaries}</span>
                         </div>
                       )}
                     </div>
-                  }
-                />
-              </div>
-            ))}
+                  </div>
 
-            {isEditing && (
-              <button
-                onClick={handleAddNew}
-                className="border-2 border-dashed border-gray-300 rounded-lg p-8 hover:border-primary hover:bg-gray-50 transition-all flex flex-col items-center justify-center min-h-[300px]"
-              >
-                <svg className="w-12 h-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-                <span className="text-gray-600 font-semibold">Add New Program</span>
-              </button>
-            )}
+                  {/* Program Image */}
+                  {selectedProgram.image && (
+                    <div className="mb-6">
+                      <div className="relative w-full h-64 rounded-lg overflow-hidden border border-gray-200">
+                        <img
+                          src={selectedProgram.image}
+                          alt={selectedProgram.title}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Program Detail Section */}
+                  <div className="space-y-6">
+                    <div>
+                      <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">
+                        Program Detail
+                      </h3>
+                      <p className="text-gray-700 leading-relaxed">
+                        {selectedProgram.description}
+                      </p>
+                    </div>
+
+                    {selectedProgram.goal && (
+                      <div>
+                        <h3 className="text-lg font-bold text-gray-900 mb-2">Goal:</h3>
+                        <p className="text-gray-700 leading-relaxed">
+                          {selectedProgram.goal}
+                        </p>
+                      </div>
+                    )}
+
+                    {selectedProgram.priority_activities && (
+                      <div>
+                        <h3 className="text-lg font-bold text-gray-900 mb-2">
+                          Priority Activity Clusters:
+                        </h3>
+                        <div className="text-gray-700 leading-relaxed whitespace-pre-wrap">
+                          {selectedProgram.priority_activities}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-gray-50 rounded-lg border-2 border-dashed border-gray-300 p-12 text-center">
+                  <svg
+                    className="w-16 h-16 text-gray-400 mx-auto mb-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
+                  </svg>
+                  <p className="text-gray-600 font-semibold">Select a program to view details</p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </section>
 
       {editingProgram && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
+          <div className="bg-white rounded-lg max-w-3xl w-full max-h-[95vh] overflow-y-auto p-6">
             <h3 className="text-2xl font-bold mb-6">
               {isAdding ? 'Add New Program' : 'Edit Program'}
             </h3>
@@ -498,6 +553,96 @@ export default function ProgramsPage() {
                   rows={4}
                   placeholder="Program Description"
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">Goal</label>
+                <textarea
+                  value={editingProgram.goal || ''}
+                  onChange={(e) => setEditingProgram({ ...editingProgram, goal: e.target.value })}
+                  className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none resize-none"
+                  rows={3}
+                  placeholder="Program Goal"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">Priority Activity Clusters</label>
+                <textarea
+                  value={editingProgram.priority_activities || ''}
+                  onChange={(e) => setEditingProgram({ ...editingProgram, priority_activities: e.target.value })}
+                  className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none resize-none"
+                  rows={6}
+                  placeholder="Priority Activity Clusters (one per line)"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">Program Image</label>
+                <div className="space-y-3">
+                  {editingProgram.image && (
+                    <div className="relative w-full h-48 rounded-lg overflow-hidden border-2 border-gray-200">
+                      <img
+                        src={editingProgram.image}
+                        alt="Program preview"
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        onClick={() => setEditingProgram({ ...editingProgram, image: '' })}
+                        className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-full hover:bg-red-600 transition-all"
+                        title="Remove image"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                      </button>
+                    </div>
+                  )}
+                  <div className="flex gap-2">
+                    <div className="flex-1">
+                      <input
+                        type="text"
+                        value={editingProgram.image || ''}
+                        onChange={(e) => setEditingProgram({ ...editingProgram, image: e.target.value })}
+                        className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                        placeholder="Image URL"
+                      />
+                    </div>
+                    <div className="flex-shrink-0">
+                      <label className="cursor-pointer">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) handleImageUpload(file);
+                          }}
+                          className="hidden"
+                          disabled={isUploadingImage}
+                        />
+                        <div className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all font-semibold disabled:opacity-50 flex items-center gap-2">
+                          {isUploadingImage ? (
+                            <>
+                              <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                              </svg>
+                              <span>Uploading...</span>
+                            </>
+                          ) : (
+                            <>
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                              </svg>
+                              <span>Upload</span>
+                            </>
+                          )}
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                  <p className="text-xs text-gray-500">Upload an image or paste an image URL</p>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">

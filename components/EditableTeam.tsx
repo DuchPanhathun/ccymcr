@@ -179,7 +179,7 @@ export default function EditableTeam() {
   };
 
   return (
-    <section className="py-20 bg-gray-50 relative group">
+    <section id="our-team" className="py-20 bg-gray-50 relative group">
       {isAuthenticated && !isEditing && (
         <button
           onClick={handleEdit}

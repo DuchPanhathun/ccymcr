@@ -25,6 +25,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${siteUrl}${route}`,
     lastModified: new Date(),
     changeFrequency: route === '' ? 'daily' : route === '/news' || route === '/events' ? 'weekly' : 'monthly',
-    priority: route === '' ? 1 : route === '/programs' || route === '/donate' ? 0.9 : 0.8,
+    priority: route === '' ? 1 : route === '/programs' || route === '/contact' ? 0.9 : 0.8,
   }));
 }

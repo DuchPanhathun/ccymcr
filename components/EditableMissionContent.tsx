@@ -151,7 +151,7 @@ export default function EditableMissionContent() {
 
   return (
     <>
-      <section className="py-20 bg-white relative group">
+      <section id="our-mission" className="py-20 bg-white relative group">
         {isAuthenticated && !isEditing && (
           <button
             onClick={handleEdit}
@@ -311,7 +311,7 @@ export default function EditableMissionContent() {
         </div>
       </section>
 
-      <section className="py-20 bg-gray-50 relative group">
+      <section id="our-vision" className="py-20 bg-gray-50 relative group">
         {isAuthenticated && !isEditing && (
           <button
             onClick={handleEdit}
