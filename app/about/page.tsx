@@ -32,11 +32,11 @@ export default function AboutPage() {
 
       <EditableAboutContent />
 
-      <EditableMissionContent />
+      {/* <EditableMissionContent /> */}
 
-      <EditableCoreValues />
+      {/* <EditableCoreValues /> */}
 
-      <EditableMissionCommitment />
+      {/* <EditableMissionCommitment /> */}
 
       <section id="our-impact" className="py-12 bg-gradient-to-br from-primary/5 to-secondary-blue/5">
         <div className="mx-auto max-w-7xl px-6">
@@ -57,7 +57,7 @@ export default function AboutPage() {
 
       <EditableBeforeAfter />
 
-      <EditableTimeline />
+      {/* <EditableTimeline /> */}
 
       <EditableTeam />
 
