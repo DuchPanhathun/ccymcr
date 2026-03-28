@@ -112,42 +112,42 @@ export default function Navbar() {
                   >
                     History
                   </Link>
-                  <Link 
+                  {/* <Link 
                     href="/about#our-mission" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
                   >
                     Our Mission
-                  </Link>
-                  <Link 
+                  </Link> */}
+                  {/* <Link 
                     href="/about#our-vision" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
                   >
                     Our Vision
-                  </Link>
-                  <Link 
+                  </Link> */}
+                  {/* <Link 
                     href="/about#core-values" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
                   >
                     Core Values
-                  </Link>
-                  <Link 
+                  </Link> */}
+                  {/* <Link 
                     href="/about#our-commitment" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
                   >
                     Our Commitment
-                  </Link>
+                  </Link> */}
                   <Link 
                     href="/about#our-impact" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
                   >
                     Our Impact
                   </Link>
-                  <Link 
+                  {/* <Link 
                     href="/about#timeline" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
                   >
                     Timeline
-                  </Link>
+                  </Link> */}
                   <Link 
                     href="/about#our-team" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
