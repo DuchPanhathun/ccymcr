@@ -40,3 +40,32 @@ body {
 .font-khmer {
   font-family: 'Khmer OS Siemreap', 'Noto Sans Khmer', sans-serif;
 }
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-container {
+  display: flex;
+  animation: marquee 12s linear infinite;
+  width: fit-content;
+  gap: 1.5rem;
+}
+
+.marquee-content {
+  flex-shrink: 0;
+}

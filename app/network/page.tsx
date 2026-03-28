@@ -12,20 +12,42 @@ export default async function NetworkPage() {
     .select("*")
     .order("name", { ascending: true });
 
-  const members: NetworkMember[] = networkMembers || [];
+  const members: NetworkMember[] = (networkMembers || []).map((member: any) => ({
+    ...member,
+    province: member.province || member.region || 'Unknown',
+    member_type: member.member_type || 'network-member'
+  }));
 
-  const regions = ["all", ...new Set(members.map((m) => m.region))].sort();
-  const categories = ["all", ...new Set(members.map((m) => m.category))].sort();
+  const networkMembersList = members.filter((m) => m.member_type === 'network-member');
+  const childYouthClubsList = members.filter((m) => m.member_type === 'child-youth-club');
+
+  const networkProvinces = ["all", ...new Set(networkMembersList.map((m) => m.province))].sort();
+  const networkCategories = ["all", ...new Set(networkMembersList.map((m) => m.category))].sort();
+
+  const clubProvinces = ["all", ...new Set(childYouthClubsList.map((m) => m.province))].sort();
+  const clubCategories = ["all", ...new Set(childYouthClubsList.map((m) => m.category))].sort();
 
   return (
     <>
-      <Hero
-        variant="centered"
+      <NetworkMembersList 
+        members={networkMembersList} 
+        provinces={networkProvinces} 
+        categories={networkCategories}
+        memberType="network-member"
+        eyebrow="Our Partners"
         title="Network Members"
-        subtitle="A global network of local organizations working together to create sustainable change in their communities."
+        subtitle="Local organizations working together to create lasting impact in their communities."
       />
 
-      <NetworkMembersList members={members} regions={regions} categories={categories} />
+      <NetworkMembersList 
+        members={childYouthClubsList} 
+        provinces={clubProvinces} 
+        categories={clubCategories}
+        memberType="child-youth-club"
+        eyebrow="Youth Leadership"
+        title="Child & Youth Clubs"
+        subtitle="Empowering young leaders to drive change and advocate for children's rights in their communities."
+      />
 
       <section className="py-20 bg-gray-50">
         <div className="mx-auto max-w-7xl px-6">

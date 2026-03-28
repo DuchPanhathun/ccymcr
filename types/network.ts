@@ -11,12 +11,13 @@ export interface NetworkMember {
   goals_km?: string[];
   target_area?: string;
   target_area_km?: string;
-  region: string;
+  province: string;
   category: string;
   country: string;
   focus: string;
   contact_email: string;
   image_url?: string;
+  member_type: 'network-member' | 'child-youth-club';
   created_at: string;
   updated_at: string;
 }

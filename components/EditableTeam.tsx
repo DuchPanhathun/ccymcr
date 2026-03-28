@@ -13,6 +13,7 @@ interface TeamMember {
   linkedin?: string;
   email?: string;
   display_order: number;
+  member_type: 'board' | 'staff' | 'intern';
 }
 
 const emptyMember: Omit<TeamMember, 'id'> = {
@@ -23,10 +24,13 @@ const emptyMember: Omit<TeamMember, 'id'> = {
   linkedin: '',
   email: '',
   display_order: 0,
+  member_type: 'staff',
 };
 
 export default function EditableTeam() {
-  const [members, setMembers] = useState<TeamMember[]>([]);
+  const [boardMembers, setBoardMembers] = useState<TeamMember[]>([]);
+  const [staffMembers, setStaffMembers] = useState<TeamMember[]>([]);
+  const [internMembers, setInternMembers] = useState<TeamMember[]>([]);
   const [isEditing, setIsEditing] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [editingMemberId, setEditingMemberId] = useState<string | null>(null);
@@ -53,7 +57,12 @@ export default function EditableTeam() {
     const response = await fetch('/api/team');
     if (response.ok) {
       const data = await response.json();
-      setMembers(data);
+      const board = data.filter((m: TeamMember) => m.member_type === 'board');
+      const staff = data.filter((m: TeamMember) => m.member_type === 'staff');
+      const intern = data.filter((m: TeamMember) => m.member_type === 'intern');
+      setBoardMembers(board);
+      setStaffMembers(staff);
+      setInternMembers(intern);
     }
   };
 
@@ -72,10 +81,11 @@ export default function EditableTeam() {
     setEditForm(member);
   };
 
-  const handleAddNew = () => {
-    const maxOrder = members.length > 0 ? Math.max(...members.map(m => m.display_order)) : 0;
+  const handleAddNew = (memberType: 'board' | 'staff' | 'intern') => {
+    const allMembers = [...boardMembers, ...staffMembers, ...internMembers];
+    const maxOrder = allMembers.length > 0 ? Math.max(...allMembers.map(m => m.display_order)) : 0;
     setEditingMemberId('new');
-    setEditForm({ ...emptyMember, display_order: maxOrder + 1 });
+    setEditForm({ ...emptyMember, display_order: maxOrder + 1, member_type: memberType });
   };
 
   const handleSaveMember = async () => {
@@ -219,92 +229,275 @@ export default function EditableTeam() {
           title="Meet the People Making It Happen"
           subtitle="Dedicated professionals working around the clock to create positive change."
         />
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {members.map((member) => (
-            <div key={member.id} className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow relative group/card">
-              {isEditing && (
-                <div className="absolute top-2 right-2 z-10 flex gap-2 opacity-0 group-hover/card:opacity-100 transition-opacity">
-                  <button
-                    onClick={() => handleEditMember(member)}
-                    className="p-2 bg-white rounded-full shadow-lg hover:bg-gray-100"
-                    title="Edit"
-                  >
-                    <svg className="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                    </svg>
-                  </button>
-                  <button
-                    onClick={() => handleDeleteMember(member.id)}
-                    className="p-2 bg-red-500 rounded-full shadow-lg hover:bg-red-600"
-                    title="Delete"
-                  >
-                    <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                  </button>
-                </div>
-              )}
-              <div className="aspect-square bg-gradient-to-br from-primary/20 to-secondary-green/20 overflow-hidden">
-                {member.image ? (
-                  <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <svg className="w-20 h-20 text-gray-300" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-                    </svg>
-                  </div>
-                )}
-              </div>
-              <div className="p-6">
-                <h3 className="text-xl font-bold text-gray-900 mb-1">{member.name}</h3>
-                <p className="text-primary font-semibold mb-3 text-sm">{member.role}</p>
-                <p className="text-gray-600 text-sm leading-relaxed mb-4">{member.bio}</p>
-                <div className="flex gap-3">
-                  {member.linkedin && (
-                    <a
-                      href={member.linkedin}
-                      className="text-gray-400 hover:text-secondary-blue transition-colors focus:outline-none focus:ring-2 focus:ring-secondary-blue rounded"
-                      aria-label="LinkedIn"
-                    >
-                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-                      </svg>
-                    </a>
-                  )}
-                  {member.email && (
-                    <a
-                      href={`mailto:${member.email}`}
-                      className="text-gray-400 hover:text-secondary-blue transition-colors focus:outline-none focus:ring-2 focus:ring-secondary-blue rounded"
-                      aria-label="Email"
-                    >
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                        />
-                      </svg>
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
 
-          {isEditing && (
-            <button
-              onClick={handleAddNew}
-              className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow border-2 border-dashed border-gray-300 hover:border-primary flex items-center justify-center min-h-[400px]"
-            >
-              <div className="text-center p-6">
-                <svg className="w-12 h-12 text-gray-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-                <p className="text-gray-600 font-semibold">Add New Team Member</p>
+        {/* Board Members Section */}
+        <div className="mb-12">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-bold text-gray-900">Board Members</h3>
+            {isEditing && (
+              <button
+                onClick={() => handleAddNew('board')}
+                className="px-3 py-1.5 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all text-sm"
+              >
+                + Add Board Member
+              </button>
+            )}
+          </div>
+          <div className="overflow-x-auto pb-4 -mx-6 px-6">
+            <div className="flex gap-4">
+              {boardMembers.map((member) => (
+                <div key={member.id} className="flex-shrink-0 w-48 bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow relative group/card">
+                  {isEditing && (
+                    <div className="absolute top-1.5 right-1.5 z-10 flex gap-1 opacity-0 group-hover/card:opacity-100 transition-opacity">
+                      <button
+                        onClick={() => handleEditMember(member)}
+                        className="p-1.5 bg-white rounded-full shadow-lg hover:bg-gray-100"
+                        title="Edit"
+                      >
+                        <svg className="w-3.5 h-3.5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                      </button>
+                      <button
+                        onClick={() => handleDeleteMember(member.id)}
+                        className="p-1.5 bg-red-500 rounded-full shadow-lg hover:bg-red-600"
+                        title="Delete"
+                      >
+                        <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    </div>
+                  )}
+                  <div className="h-40 bg-gradient-to-br from-primary/20 to-secondary-green/20 overflow-hidden">
+                    {member.image ? (
+                      <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <svg className="w-12 h-12 text-gray-300" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                        </svg>
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-3">
+                    <h3 className="text-sm font-bold text-gray-900 mb-0.5 line-clamp-1">{member.name}</h3>
+                    <p className="text-primary font-semibold mb-2 text-xs line-clamp-1">{member.role}</p>
+                    <p className="text-gray-600 text-xs leading-relaxed line-clamp-2 mb-2">{member.bio}</p>
+                    <div className="flex gap-2">
+                      {member.linkedin && (
+                        <a
+                          href={member.linkedin}
+                          className="text-gray-400 hover:text-secondary-blue transition-colors focus:outline-none focus:ring-2 focus:ring-secondary-blue rounded"
+                          aria-label="LinkedIn"
+                        >
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                          </svg>
+                        </a>
+                      )}
+                      {member.email && (
+                        <a
+                          href={`mailto:${member.email}`}
+                          className="text-gray-400 hover:text-secondary-blue transition-colors focus:outline-none focus:ring-2 focus:ring-secondary-blue rounded"
+                          aria-label="Email"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                            />
+                          </svg>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Staff Members Section */}
+        <div className="mb-12">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-bold text-gray-900">Staff Members</h3>
+            {isEditing && (
+              <button
+                onClick={() => handleAddNew('staff')}
+                className="px-3 py-1.5 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all text-sm"
+              >
+                + Add Staff Member
+              </button>
+            )}
+          </div>
+          <div className="overflow-x-auto pb-4 -mx-6 px-6">
+            <div className="flex gap-4">
+              {staffMembers.map((member) => (
+                <div key={member.id} className="flex-shrink-0 w-48 bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow relative group/card">
+                  {isEditing && (
+                    <div className="absolute top-1.5 right-1.5 z-10 flex gap-1 opacity-0 group-hover/card:opacity-100 transition-opacity">
+                      <button
+                        onClick={() => handleEditMember(member)}
+                        className="p-1.5 bg-white rounded-full shadow-lg hover:bg-gray-100"
+                        title="Edit"
+                      >
+                        <svg className="w-3.5 h-3.5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                      </button>
+                      <button
+                        onClick={() => handleDeleteMember(member.id)}
+                        className="p-1.5 bg-red-500 rounded-full shadow-lg hover:bg-red-600"
+                        title="Delete"
+                      >
+                        <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    </div>
+                  )}
+                  <div className="h-40 bg-gradient-to-br from-primary/20 to-secondary-green/20 overflow-hidden">
+                    {member.image ? (
+                      <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <svg className="w-12 h-12 text-gray-300" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                        </svg>
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-3">
+                    <h3 className="text-sm font-bold text-gray-900 mb-0.5 line-clamp-1">{member.name}</h3>
+                    <p className="text-primary font-semibold mb-2 text-xs line-clamp-1">{member.role}</p>
+                    <p className="text-gray-600 text-xs leading-relaxed line-clamp-2 mb-2">{member.bio}</p>
+                    <div className="flex gap-2">
+                      {member.linkedin && (
+                        <a
+                          href={member.linkedin}
+                          className="text-gray-400 hover:text-secondary-blue transition-colors focus:outline-none focus:ring-2 focus:ring-secondary-blue rounded"
+                          aria-label="LinkedIn"
+                        >
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                          </svg>
+                        </a>
+                      )}
+                      {member.email && (
+                        <a
+                          href={`mailto:${member.email}`}
+                          className="text-gray-400 hover:text-secondary-blue transition-colors focus:outline-none focus:ring-2 focus:ring-secondary-blue rounded"
+                          aria-label="Email"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                            />
+                          </svg>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Interns & Volunteers Section */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-bold text-gray-900">Interns & Volunteers</h3>
+            {isEditing && (
+              <button
+                onClick={() => handleAddNew('intern')}
+                className="px-3 py-1.5 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all text-sm"
+              >
+                + Add Intern/Volunteer
+              </button>
+            )}
+          </div>
+          <div className="overflow-x-auto pb-4 -mx-6 px-6">
+            <div className="flex gap-4">
+              {internMembers.map((member) => (
+                <div key={member.id} className="flex-shrink-0 w-48 bg-white rounded-lg shadow-sm overflow-hidden hover:shadow-md transition-shadow relative group/card">
+                  {isEditing && (
+                    <div className="absolute top-1.5 right-1.5 z-10 flex gap-1 opacity-0 group-hover/card:opacity-100 transition-opacity">
+                      <button
+                        onClick={() => handleEditMember(member)}
+                        className="p-1.5 bg-white rounded-full shadow-lg hover:bg-gray-100"
+                        title="Edit"
+                      >
+                        <svg className="w-3.5 h-3.5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                      </button>
+                      <button
+                        onClick={() => handleDeleteMember(member.id)}
+                        className="p-1.5 bg-red-500 rounded-full shadow-lg hover:bg-red-600"
+                        title="Delete"
+                      >
+                        <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    </div>
+                  )}
+                  <div className="h-40 bg-gradient-to-br from-primary/20 to-secondary-green/20 overflow-hidden">
+                    {member.image ? (
+                      <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <svg className="w-12 h-12 text-gray-300" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                        </svg>
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-3">
+                    <h3 className="text-sm font-bold text-gray-900 mb-0.5 line-clamp-1">{member.name}</h3>
+                    <p className="text-primary font-semibold mb-2 text-xs line-clamp-1">{member.role}</p>
+                    <p className="text-gray-600 text-xs leading-relaxed line-clamp-2 mb-2">{member.bio}</p>
+                    <div className="flex gap-2">
+                      {member.linkedin && (
+                        <a
+                          href={member.linkedin}
+                          className="text-gray-400 hover:text-secondary-blue transition-colors focus:outline-none focus:ring-2 focus:ring-secondary-blue rounded"
+                          aria-label="LinkedIn"
+                        >
+                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                          </svg>
+                        </a>
+                      )}
+                      {member.email && (
+                        <a
+                          href={`mailto:${member.email}`}
+                          className="text-gray-400 hover:text-secondary-blue transition-colors focus:outline-none focus:ring-2 focus:ring-secondary-blue rounded"
+                          aria-label="Email"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                            />
+                          </svg>
+                        </a>
+                      )}
+                  </div>
+                </div>
               </div>
-            </button>
-          )}
+            ))}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -317,6 +510,19 @@ export default function EditableTeam() {
               </h3>
               
               <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">Member Type *</label>
+                  <select
+                    value={editForm.member_type || 'staff'}
+                    onChange={(e) => setEditForm({ ...editForm, member_type: e.target.value as 'board' | 'staff' | 'intern' })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                  >
+                    <option value="board">Board Member</option>
+                    <option value="staff">Staff Member</option>
+                    <option value="intern">Intern/Volunteer</option>
+                  </select>
+                </div>
+
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Name *</label>
                   <input

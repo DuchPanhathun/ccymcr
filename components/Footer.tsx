@@ -58,7 +58,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm">
               <li>
                 <Link href="/about" className="hover:text-primary transition-colors">
-                  About Us
+                  Who We Are
                 </Link>
               </li>
               <li>
@@ -67,8 +67,8 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/impact" className="hover:text-primary transition-colors">
-                  Our Impact
+                <Link href="/resources" className="hover:text-primary transition-colors">
+                  Resources
                 </Link>
               </li>
               <li>
@@ -93,11 +93,6 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/events" className="hover:text-primary transition-colors">
-                  Events
-                </Link>
-              </li>
-              <li>
                 <Link href="/network" className="hover:text-primary transition-colors">
                   Network Members
                 </Link>
@@ -114,13 +109,8 @@ export default function Footer() {
             <h3 className="font-semibold text-white mb-4">Resources</h3>
             <ul className="space-y-2 text-sm mb-6">
               <li>
-                <Link href="/news" className="hover:text-primary transition-colors">
-                  News & Stories
-                </Link>
-              </li>
-              <li>
-                <Link href="/gallery" className="hover:text-primary transition-colors">
-                  Gallery
+                <Link href="/resources" className="hover:text-primary transition-colors">
+                  News, Events & Gallery
                 </Link>
               </li>
               <li>
