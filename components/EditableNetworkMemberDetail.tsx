@@ -104,12 +104,13 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
           goals_km: editForm.goals_km,
           target_area: editForm.target_area,
           target_area_km: editForm.target_area_km,
-          region: editForm.region,
+          province: editForm.province,
           category: editForm.category,
           country: editForm.country,
           focus: editForm.focus,
           contact_email: editForm.contact_email,
           image_url: editForm.image_url,
+          member_type: editForm.member_type,
         })
         .eq("id", editForm.id);
 
@@ -266,11 +267,6 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
 
   return (
     <>
-      <Hero
-        variant="centered"
-        title={language === "km" && displayMember.name_km ? displayMember.name_km : displayMember.name}
-        subtitle=""
-      />
 
       <section className="py-16 bg-white relative group">
         <div className="mx-auto max-w-7xl px-6">
@@ -763,11 +759,22 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
                 {isEditing ? (
                   <div className="space-y-4">
                     <label className="block">
-                      <span className="text-sm font-semibold text-gray-700">Region</span>
+                      <span className="text-sm font-semibold text-gray-700">Member Type</span>
+                      <select
+                        value={editForm?.member_type || "network-member"}
+                        onChange={(e) => setEditForm({ ...editForm!, member_type: e.target.value as 'network-member' | 'child-youth-club' })}
+                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                      >
+                        <option value="network-member">Network Member</option>
+                        <option value="child-youth-club">Child & Youth Club</option>
+                      </select>
+                    </label>
+                    <label className="block">
+                      <span className="text-sm font-semibold text-gray-700">Province</span>
                       <input
                         type="text"
-                        value={editForm?.region || ""}
-                        onChange={(e) => setEditForm({ ...editForm!, region: e.target.value })}
+                        value={editForm?.province || ""}
+                        onChange={(e) => setEditForm({ ...editForm!, province: e.target.value })}
                         className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
                       />
                     </label>
@@ -811,9 +818,15 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
                 ) : (
                   <div className="space-y-4">
                     <div>
-                      <div className="text-sm text-gray-500 mb-1">Region</div>
+                      <div className="text-sm text-gray-500 mb-1">Member Type</div>
+                      <span className="px-3 py-1 rounded-full bg-purple-100 text-purple-700 font-semibold text-sm inline-block">
+                        {displayMember.member_type === 'child-youth-club' ? 'Child & Youth Club' : 'Network Member'}
+                      </span>
+                    </div>
+                    <div>
+                      <div className="text-sm text-gray-500 mb-1">Province</div>
                       <span className="px-3 py-1 rounded-full bg-primary/10 text-primary font-semibold text-sm inline-block">
-                        {displayMember.region}
+                        {displayMember.province}
                       </span>
                     </div>
                     <div>

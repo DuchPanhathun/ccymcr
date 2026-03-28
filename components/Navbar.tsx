@@ -92,7 +92,7 @@ export default function Navbar() {
               className="text-gray-700 hover:text-secondary-blue transition-colors cursor-pointer flex items-center gap-1 py-2" 
               href="/about"
             >
-              About Us
+              Who We Are
               <svg 
                 className={`w-4 h-4 transition-transform ${aboutDropdownOpen ? 'rotate-180' : ''}`} 
                 fill="none" 
@@ -110,7 +110,7 @@ export default function Navbar() {
                     href="/about#our-story" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
                   >
-                    Our Story
+                    History
                   </Link>
                   <Link 
                     href="/about#our-mission" 
@@ -137,6 +137,12 @@ export default function Navbar() {
                     Our Commitment
                   </Link>
                   <Link 
+                    href="/about#our-impact" 
+                    className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
+                  >
+                    Our Impact
+                  </Link>
+                  <Link 
                     href="/about#timeline" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
                   >
@@ -161,17 +167,8 @@ export default function Navbar() {
           <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/programs">
             Our Works
           </Link>
-          <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/impact">
-            Our Impact
-          </Link>
-          <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/news">
-            News
-          </Link>
-          <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/events">
-            Events
-          </Link>
-          <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/gallery">
-            Gallery
+          <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/resources">
+            Resources
           </Link>
           <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/network">
             Network Members
@@ -244,7 +241,7 @@ export default function Navbar() {
                 onClick={() => setAboutDropdownOpen(!aboutDropdownOpen)}
                 className="text-gray-700 hover:text-secondary-blue py-2 flex items-center justify-between w-full font-medium"
               >
-                <span>About Us</span>
+                <span>Who We Are</span>
                 <svg 
                   className={`w-4 h-4 transition-transform ${aboutDropdownOpen ? 'rotate-180' : ''}`} 
                   fill="none" 
@@ -292,6 +289,13 @@ export default function Navbar() {
                     Our Commitment
                   </Link>
                   <Link 
+                    href="/about#our-impact" 
+                    className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Our Impact
+                  </Link>
+                  <Link 
                     href="/about#timeline" 
                     className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
                     onClick={() => setMobileMenuOpen(false)}
@@ -319,17 +323,8 @@ export default function Navbar() {
             <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/programs">
               Our Works
             </Link>
-            <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/impact">
-              Our Impact
-            </Link>
-            <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/news">
-              News
-            </Link>
-            <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/events">
-              Events
-            </Link>
-            <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/gallery">
-              Gallery
+            <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/resources">
+              Resources
             </Link>
             <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/about#partners">
               Partners
