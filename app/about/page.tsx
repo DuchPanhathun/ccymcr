@@ -37,7 +37,7 @@ export default function AboutPage() {
       {/* <EditableCoreValues /> */}
 
       {/* <EditableMissionCommitment /> */}
-
+      
       <section id="our-impact" className="py-12 bg-gradient-to-br from-primary/5 to-secondary-blue/5">
         <div className="mx-auto max-w-7xl px-6">
           <div className="text-center mb-8">

@@ -292,6 +292,11 @@ export default function EditableAboutContent() {
           )}
         </div>
 
+        <div className="mb-20">
+          <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">About Us</h2>
+          <div className="w-20 h-1 bg-primary mb-6 rounded-full" />
+        </div>
+
         <div className="grid md:grid-cols-3 gap-8 mb-20">
           <div className="p-8 bg-gray-50 rounded-xl">
             <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">

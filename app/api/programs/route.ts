@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const { title, description, badge, badge_color, link, footer_text, display_order, category, countries, beneficiaries, goal, priority_activities, image, images } = body;
+  const { title, description, badge, badge_color, link, footer_text, display_order, category, countries, beneficiaries, goal, priority_activities, image, images, gallery_images } = body;
 
   const { data, error } = await supabase
     .from('programs')
@@ -45,6 +45,7 @@ export async function POST(request: Request) {
       priority_activities,
       image,
       images,
+      gallery_images,
       updated_by: user.id,
     })
     .select()
@@ -67,7 +68,7 @@ export async function PUT(request: Request) {
   }
 
   const body = await request.json();
-  const { id, title, description, badge, badge_color, link, footer_text, category, countries, beneficiaries, goal, priority_activities, image, images } = body;
+  const { id, title, description, badge, badge_color, link, footer_text, category, countries, beneficiaries, goal, priority_activities, image, images, gallery_images } = body;
 
   const { data, error } = await supabase
     .from('programs')
@@ -85,6 +86,7 @@ export async function PUT(request: Request) {
       priority_activities,
       image,
       images,
+      gallery_images,
       updated_at: new Date().toISOString(),
       updated_by: user.id,
     })
