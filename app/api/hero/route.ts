@@ -42,6 +42,7 @@ export async function PUT(request: Request) {
     secondary_cta_href, 
     secondary_cta_text_km,
     hero_image, 
+    hero_images,
     background_image, 
     background_images 
   } = body;
@@ -60,6 +61,7 @@ export async function PUT(request: Request) {
       secondary_cta_href,
       secondary_cta_text_km,
       hero_image,
+      hero_images,
       background_image,
       background_images,
       updated_at: new Date().toISOString(),

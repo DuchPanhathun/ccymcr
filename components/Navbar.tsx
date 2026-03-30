@@ -164,6 +164,9 @@ export default function Navbar() {
               </div>
             )}
           </div>
+          <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/where-we-do">
+            Where We Do
+          </Link>
           <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/programs">
             Our Works
           </Link>
@@ -320,6 +323,9 @@ export default function Navbar() {
               )}
             </div>
             
+            <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/where-we-do">
+              Where We Do
+            </Link>
             <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/programs">
               Our Works
             </Link>
