@@ -67,6 +67,8 @@ export default function Navbar() {
     }, 150);
   };
 
+  const isKhmer = language === "km";
+
   useEffect(() => {
     return () => {
       if (dropdownTimeoutRef.current) {
@@ -92,7 +94,7 @@ export default function Navbar() {
               className="text-gray-700 hover:text-secondary-blue transition-colors cursor-pointer flex items-center gap-1 py-2" 
               href="/about"
             >
-              Who We Are
+              {isKhmer ? "យើងជានរណា" : "Who We Are"}
               <svg 
                 className={`w-4 h-4 transition-transform ${aboutDropdownOpen ? 'rotate-180' : ''}`} 
                 fill="none" 
@@ -110,14 +112,14 @@ export default function Navbar() {
                     href="/about#our-story" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
                   >
-                    History
+                    {isKhmer ? "ប្រវត្តិ" : "History"}
                   </Link>
-                  {/* <Link 
-                    href="/about#our-mission" 
+                  <Link 
+                    href="/about#about-us" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
                   >
-                    Our Mission
-                  </Link> */}
+                    {isKhmer ? "អំពីយើង" : "About Us"}
+                  </Link>
                   {/* <Link 
                     href="/about#our-vision" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
@@ -140,7 +142,7 @@ export default function Navbar() {
                     href="/about#our-impact" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
                   >
-                    Our Impact
+                    {isKhmer ? "ផលជះរបស់យើង" : "Our Impact"}
                   </Link>
                   {/* <Link 
                     href="/about#timeline" 
@@ -152,29 +154,29 @@ export default function Navbar() {
                     href="/about#our-team" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
                   >
-                    Our Team
+                    {isKhmer ? "ក្រុមយើង" : "Our Team"}
                   </Link>
                   <Link 
                     href="/about#our-partner" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
                   >
-                    Our Partner
+                    {isKhmer ? "ដៃគូរសហការយើង" : "Our Partner"}
                   </Link>
                 </div>
               </div>
             )}
           </div>
           <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/where-we-do">
-            Where We Do
+            {isKhmer ? "យើងជានរណា" : "Where We Do"}
           </Link>
           <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/programs">
-            Our Works
+            {isKhmer ? "កម្មវិធីសាកល្បងរបស់យើង" : "Our Works"}
           </Link>
           <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/resources">
-            Resources
+            {isKhmer ? "ភាពសាកល្បងរបស់យើង" : "Resources"}
           </Link>
           <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/network">
-            Network Members
+            {isKhmer ? "មន្ទីតសាកល្បងរបស់យើង" : "Network Members"}
           </Link>
         </nav>
 
@@ -185,13 +187,13 @@ export default function Navbar() {
                 href="/dashboard"
                 className="hidden md:inline-block px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-700 hover:border-secondary-blue hover:text-secondary-blue transition-colors focus:outline-none focus:ring-2 focus:ring-secondary-blue"
               >
-                Dashboard
+                {isKhmer ? "កម្មវិធីសាកល្បងរបស់យើង" : "Dashboard"}
               </Link>
               <button
                 onClick={handleSignOut}
                 className="hidden md:inline-block px-4 py-2 rounded-lg text-sm font-medium text-gray-700 hover:text-gray-900"
               >
-                Sign Out
+                {isKhmer ? "ចាកចេញ" : "Sign Out"}
               </button>
             </>
           )}
@@ -208,7 +210,7 @@ export default function Navbar() {
             className="inline-block px-6 py-2.5 rounded-lg bg-primary text-white font-semibold shadow-sm hover:bg-[#0d8a40] transition-colors focus:outline-none focus:ring-2 focus:ring-secondary-blue"
             href="/contact"
           >
-            Donate
+            {isKhmer ? "ដើម្បីជូនដល់" : "Donate"}
           </Link>
           <button
             className="lg:hidden p-2 text-gray-700 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-secondary-blue rounded"
@@ -244,7 +246,7 @@ export default function Navbar() {
                 onClick={() => setAboutDropdownOpen(!aboutDropdownOpen)}
                 className="text-gray-700 hover:text-secondary-blue py-2 flex items-center justify-between w-full font-medium"
               >
-                <span>Who We Are</span>
+                <span>{isKhmer ? "តើយើងជានរណា" : "Who We Are"}</span>
                 <svg 
                   className={`w-4 h-4 transition-transform ${aboutDropdownOpen ? 'rotate-180' : ''}`} 
                   fill="none" 
@@ -261,16 +263,16 @@ export default function Navbar() {
                     className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    Our Story
+                    {isKhmer ? "ប្រឌិតិ" : "Our Story"}
                   </Link>
                   <Link 
-                    href="/about#our-mission" 
+                    href="/about#about-us" 
                     className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    Our Mission
+                    {isKhmer ? "អំពីយើង" : "About Us"}
                   </Link>
-                  <Link 
+                  {/* <Link 
                     href="/about#our-vision" 
                     className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
                     onClick={() => setMobileMenuOpen(false)}
@@ -290,77 +292,77 @@ export default function Navbar() {
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Our Commitment
-                  </Link>
+                  </Link> */}
                   <Link 
                     href="/about#our-impact" 
                     className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    Our Impact
+                    {isKhmer ? "សាកល្បងរបស់យើង" : "Our Impact"}
                   </Link>
-                  <Link 
+                  {/* <Link 
                     href="/about#timeline" 
                     className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Timeline
-                  </Link>
+                  </Link> */}
                   <Link 
                     href="/about#our-team" 
                     className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    Our Team
+                    {isKhmer ? "ការរួមគ្នារបស់យើង" : "Our Team"}
                   </Link>
                   <Link 
                     href="/about#our-partner" 
                     className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    Our Partner
+                    {isKhmer ? "កម្មវិធីសាកល្បងរបស់យើង" : "Our Partner"}
                   </Link>
                 </div>
               )}
             </div>
             
             <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/where-we-do">
-              Where We Do
+              {isKhmer ? "តើយើងតាមដូចម្តេច" : "Where We Do"}
             </Link>
             <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/programs">
-              Our Works
+              {isKhmer ? "កម្មវិធីសាកល្បងរបស់យើង" : "Our Works"}
             </Link>
             <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/resources">
-              Resources
+              {isKhmer ? "ភាពសាកល្បងរបស់យើង" : "Resources"}
             </Link>
-            <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/about#partners">
+            {/* <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/about#partners">
               Partners
-            </Link>
+            </Link> */}
             <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/network">
-              Network
+              {isKhmer ? "មន្ទីតសាកល្បងរបស់យើង" : "Network Members"}
             </Link>
-            <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/report">
+            {/* <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/report">
               Report Case
-            </Link>
+            </Link> */}
             <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/contact">
-              Contact
+              {isKhmer ? "ទូរទាត់" : "Contact"}
             </Link>
-            <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/faq">
+            {/* <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/faq">
               FAQs
-            </Link>
-            <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/reports">
+            </Link> */}
+            {/* <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/reports">
               Annual Reports
-            </Link>
+            </Link> */}
             <div className="border-t border-gray-200 pt-3 mt-3">
               {user && (
                 <>
                   <Link className="text-gray-700 hover:text-secondary-blue py-2 block" href="/dashboard">
-                    Dashboard
+                    {isKhmer ? "កម្មវិធីសាកល្បងរបស់យើង" : "Dashboard"}
                   </Link>
                   <button
                     onClick={handleSignOut}
                     className="text-gray-700 hover:text-secondary-blue py-2 block text-left w-full"
                   >
-                    Sign Out
+                    {isKhmer ? "ចាកចេញ" : "Sign Out"}
                   </button>
                 </>
               )}

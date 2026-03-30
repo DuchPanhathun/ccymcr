@@ -37,19 +37,6 @@ export default function AboutPage() {
       {/* <EditableCoreValues /> */}
 
       {/* <EditableMissionCommitment /> */}
-      
-      <section id="our-impact" className="py-12 bg-gradient-to-br from-primary/5 to-secondary-blue/5">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="text-center mb-8">
-            <h2 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4">
-              Our Impact
-            </h2>
-            <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-              See the measurable difference we're making in the lives of children and youth across Cambodia
-            </p>
-          </div>
-        </div>
-      </section>
 
       <EditableImpactMetrics />
 

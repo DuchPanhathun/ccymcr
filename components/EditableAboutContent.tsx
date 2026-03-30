@@ -123,7 +123,7 @@ export default function EditableAboutContent() {
   const displayContent = isEditing ? editForm! : content;
 
   return (
-    <section id="our-story" className="py-20 bg-white relative group">
+    <section id="about-us" className="py-20 bg-white relative group">
       {isAuthenticated && !isEditing && (
         <button
           onClick={handleEdit}

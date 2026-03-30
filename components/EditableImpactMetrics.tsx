@@ -250,7 +250,7 @@ export default function EditableImpactMetrics() {
   const displayDetailCards = isEditing ? editDetailCards : detailCards;
 
   return (
-    <section className="py-20 bg-white relative group">
+    <section id="our-impact" className="bg-white relative group">
       {isAuthenticated && !isEditing && (
         <button
           onClick={handleEdit}
