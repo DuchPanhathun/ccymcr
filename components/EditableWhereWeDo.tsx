@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
 import dynamic from 'next/dynamic';
-import { PROVINCE_COORDINATES } from './ProvinceMap';
+import { PROVINCE_COORDINATES } from './provinceCoordinates';
 
 const ProvinceMap = dynamic(() => import('./ProvinceMap'), {
   ssr: false,
