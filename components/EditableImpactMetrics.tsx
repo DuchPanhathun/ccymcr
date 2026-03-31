@@ -10,6 +10,7 @@ interface MetricsHeading {
   eyebrow: string;
   title: string;
   subtitle: string;
+  is_visible?: boolean;
 }
 
 interface TopMetric {
@@ -73,6 +74,15 @@ const iconMap: Record<string, ReactElement> = {
   ),
 };
 
+const IMPACT_SECTION_VISIBILITY_EVENT = 'ccymcr-impact-section-visibility';
+
+function broadcastImpactSectionNavVisible(isVisible: boolean) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent(IMPACT_SECTION_VISIBILITY_EVENT, { detail: { visible: isVisible } })
+  );
+}
+
 const getColorClasses = (colorTheme: string) => {
   const colors: Record<string, { gradient: string; border: string; text: string }> = {
     'primary': {
@@ -106,6 +116,7 @@ export default function EditableImpactMetrics() {
   const [isEditing, setIsEditing] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isTogglingVisibility, setIsTogglingVisibility] = useState(false);
   const [editHeading, setEditHeading] = useState<MetricsHeading | null>(null);
   const [editTopMetrics, setEditTopMetrics] = useState<TopMetric[]>([]);
   const [editDetailCards, setEditDetailCards] = useState<DetailCard[]>([]);
@@ -118,27 +129,42 @@ export default function EditableImpactMetrics() {
   );
 
   useEffect(() => {
-    fetchContent();
-    checkAuth();
-  }, []);
+    let cancelled = false;
 
-  const checkAuth = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    setIsAuthenticated(!!user);
-  };
+    async function init() {
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!cancelled) {
+          setIsAuthenticated(!!user);
+        }
+      } catch {
+        if (!cancelled) {
+          setIsAuthenticated(false);
+        }
+      }
 
-  const fetchContent = async () => {
-    const response = await fetch('/api/impact-metrics');
-    if (response.ok) {
-      const data = await response.json();
-      setHeading(data.heading);
-      setTopMetrics(data.topMetrics);
-      setDetailCards(data.detailCards);
-      setEditHeading(data.heading);
-      setEditTopMetrics(data.topMetrics);
-      setEditDetailCards(data.detailCards);
+      if (cancelled) return;
+
+      const response = await fetch('/api/impact-metrics');
+      if (!cancelled && response.ok) {
+        const data = await response.json();
+        setHeading(data.heading);
+        setTopMetrics(data.topMetrics);
+        setDetailCards(data.detailCards);
+        setEditHeading(data.heading);
+        setEditTopMetrics(data.topMetrics);
+        setEditDetailCards(data.detailCards);
+      }
     }
-  };
+
+    init();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot mount: resolve session then load CMS data
+  }, []);
 
   const handleEdit = () => {
     setIsEditing(true);
@@ -153,6 +179,37 @@ export default function EditableImpactMetrics() {
     setDeletedDetailCardIds([]);
   };
 
+  const toggleSectionVisibility = async () => {
+    if (!heading) return;
+    const nextVisible = heading.is_visible === false;
+    setIsTogglingVisibility(true);
+    try {
+      const response = await fetch('/api/impact-metrics', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: heading.id,
+          is_visible: nextVisible,
+        }),
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setHeading(data.heading);
+        setEditHeading((prev) =>
+          prev ? { ...prev, is_visible: data.heading.is_visible } : prev
+        );
+        broadcastImpactSectionNavVisible(data.heading.is_visible !== false);
+      } else {
+        alert('Failed to update visibility');
+      }
+    } catch (e) {
+      console.error(e);
+      alert('Failed to update visibility');
+    } finally {
+      setIsTogglingVisibility(false);
+    }
+  };
+
   const handleSave = async () => {
     if (!editHeading) return;
 
@@ -162,7 +219,10 @@ export default function EditableImpactMetrics() {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          heading: editHeading,
+          heading: {
+            ...editHeading,
+            is_visible: editHeading.is_visible !== false,
+          },
           topMetrics: editTopMetrics,
           detailCards: editDetailCards,
           deletedTopMetricIds,
@@ -178,6 +238,7 @@ export default function EditableImpactMetrics() {
         setIsEditing(false);
         setDeletedTopMetricIds([]);
         setDeletedDetailCardIds([]);
+        broadcastImpactSectionNavVisible(data.heading.is_visible !== false);
       } else {
         alert('Failed to save changes');
       }
@@ -245,50 +306,124 @@ export default function EditableImpactMetrics() {
     return <div className="h-96 bg-gray-100 animate-pulse" />;
   }
 
+  if (heading.is_visible === false && !isAuthenticated) {
+    return null;
+  }
+
   const displayHeading = isEditing ? editHeading! : heading;
   const displayTopMetrics = isEditing ? editTopMetrics : topMetrics;
   const displayDetailCards = isEditing ? editDetailCards : detailCards;
 
+  const sectionHiddenFromPublic = heading.is_visible === false;
+
   return (
     <section id="our-impact" className="bg-white relative group">
-      {isAuthenticated && !isEditing && (
-        <button
-          onClick={handleEdit}
-          className="absolute top-4 right-4 z-10 p-2 bg-white rounded-full shadow-lg hover:bg-gray-100 transition-all opacity-0 group-hover:opacity-100"
-          title="Edit Impact Metrics"
+      {sectionHiddenFromPublic && isAuthenticated && (
+        <div
+          className="bg-amber-50 border-b border-amber-200 text-amber-950 text-sm text-center py-2.5 px-4"
+          role="status"
         >
-          <svg
-            className="w-5 h-5 text-gray-700"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-            />
-          </svg>
-        </button>
+          This impact section is hidden from visitors. Use the eye icon to show it again.
+        </div>
       )}
 
-      {isEditing && (
-        <div className="absolute top-4 right-4 z-10 flex gap-2">
+      {isAuthenticated && (
+        <div
+          className={`absolute right-4 z-10 flex gap-2 items-center ${
+            sectionHiddenFromPublic ? 'top-14 opacity-100' : 'top-4 opacity-0 group-hover:opacity-100'
+          } transition-opacity`}
+        >
           <button
-            onClick={handleCancel}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all"
-            disabled={isSaving}
+            type="button"
+            onClick={toggleSectionVisibility}
+            disabled={isTogglingVisibility || isSaving}
+            className="p-2 bg-white rounded-full shadow-lg hover:bg-gray-100 transition-all disabled:opacity-50"
+            title={
+              sectionHiddenFromPublic
+                ? 'Show section to visitors'
+                : 'Hide section from visitors'
+            }
+            aria-pressed={sectionHiddenFromPublic}
           >
-            Cancel
+            {sectionHiddenFromPublic ? (
+              <svg
+                className="w-5 h-5 text-gray-700"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                />
+              </svg>
+            ) : (
+              <svg
+                className="w-5 h-5 text-gray-700"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                />
+              </svg>
+            )}
           </button>
-          <button
-            onClick={handleSave}
-            className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all disabled:opacity-50"
-            disabled={isSaving}
-          >
-            {isSaving ? 'Saving...' : 'Save'}
-          </button>
+          {!isEditing ? (
+            <button
+              type="button"
+              onClick={handleEdit}
+              className="p-2 bg-white rounded-full shadow-lg hover:bg-gray-100 transition-all"
+              title="Edit Impact Metrics"
+            >
+              <svg
+                className="w-5 h-5 text-gray-700"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                />
+              </svg>
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={handleCancel}
+                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all shadow-lg"
+                disabled={isSaving}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSave}
+                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all disabled:opacity-50 shadow-lg"
+                disabled={isSaving}
+              >
+                {isSaving ? 'Saving...' : 'Save'}
+              </button>
+            </>
+          )}
         </div>
       )}
 

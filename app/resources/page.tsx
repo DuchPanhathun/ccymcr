@@ -59,6 +59,12 @@ export default function ResourcesPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [language, setLanguage] = useState<"en" | "km">(() => {
+    if (typeof window !== 'undefined') {
+      return (localStorage.getItem("language") as "en" | "km") || "en";
+    }
+    return "en";
+  });
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -77,6 +83,15 @@ export default function ResourcesPage() {
       checkAuth();
     }
   }, [activeTab]);
+
+  useEffect(() => {
+    const handleLanguageChange = (e: CustomEvent<"en" | "km">) => {
+      setLanguage(e.detail);
+    };
+    window.addEventListener("languageChange", handleLanguageChange as EventListener);
+    return () =>
+      window.removeEventListener("languageChange", handleLanguageChange as EventListener);
+  }, []);
 
   const checkAuth = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -225,10 +240,12 @@ export default function ResourcesPage() {
     : articles.filter((a) => a.featured && a.category === activeCategory);
   const regularArticles = filteredArticles.filter((a) => !a.featured);
 
+  const isKhmer = language === "km";
+
   const tabs = [
-    { id: "news" as const, label: "News" },
-    { id: "events" as const, label: "Events" },
-    { id: "gallery" as const, label: "Gallery" },
+    { id: "news" as const, label: isKhmer ? "ព័ត៌មាន" : "News" },
+    { id: "events" as const, label: isKhmer ? "កម្មវិធី" : "Events" },
+    { id: "gallery" as const, label: isKhmer ? "កម្រងរូបភាព" : "Gallery" },
   ];
 
   return (

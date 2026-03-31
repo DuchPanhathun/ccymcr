@@ -802,7 +802,7 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
             </>
           ) : (
             <>
-              <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6 leading-tight tracking-tight">
+              <h1 className="text-2xl md:text-4xl font-extrabold text-gray-900 mb-6 leading-tight tracking-tight">
                 {language === "km" && displayContent.title_km ? displayContent.title_km : displayContent.title}
               </h1>
               <p className="text-lg text-gray-600 mb-8 leading-relaxed">

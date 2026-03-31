@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { createBrowserClient } from '@supabase/ssr';
 import EditableProgramsApproach from "@/components/EditableProgramsApproach";
 import Image from "next/image";
@@ -44,11 +44,9 @@ export default function ProgramsPage() {
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
-  const [overflowingPrograms, setOverflowingPrograms] = useState<Set<string>>(new Set());
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [currentGalleryImageIndex, setCurrentGalleryImageIndex] = useState(0);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
-  const tabRefs = useRef<Map<string, HTMLSpanElement>>(new Map());
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -82,23 +80,6 @@ export default function ProgramsPage() {
     setCurrentImageIndex(0);
     setCurrentGalleryImageIndex(0);
   }, [selectedProgramId]);
-
-  useEffect(() => {
-    const checkOverflow = () => {
-      const overflowing = new Set<string>();
-      const buttonWidth = 280;
-      tabRefs.current.forEach((span, programId) => {
-        if (span && span.scrollWidth > buttonWidth) {
-          overflowing.add(programId);
-        }
-      });
-      setOverflowingPrograms(overflowing);
-    };
-
-    if (programs.length > 0) {
-      setTimeout(checkOverflow, 100);
-    }
-  }, [programs]);
 
   const checkAuth = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -450,29 +431,10 @@ export default function ProgramsPage() {
                         : "bg-white text-gray-700 hover:bg-gray-50"
                     }`}
                   >
-                    <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
-                      <span 
-                        ref={(el) => {
-                          if (el) tabRefs.current.set(program.id, el);
-                        }}
-                        className="whitespace-nowrap opacity-0 absolute"
-                      >
+                    <div className="absolute inset-0 flex min-w-0 items-center justify-center overflow-hidden px-3">
+                      <span className="w-full truncate text-center">
                         {program.title}
                       </span>
-                      {overflowingPrograms.has(program.id) ? (
-                        <div className="marquee-container">
-                          <span className="marquee-content whitespace-nowrap">
-                            {program.title}
-                          </span>
-                          <span className="marquee-content whitespace-nowrap" aria-hidden="true">
-                            {program.title}
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="whitespace-nowrap">
-                          {program.title}
-                        </span>
-                      )}
                     </div>
                   </button>
                   {isEditing && (
@@ -691,7 +653,7 @@ export default function ProgramsPage() {
 
                   {/* Goal */}
                   {selectedProgram.goal && (
-                    <div className="bg-gradient-to-br from-blue-50 to-primary/5 rounded-xl p-8 border border-blue-100">
+                    <div className="bg-gradient-to-br from-blue-50 to-primary/5 rounded-xl p-8 border border-blue-100 mt-6">
                       <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
                         <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />

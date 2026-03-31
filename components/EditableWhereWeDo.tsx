@@ -234,10 +234,10 @@ export default function EditableWhereWeDo() {
       )}
 
       {/* Scope and Target Areas Section */}
-      <section className="py-16 md:py-24 bg-white">
+      <section className="py-16 md:py-16 bg-white">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="flex">
-            <div className="mb-16 w-1/2">
+          <div className="flex gap-6">
+            <div className="mb-6 w-1/2">
               <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
                 {isKhmer ? displayContent.scope_title_km : displayContent.scope_title_en}
               </h2>
@@ -293,6 +293,97 @@ export default function EditableWhereWeDo() {
                   {isKhmer ? displayContent.scope_content_km : displayContent.scope_content_en}
                 </p>
               )}
+              <div className="bg-green-50 p-6 rounded-lg mt-10">
+                <h3 className="text-xl font-bold text-gray-900 mb-4">
+                  {isKhmer ? '🌱 សកម្មភាពបច្ចុប្បន្ន' : '🌱 Where We Are Now'}
+                </h3>
+                {isEditing ? (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">Provinces</label>
+                        <input
+                          type="number"
+                          value={displayContent.current_provinces}
+                          onChange={(e) => setEditForm({ ...editForm!, current_provinces: parseInt(e.target.value) })}
+                          className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">Clubs</label>
+                        <input
+                          type="number"
+                          value={displayContent.current_clubs}
+                          onChange={(e) => setEditForm({ ...editForm!, current_clubs: parseInt(e.target.value) })}
+                          className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                        />
+                      </div>
+                      <div className="col-span-2">
+                        <label className="block text-xs font-medium text-gray-700 mb-1">Total Members</label>
+                        <input
+                          type="number"
+                          value={displayContent.current_members}
+                          onChange={(e) => setEditForm({ ...editForm!, current_members: parseInt(e.target.value) })}
+                          className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">Girls</label>
+                        <input
+                          type="number"
+                          value={displayContent.current_girls}
+                          onChange={(e) => setEditForm({ ...editForm!, current_girls: parseInt(e.target.value) })}
+                          className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">Non-binary</label>
+                        <input
+                          type="number"
+                          value={displayContent.current_nonbinary}
+                          onChange={(e) => setEditForm({ ...editForm!, current_nonbinary: parseInt(e.target.value) })}
+                          className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">Indigenous</label>
+                        <input
+                          type="number"
+                          value={displayContent.current_indigenous}
+                          onChange={(e) => setEditForm({ ...editForm!, current_indigenous: parseInt(e.target.value) })}
+                          className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <div className="flex flex-wrap gap-4 items-baseline mb-4">
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-4xl font-bold text-primary">{displayContent.current_provinces}</span>
+                        <span className="text-sm text-gray-600">{isKhmer ? 'ខេត្ត' : 'provinces'}</span>
+                      </div>
+                      <span className="text-xl text-gray-400">•</span>
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-4xl font-bold text-primary">{displayContent.current_clubs}</span>
+                        <span className="text-sm text-gray-600">{isKhmer ? 'ក្លឹប' : 'clubs'}</span>
+                      </div>
+                      <span className="text-xl text-gray-400">•</span>
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-4xl font-bold text-primary">{displayContent.current_members}</span>
+                        <span className="text-sm text-gray-600">{isKhmer ? 'សមាជិក' : 'members'}</span>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-700 pt-3 border-t border-gray-300">
+                      <span>{displayContent.current_girls} {isKhmer ? 'ស្រី' : 'girls'}</span>
+                      <span>•</span>
+                      <span>{displayContent.current_nonbinary} {isKhmer ? 'យេនឌ័រចម្រុះ' : 'non-binary'}</span>
+                      <span>•</span>
+                      <span>{displayContent.current_indigenous} {isKhmer ? 'ជនជាតិដើមភាគតិច' : 'indigenous'}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
             <div className="rounded-lg overflow-hidden shadow-md mb-6 w-1/2">
               <ProvinceMap 
@@ -372,102 +463,12 @@ export default function EditableWhereWeDo() {
           )}
 
           {/* Statistics - Two boxes side by side */}
-          <div className="grid md:grid-cols-2 gap-6 mb-16">
+          <div className="grid md:grid-cols-2 gap-6">
             {/* Current Stats Box */}
-            <div className="bg-green-50 p-6 rounded-lg">
-              <h3 className="text-xl font-bold text-gray-900 mb-4">
-                {isKhmer ? '🌱 សកម្មភាពបច្ចុប្បន្ន' : '🌱 Where We Are Now'}
-              </h3>
-              {isEditing ? (
-                <div className="space-y-3">
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Provinces</label>
-                      <input
-                        type="number"
-                        value={displayContent.current_provinces}
-                        onChange={(e) => setEditForm({ ...editForm!, current_provinces: parseInt(e.target.value) })}
-                        className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Clubs</label>
-                      <input
-                        type="number"
-                        value={displayContent.current_clubs}
-                        onChange={(e) => setEditForm({ ...editForm!, current_clubs: parseInt(e.target.value) })}
-                        className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
-                      />
-                    </div>
-                    <div className="col-span-2">
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Total Members</label>
-                      <input
-                        type="number"
-                        value={displayContent.current_members}
-                        onChange={(e) => setEditForm({ ...editForm!, current_members: parseInt(e.target.value) })}
-                        className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Girls</label>
-                      <input
-                        type="number"
-                        value={displayContent.current_girls}
-                        onChange={(e) => setEditForm({ ...editForm!, current_girls: parseInt(e.target.value) })}
-                        className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Non-binary</label>
-                      <input
-                        type="number"
-                        value={displayContent.current_nonbinary}
-                        onChange={(e) => setEditForm({ ...editForm!, current_nonbinary: parseInt(e.target.value) })}
-                        className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Indigenous</label>
-                      <input
-                        type="number"
-                        value={displayContent.current_indigenous}
-                        onChange={(e) => setEditForm({ ...editForm!, current_indigenous: parseInt(e.target.value) })}
-                        className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
-                      />
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div>
-                  <div className="flex flex-wrap gap-4 items-baseline mb-4">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-4xl font-bold text-primary">{displayContent.current_provinces}</span>
-                      <span className="text-sm text-gray-600">{isKhmer ? 'ខេត្ត' : 'provinces'}</span>
-                    </div>
-                    <span className="text-xl text-gray-400">•</span>
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-4xl font-bold text-primary">{displayContent.current_clubs}</span>
-                      <span className="text-sm text-gray-600">{isKhmer ? 'ក្លឹប' : 'clubs'}</span>
-                    </div>
-                    <span className="text-xl text-gray-400">•</span>
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-4xl font-bold text-primary">{displayContent.current_members}</span>
-                      <span className="text-sm text-gray-600">{isKhmer ? 'សមាជិក' : 'members'}</span>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-700 pt-3 border-t border-gray-300">
-                    <span>{displayContent.current_girls} {isKhmer ? 'ស្រី' : 'girls'}</span>
-                    <span>•</span>
-                    <span>{displayContent.current_nonbinary} {isKhmer ? 'យេនឌ័រចម្រុះ' : 'non-binary'}</span>
-                    <span>•</span>
-                    <span>{displayContent.current_indigenous} {isKhmer ? 'ជនជាតិដើមភាគតិច' : 'indigenous'}</span>
-                  </div>
-                </div>
-              )}
-            </div>
+
 
             {/* Target Stats Box */}
-            <div className="bg-blue-50 p-6 rounded-lg">
+            {/* <div className="bg-blue-50 p-6 rounded-lg">
               <h3 className="text-xl font-bold text-gray-900 mb-4">
                 {isKhmer ? '🎯 គោលដៅ ៥ឆ្នាំ' : '🎯 5-Year Goals'}
               </h3>
@@ -579,7 +580,7 @@ export default function EditableWhereWeDo() {
                   </div>
                 </div>
               )}
-            </div>
+            </div> */}
           </div>
 
           {/* Map and Provinces
@@ -677,8 +678,8 @@ export default function EditableWhereWeDo() {
           <div className="grid md:grid-cols-2 gap-12 items-start">
             {/* Left: Image */}
             <div className="relative h-full">
-              <div className="sticky top-24">
-                <div className="relative aspect-[4/5] rounded-lg overflow-hidden shadow-lg">
+              <div className="sticky top-24 h-full">
+                <div className="relative h-full aspect-[4/3] rounded-lg overflow-hidden shadow-lg">
                   <img
                     src={displayContent.target_group_image || 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=800&q=80'}
                     alt={isKhmer ? 'កុមារនិងយុវជន' : 'Children and youth in Cambodia'}
@@ -686,9 +687,6 @@ export default function EditableWhereWeDo() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
                 </div>
-                <p className="text-xs text-gray-500 mt-2 italic">
-                  {isKhmer ? 'កុមារនិងយុវជនកម្ពុជា' : 'Youth empowerment in action'}
-                </p>
                 {isEditing && (
                   <div className="mt-4 space-y-2">
                     <label className="block text-sm font-medium text-gray-700">
@@ -796,34 +794,6 @@ export default function EditableWhereWeDo() {
                       <div>
                         <h4 className="font-bold text-gray-900 mb-1">{isKhmer ? 'អ្នកដឹកនាំក្លឹប' : 'Club Leaders'}</h4>
                         <p className="text-sm text-gray-600">{isKhmer ? 'យុវជនដែលដឹកនាំសហគមន៍' : 'Youth leading communities'}</p>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div className="bg-white p-5 rounded-lg border-2 border-blue-200 hover:border-secondary-blue transition-colors">
-                    <div className="flex items-start gap-4">
-                      <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <svg className="w-5 h-5 text-secondary-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-                        </svg>
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-gray-900 mb-1">{isKhmer ? 'សហគមន៍' : 'Communities'}</h4>
-                        <p className="text-sm text-gray-600">{isKhmer ? 'គ្រួសារ និងសហគមន៍មូលដ្ឋាន' : 'Families & local communities'}</p>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div className="bg-white p-5 rounded-lg border-2 border-orange-200 hover:border-orange-400 transition-colors">
-                    <div className="flex items-start gap-4">
-                      <div className="w-10 h-10 bg-orange-50 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <svg className="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                        </svg>
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-gray-900 mb-1">{isKhmer ? 'អ្នកទទួលខុសត្រូវ' : 'Duty Bearers'}</h4>
-                        <p className="text-sm text-gray-600">{isKhmer ? 'ស្ថាប័ន និងអង្គភាពរដ្ឋាភិបាល' : 'Government & institutions'}</p>
                       </div>
                     </div>
                   </div>

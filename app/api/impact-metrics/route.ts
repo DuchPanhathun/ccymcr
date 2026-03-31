@@ -59,6 +59,7 @@ export async function PUT(request: Request) {
       eyebrow: heading.eyebrow,
       title: heading.title,
       subtitle: heading.subtitle,
+      is_visible: heading.is_visible !== false,
       updated_at: new Date().toISOString(),
       updated_by: user.id,
     })
@@ -187,4 +188,38 @@ export async function PUT(request: Request) {
     topMetrics: updatedTopMetrics,
     detailCards: updatedDetailCards
   });
+}
+
+export async function PATCH(request: Request) {
+  const supabase = await createClient();
+
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const body = await request.json();
+  const { id, is_visible } = body as { id?: string; is_visible?: boolean };
+
+  if (!id || typeof is_visible !== 'boolean') {
+    return NextResponse.json({ error: 'Invalid body' }, { status: 400 });
+  }
+
+  const { data: updatedHeading, error: headingError } = await supabase
+    .from('impact_metrics_heading')
+    .update({
+      is_visible,
+      updated_at: new Date().toISOString(),
+      updated_by: user.id,
+    })
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (headingError) {
+    return NextResponse.json({ error: headingError.message }, { status: 500 });
+  }
+
+  return NextResponse.json({ heading: updatedHeading });
 }
