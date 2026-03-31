@@ -23,6 +23,13 @@ interface Program {
   image?: string;
   images?: string[];
   gallery_images?: string[];
+  title_km?: string;
+  description_km?: string;
+  badge_km?: string;
+  goal_km?: string;
+  priority_activities_km?: string;
+  beneficiaries_km?: string;
+  footer_text_km?: string;
 }
 
 interface Category {
@@ -47,6 +54,12 @@ export default function ProgramsPage() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [currentGalleryImageIndex, setCurrentGalleryImageIndex] = useState(0);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+  const [language, setLanguage] = useState<"en" | "km">(() => {
+    if (typeof window !== "undefined") {
+      return (localStorage.getItem("language") as "en" | "km") || "en";
+    }
+    return "en";
+  });
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -80,6 +93,14 @@ export default function ProgramsPage() {
     setCurrentImageIndex(0);
     setCurrentGalleryImageIndex(0);
   }, [selectedProgramId]);
+
+  useEffect(() => {
+    const handleLanguageChange = (e: Event) => {
+      setLanguage((e as CustomEvent<string>).detail as "en" | "km");
+    };
+    window.addEventListener("languageChange", handleLanguageChange);
+    return () => window.removeEventListener("languageChange", handleLanguageChange);
+  }, []);
 
   const checkAuth = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -142,6 +163,13 @@ export default function ProgramsPage() {
       image: '',
       images: [],
       gallery_images: [],
+      title_km: '',
+      description_km: '',
+      badge_km: '',
+      goal_km: '',
+      priority_activities_km: '',
+      beneficiaries_km: '',
+      footer_text_km: '',
     };
     setEditingProgram(newProgram);
     setIsAdding(true);
@@ -370,6 +398,12 @@ export default function ProgramsPage() {
 
   const selectedProgram = programs.find(p => p.id === selectedProgramId);
 
+  const t = (en: string | undefined, km: string | undefined) =>
+    language === "km" && km?.trim() ? km : (en ?? "");
+  const countriesLabel = "Provinces";
+
+  const isKhmer = language === "km";
+
   return (
     <>
       {/* Navigation Tabs */}
@@ -433,7 +467,7 @@ export default function ProgramsPage() {
                   >
                     <div className="absolute inset-0 flex min-w-0 items-center justify-center overflow-hidden px-3">
                       <span className="w-full truncate text-center">
-                        {program.title}
+                        {t(program.title, program.title_km)}
                       </span>
                     </div>
                   </button>
@@ -488,7 +522,7 @@ export default function ProgramsPage() {
             <section className="relative w-full h-[500px] overflow-hidden">
               <img
                 src={selectedProgram.images[currentImageIndex]}
-                alt={`${selectedProgram.title} - Image ${currentImageIndex + 1}`}
+                alt={`${t(selectedProgram.title, selectedProgram.title_km)} - Image ${currentImageIndex + 1}`}
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
@@ -549,11 +583,11 @@ export default function ProgramsPage() {
               <div className="absolute bottom-0 left-0 right-0">
                 <div className="mx-auto max-w-7xl px-8 pb-12">
                   <div className="flex items-start justify-between gap-4 mb-4">
-                    <h1 className="text-5xl font-bold text-white drop-shadow-lg">
-                      {selectedProgram.title}
+                    <h1 className="text-5xl font-bold text-white drop-shadow-lg" lang={language === "km" ? "km" : "en"}>
+                      {t(selectedProgram.title, selectedProgram.title_km)}
                     </h1>
-                    <span className="bg-white/20 backdrop-blur-md text-white px-4 py-1.5 rounded-full font-semibold text-sm whitespace-nowrap">
-                      {selectedProgram.badge}
+                    <span className="bg-white/20 backdrop-blur-md text-white px-4 py-1.5 rounded-full font-semibold text-sm whitespace-nowrap" lang={language === "km" ? "km" : "en"}>
+                      {t(selectedProgram.badge, selectedProgram.badge_km)}
                     </span>
                   </div>
                   <div className="flex items-center gap-6 text-sm">
@@ -567,10 +601,10 @@ export default function ProgramsPage() {
                             d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                           />
                         </svg>
-                        <span className="text-white font-semibold">{selectedProgram.countries} Countries</span>
+                        <span className="text-white font-semibold">{selectedProgram.countries} {countriesLabel}</span>
                       </div>
                     )}
-                    {selectedProgram.beneficiaries && (
+                    {(selectedProgram.beneficiaries || selectedProgram.beneficiaries_km) && (
                       <div className="flex items-center gap-2 bg-white/20 backdrop-blur-md px-4 py-2 rounded-full">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path
@@ -580,7 +614,7 @@ export default function ProgramsPage() {
                             d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
                           />
                         </svg>
-                        <span className="text-white font-semibold">{selectedProgram.beneficiaries}</span>
+                        <span className="text-white font-semibold" lang={language === "km" ? "km" : "en"}>{t(selectedProgram.beneficiaries, selectedProgram.beneficiaries_km)}</span>
                       </div>
                     )}
                   </div>
@@ -594,11 +628,11 @@ export default function ProgramsPage() {
             <section className="bg-gradient-to-br from-primary/10 via-primary/5 to-transparent py-16 border-b border-gray-100">
               <div className="mx-auto max-w-7xl px-8">
                 <div className="flex items-start justify-between gap-4 mb-4">
-                  <h1 className="text-5xl font-bold text-gray-900">
-                    {selectedProgram.title}
+                  <h1 className="text-5xl font-bold text-gray-900" lang={language === "km" ? "km" : "en"}>
+                    {t(selectedProgram.title, selectedProgram.title_km)}
                   </h1>
-                  <span className="bg-primary/10 text-primary px-4 py-1.5 rounded-full font-semibold text-sm whitespace-nowrap border border-primary/20">
-                    {selectedProgram.badge}
+                  <span className="bg-primary/10 text-primary px-4 py-1.5 rounded-full font-semibold text-sm whitespace-nowrap border border-primary/20" lang={language === "km" ? "km" : "en"}>
+                    {t(selectedProgram.badge, selectedProgram.badge_km)}
                   </span>
                 </div>
                 <div className="flex items-center gap-6 text-sm">
@@ -612,10 +646,10 @@ export default function ProgramsPage() {
                           d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                         />
                       </svg>
-                      <span className="text-gray-700 font-semibold">{selectedProgram.countries} Countries</span>
+                      <span className="text-gray-700 font-semibold">{selectedProgram.countries} {countriesLabel}</span>
                     </div>
                   )}
-                  {selectedProgram.beneficiaries && (
+                  {(selectedProgram.beneficiaries || selectedProgram.beneficiaries_km) && (
                     <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-gray-200">
                       <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path
@@ -625,7 +659,7 @@ export default function ProgramsPage() {
                           d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
                         />
                       </svg>
-                      <span className="text-gray-700 font-semibold">{selectedProgram.beneficiaries}</span>
+                      <span className="text-gray-700 font-semibold" lang={language === "km" ? "km" : "en"}>{t(selectedProgram.beneficiaries, selectedProgram.beneficiaries_km)}</span>
                     </div>
                   )}
                 </div>
@@ -640,19 +674,19 @@ export default function ProgramsPage() {
                 <div className="flex-1 w-full">
                   {/* Description */}
                   <div>
-                    <h3 className="text-xs font-bold text-primary uppercase tracking-wider mb-4 flex items-center gap-2">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <h3 className="text-lg font-bold text-primary uppercase tracking-wider mb-4 flex items-center gap-2">
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
-                      Program Overview
+                      {isKhmer ? 'ទិដ្ឋភាពទូទៅនៃកម្មវិធី' : 'Program Overview'}
                     </h3>
-                    <p className="text-gray-700 text-lg leading-relaxed">
-                      {selectedProgram.description}
+                    <p className="text-gray-700 text-lg leading-relaxed" lang={language === "km" ? "km" : "en"}>
+                      {t(selectedProgram.description, selectedProgram.description_km)}
                     </p>
                   </div>
 
                   {/* Goal */}
-                  {selectedProgram.goal && (
+                  {(selectedProgram.goal || selectedProgram.goal_km) && (
                     <div className="bg-gradient-to-br from-blue-50 to-primary/5 rounded-xl p-8 border border-blue-100 mt-6">
                       <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
                         <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -660,8 +694,8 @@ export default function ProgramsPage() {
                         </svg>
                         Goal
                       </h3>
-                      <p className="text-gray-700 text-lg leading-relaxed">
-                        {selectedProgram.goal}
+                      <p className="text-gray-700 text-lg leading-relaxed" lang={language === "km" ? "km" : "en"}>
+                        {t(selectedProgram.goal, selectedProgram.goal_km)}
                       </p>
                     </div>
                   )}
@@ -678,7 +712,7 @@ export default function ProgramsPage() {
                         >
                           <img
                             src={galleryImage}
-                            alt={`${selectedProgram.title} gallery ${idx + 1}`}
+                            alt={`${t(selectedProgram.title, selectedProgram.title_km)} gallery ${idx + 1}`}
                             className="w-full h-40 lg:h-48 object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                         </button>
@@ -693,7 +727,7 @@ export default function ProgramsPage() {
                       >
                         <img
                           src={selectedProgram.gallery_images[currentGalleryImageIndex]}
-                          alt={`${selectedProgram.title} gallery ${currentGalleryImageIndex + 1}`}
+                          alt={`${t(selectedProgram.title, selectedProgram.title_km)} gallery ${currentGalleryImageIndex + 1}`}
                           className="w-full h-64 object-cover"
                         />
                       </button>
@@ -744,16 +778,16 @@ export default function ProgramsPage() {
               </div>
 
               {/* Priority Activities */}
-              {selectedProgram.priority_activities && (
+              {(selectedProgram.priority_activities || selectedProgram.priority_activities_km) && (
                 <div>
                   <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
                     <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                     </svg>
-                    Priority Activity Clusters
+                    {isKhmer ? 'ចង្កោមសកម្មភាពអាទិភាព' : 'Priority Activity Clusters'}
                   </h3>
                   <div className="grid gap-4">
-                    {selectedProgram.priority_activities.split('\n').filter(line => line.trim()).map((activity, idx) => (
+                    {t(selectedProgram.priority_activities, selectedProgram.priority_activities_km).split('\n').filter(line => line.trim()).map((activity, idx) => (
                       <div 
                         key={idx}
                         className="flex items-start gap-4 p-5 bg-gray-50 rounded-lg border border-gray-200 hover:border-primary/30 hover:bg-primary/5 transition-all duration-300"
@@ -761,7 +795,7 @@ export default function ProgramsPage() {
                         <div className="flex-shrink-0 w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center text-primary text-sm font-bold mt-0.5">
                           {idx + 1}
                         </div>
-                        <span className="text-gray-700 text-lg leading-relaxed flex-1">
+                        <span className="text-gray-700 text-lg leading-relaxed flex-1" lang={language === "km" ? "km" : "en"}>
                           {activity.trim()}
                         </span>
                       </div>
@@ -843,7 +877,7 @@ export default function ProgramsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Priority Activity Clusters</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">{isKhmer ? 'ចង្កោមសកម្មភាពអាទិភាព' : 'Priority Activity Clusters'}</label>
                   <textarea
                     value={editingProgram.priority_activities || ''}
                     onChange={(e) => setEditingProgram({ ...editingProgram, priority_activities: e.target.value })}
@@ -1113,7 +1147,7 @@ export default function ProgramsPage() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-2">Countries</label>
+                    <label className="block text-sm font-bold text-gray-700 mb-2">Provinces</label>
                     <input
                       type="number"
                       value={editingProgram.countries || 0}
@@ -1145,6 +1179,96 @@ export default function ProgramsPage() {
                     className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all"
                     placeholder="/programs/..."
                   />
+                </div>
+
+                <div className="border-t border-gray-200 pt-6 space-y-5">
+                  <h4 className="text-base font-bold text-gray-900">Khmer (ភាសាខ្មែរ)</h4>
+                  <p className="text-sm text-gray-500 -mt-2">Optional. When the site language is Khmer, these values are shown when filled; otherwise English is used.</p>
+
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-2">Title (Khmer)</label>
+                    <input
+                      type="text"
+                      lang="km"
+                      value={editingProgram.title_km || ''}
+                      onChange={(e) => setEditingProgram({ ...editingProgram, title_km: e.target.value })}
+                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all"
+                      placeholder="ចំណងជើង"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-2">Description (Khmer)</label>
+                    <textarea
+                      lang="km"
+                      value={editingProgram.description_km || ''}
+                      onChange={(e) => setEditingProgram({ ...editingProgram, description_km: e.target.value })}
+                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none resize-none transition-all"
+                      rows={4}
+                      placeholder="សេចក្តីពិពណ៌នា"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-2">Goal (Khmer)</label>
+                    <textarea
+                      lang="km"
+                      value={editingProgram.goal_km || ''}
+                      onChange={(e) => setEditingProgram({ ...editingProgram, goal_km: e.target.value })}
+                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none resize-none transition-all"
+                      rows={3}
+                      placeholder="គោលដៅ"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-2">Priority activity clusters (Khmer)</label>
+                    <textarea
+                      lang="km"
+                      value={editingProgram.priority_activities_km || ''}
+                      onChange={(e) => setEditingProgram({ ...editingProgram, priority_activities_km: e.target.value })}
+                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none resize-none transition-all"
+                      rows={6}
+                      placeholder="មួយបន្ទាត់មួយសកម្មភាព"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-2">Badge (Khmer)</label>
+                      <input
+                        type="text"
+                        lang="km"
+                        value={editingProgram.badge_km || ''}
+                        onChange={(e) => setEditingProgram({ ...editingProgram, badge_km: e.target.value })}
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all"
+                        placeholder="ស្លាក"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-2">Beneficiaries (Khmer)</label>
+                      <input
+                        type="text"
+                        lang="km"
+                        value={editingProgram.beneficiaries_km || ''}
+                        onChange={(e) => setEditingProgram({ ...editingProgram, beneficiaries_km: e.target.value })}
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all"
+                        placeholder="អត្ថប្រយោជន៍"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-2">Footer text (Khmer)</label>
+                    <input
+                      type="text"
+                      lang="km"
+                      value={editingProgram.footer_text_km || ''}
+                      onChange={(e) => setEditingProgram({ ...editingProgram, footer_text_km: e.target.value })}
+                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all"
+                      placeholder="អត្ថបទបាតកណា"
+                    />
+                  </div>
                 </div>
               </div>
             </div>

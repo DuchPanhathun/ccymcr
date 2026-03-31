@@ -26,7 +26,30 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const { title, description, badge, badge_color, link, footer_text, display_order, category, countries, beneficiaries, goal, priority_activities, image, images, gallery_images } = body;
+  const {
+    title,
+    description,
+    badge,
+    badge_color,
+    link,
+    footer_text,
+    display_order,
+    category,
+    countries,
+    beneficiaries,
+    goal,
+    priority_activities,
+    image,
+    images,
+    gallery_images,
+    title_km,
+    description_km,
+    badge_km,
+    goal_km,
+    priority_activities_km,
+    beneficiaries_km,
+    footer_text_km,
+  } = body;
 
   const { data, error } = await supabase
     .from('programs')
@@ -46,6 +69,13 @@ export async function POST(request: Request) {
       image,
       images,
       gallery_images,
+      title_km,
+      description_km,
+      badge_km,
+      goal_km,
+      priority_activities_km,
+      beneficiaries_km,
+      footer_text_km,
       updated_by: user.id,
     })
     .select()
@@ -68,7 +98,30 @@ export async function PUT(request: Request) {
   }
 
   const body = await request.json();
-  const { id, title, description, badge, badge_color, link, footer_text, category, countries, beneficiaries, goal, priority_activities, image, images, gallery_images } = body;
+  const {
+    id,
+    title,
+    description,
+    badge,
+    badge_color,
+    link,
+    footer_text,
+    category,
+    countries,
+    beneficiaries,
+    goal,
+    priority_activities,
+    image,
+    images,
+    gallery_images,
+    title_km,
+    description_km,
+    badge_km,
+    goal_km,
+    priority_activities_km,
+    beneficiaries_km,
+    footer_text_km,
+  } = body;
 
   const { data, error } = await supabase
     .from('programs')
@@ -87,6 +140,13 @@ export async function PUT(request: Request) {
       image,
       images,
       gallery_images,
+      title_km,
+      description_km,
+      badge_km,
+      goal_km,
+      priority_activities_km,
+      beneficiaries_km,
+      footer_text_km,
       updated_at: new Date().toISOString(),
       updated_by: user.id,
     })
