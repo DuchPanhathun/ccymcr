@@ -9,6 +9,10 @@ interface HomeSummaryContent {
   mission_summary: string;
   vision_summary: string;
   core_values_summary: string;
+  history_summary_km?: string;
+  mission_summary_km?: string;
+  vision_summary_km?: string;
+  core_values_summary_km?: string;
   image?: string;
 }
 
@@ -19,6 +23,12 @@ export default function EditableHomeSummary() {
   const [isSaving, setIsSaving] = useState(false);
   const [editForm, setEditForm] = useState<HomeSummaryContent | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [language, setLanguage] = useState<"en" | "km">(() => {
+    if (typeof window !== "undefined") {
+      return (localStorage.getItem("language") as "en" | "km") || "en";
+    }
+    return "en";
+  });
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -28,6 +38,13 @@ export default function EditableHomeSummary() {
   useEffect(() => {
     fetchHomeSummaryContent();
     checkAuth();
+
+    const handleLanguageChange = (e: CustomEvent) => {
+      setLanguage(e.detail);
+    };
+    window.addEventListener("languageChange", handleLanguageChange as EventListener);
+    return () =>
+      window.removeEventListener("languageChange", handleLanguageChange as EventListener);
   }, []);
 
   const checkAuth = async () => {
@@ -132,6 +149,23 @@ export default function EditableHomeSummary() {
 
   const displayContent = isEditing ? editForm! : content;
 
+  const historyText =
+    language === "km" && displayContent.history_summary_km
+      ? displayContent.history_summary_km
+      : displayContent.history_summary;
+  const missionText =
+    language === "km" && displayContent.mission_summary_km
+      ? displayContent.mission_summary_km
+      : displayContent.mission_summary;
+  const visionText =
+    language === "km" && displayContent.vision_summary_km
+      ? displayContent.vision_summary_km
+      : displayContent.vision_summary;
+  const coreValuesText =
+    language === "km" && displayContent.core_values_summary_km
+      ? displayContent.core_values_summary_km
+      : displayContent.core_values_summary;
+
   return (
     <section className="bg-gray-50 py-20 relative group">
       {isAuthenticated && !isEditing && (
@@ -183,8 +217,11 @@ export default function EditableHomeSummary() {
             </svg>
             Our History
           </h3>
-          <p className="text-gray-600 leading-relaxed">
-            {displayContent.history_summary}
+          <p
+            className={`text-gray-600 leading-relaxed ${language === "km" && displayContent.history_summary_km ? "font-khmer" : ""}`}
+            lang={language === "km" && displayContent.history_summary_km ? "km" : "en"}
+          >
+            {historyText}
           </p>
         </div>
         <div className="flex flex-col md:flex-row items-center gap-12">
@@ -259,7 +296,7 @@ export default function EditableHomeSummary() {
               <div className="space-y-6">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    History Summary
+                    History Summary (English)
                   </label>
                   <textarea
                     value={displayContent.history_summary}
@@ -268,11 +305,24 @@ export default function EditableHomeSummary() {
                     rows={3}
                     placeholder="Brief summary of organizational history"
                   />
+                  <label className="block text-sm font-semibold text-gray-700 mb-2 mt-4">
+                    History Summary (Khmer)
+                  </label>
+                  <textarea
+                    value={displayContent.history_summary_km || ""}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm!, history_summary_km: e.target.value })
+                    }
+                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/50 font-khmer"
+                    rows={3}
+                    lang="km"
+                    placeholder="សង្ខេបប្រវត្តិអង្គការ (ខ្មែរ)"
+                  />
                 </div>
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Mission Summary
+                    Mission Summary (English)
                   </label>
                   <textarea
                     value={displayContent.mission_summary}
@@ -281,11 +331,24 @@ export default function EditableHomeSummary() {
                     rows={3}
                     placeholder="Brief summary of mission"
                   />
+                  <label className="block text-sm font-semibold text-gray-700 mb-2 mt-4">
+                    Mission Summary (Khmer)
+                  </label>
+                  <textarea
+                    value={displayContent.mission_summary_km || ""}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm!, mission_summary_km: e.target.value })
+                    }
+                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/50 font-khmer"
+                    rows={3}
+                    lang="km"
+                    placeholder="សង្ខេបបេសកកម្ម (ខ្មែរ)"
+                  />
                 </div>
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Vision Summary
+                    Vision Summary (English)
                   </label>
                   <textarea
                     value={displayContent.vision_summary}
@@ -294,18 +357,46 @@ export default function EditableHomeSummary() {
                     rows={3}
                     placeholder="Brief summary of vision"
                   />
+                  <label className="block text-sm font-semibold text-gray-700 mb-2 mt-4">
+                    Vision Summary (Khmer)
+                  </label>
+                  <textarea
+                    value={displayContent.vision_summary_km || ""}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm!, vision_summary_km: e.target.value })
+                    }
+                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/50 font-khmer"
+                    rows={3}
+                    lang="km"
+                    placeholder="សង្ខេបចក្ខុវិស័យ (ខ្មែរ)"
+                  />
                 </div>
 
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Core Values Summary
+                    Core Values Summary (English)
                   </label>
                   <textarea
                     value={displayContent.core_values_summary}
-                    onChange={(e) => setEditForm({ ...editForm!, core_values_summary: e.target.value })}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm!, core_values_summary: e.target.value })
+                    }
                     className="w-full px-4 py-3 border-2 border-primary rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/50"
                     rows={3}
                     placeholder="Brief summary of core values"
+                  />
+                  <label className="block text-sm font-semibold text-gray-700 mb-2 mt-4">
+                    Core Values Summary (Khmer)
+                  </label>
+                  <textarea
+                    value={displayContent.core_values_summary_km || ""}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm!, core_values_summary_km: e.target.value })
+                    }
+                    className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/50 font-khmer"
+                    rows={3}
+                    lang="km"
+                    placeholder="សង្ខេបតម្លៃស្នូល (ខ្មែរ)"
                   />
                 </div>
               </div>
@@ -318,8 +409,11 @@ export default function EditableHomeSummary() {
                     </svg>
                     Our Mission
                   </h3>
-                  <p className="text-gray-600 leading-relaxed">
-                    {displayContent.mission_summary}
+                  <p
+                    className={`text-gray-600 leading-relaxed ${language === "km" && displayContent.mission_summary_km ? "font-khmer" : ""}`}
+                    lang={language === "km" && displayContent.mission_summary_km ? "km" : "en"}
+                  >
+                    {missionText}
                   </p>
                 </div>
 
@@ -331,8 +425,11 @@ export default function EditableHomeSummary() {
                     </svg>
                     Our Vision
                   </h3>
-                  <p className="text-gray-600 leading-relaxed">
-                    {displayContent.vision_summary}
+                  <p
+                    className={`text-gray-600 leading-relaxed ${language === "km" && displayContent.vision_summary_km ? "font-khmer" : ""}`}
+                    lang={language === "km" && displayContent.vision_summary_km ? "km" : "en"}
+                  >
+                    {visionText}
                   </p>
                 </div>
 
@@ -343,8 +440,11 @@ export default function EditableHomeSummary() {
                     </svg>
                     Our Core Values
                   </h3>
-                  <p className="text-gray-600 leading-relaxed">
-                    {displayContent.core_values_summary}
+                  <p
+                    className={`text-gray-600 leading-relaxed ${language === "km" && displayContent.core_values_summary_km ? "font-khmer" : ""}`}
+                    lang={language === "km" && displayContent.core_values_summary_km ? "km" : "en"}
+                  >
+                    {coreValuesText}
                   </p>
                 </div>
               </div>

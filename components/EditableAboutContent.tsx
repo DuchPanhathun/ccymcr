@@ -11,13 +11,25 @@ interface AboutContent {
   story_paragraph_1: string;
   story_paragraph_2: string;
   story_paragraph_3: string;
+  story_eyebrow_km?: string;
+  story_title_km?: string;
+  story_paragraph_1_km?: string;
+  story_paragraph_2_km?: string;
+  story_paragraph_3_km?: string;
   story_image?: string;
   approach_title: string;
   approach_description: string;
+  approach_title_km?: string;
+  approach_description_km?: string;
   values_title: string;
   values_description: string;
+  values_title_km?: string;
+  values_description_km?: string;
   impact_title: string;
   impact_description: string;
+  impact_title_km?: string;
+  impact_description_km?: string;
+  about_us_heading_km?: string;
 }
 
 export default function EditableAboutContent() {
@@ -27,6 +39,12 @@ export default function EditableAboutContent() {
   const [isSaving, setIsSaving] = useState(false);
   const [editForm, setEditForm] = useState<AboutContent | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [language, setLanguage] = useState<"en" | "km">(() => {
+    if (typeof window !== "undefined") {
+      return (localStorage.getItem("language") as "en" | "km") || "en";
+    }
+    return "en";
+  });
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -36,6 +54,13 @@ export default function EditableAboutContent() {
   useEffect(() => {
     fetchAboutContent();
     checkAuth();
+
+    const handleLanguageChange = (e: CustomEvent) => {
+      setLanguage(e.detail);
+    };
+    window.addEventListener("languageChange", handleLanguageChange as EventListener);
+    return () =>
+      window.removeEventListener("languageChange", handleLanguageChange as EventListener);
   }, []);
 
   const checkAuth = async () => {
@@ -122,6 +147,63 @@ export default function EditableAboutContent() {
 
   const displayContent = isEditing ? editForm! : content;
 
+  const storyEyebrow =
+    language === "km" && displayContent.story_eyebrow_km
+      ? displayContent.story_eyebrow_km
+      : displayContent.story_eyebrow;
+  const storyTitle =
+    language === "km" && displayContent.story_title_km
+      ? displayContent.story_title_km
+      : displayContent.story_title;
+  const storyHeadingKhmer =
+    language === "km" &&
+    !!(displayContent.story_eyebrow_km || displayContent.story_title_km);
+
+  const p1 =
+    language === "km" && displayContent.story_paragraph_1_km
+      ? displayContent.story_paragraph_1_km
+      : displayContent.story_paragraph_1;
+  const p2 =
+    language === "km" && displayContent.story_paragraph_2_km
+      ? displayContent.story_paragraph_2_km
+      : displayContent.story_paragraph_2;
+  const p3 =
+    language === "km" && displayContent.story_paragraph_3_km
+      ? displayContent.story_paragraph_3_km
+      : displayContent.story_paragraph_3;
+
+  const approachTitle =
+    language === "km" && displayContent.approach_title_km
+      ? displayContent.approach_title_km
+      : displayContent.approach_title;
+  const approachDesc =
+    language === "km" && displayContent.approach_description_km
+      ? displayContent.approach_description_km
+      : displayContent.approach_description;
+
+  const valuesTitle =
+    language === "km" && displayContent.values_title_km
+      ? displayContent.values_title_km
+      : displayContent.values_title;
+  const valuesDesc =
+    language === "km" && displayContent.values_description_km
+      ? displayContent.values_description_km
+      : displayContent.values_description;
+
+  const impactTitle =
+    language === "km" && displayContent.impact_title_km
+      ? displayContent.impact_title_km
+      : displayContent.impact_title;
+  const impactDesc =
+    language === "km" && displayContent.impact_description_km
+      ? displayContent.impact_description_km
+      : displayContent.impact_description;
+
+  const aboutUsHeading =
+    language === "km" && displayContent.about_us_heading_km
+      ? displayContent.about_us_heading_km
+      : "About Us";
+
   return (
     <section id="about-us" className="py-20 bg-white relative group">
       {isAuthenticated && !isEditing && (
@@ -170,14 +252,33 @@ export default function EditableAboutContent() {
           <div>
             {isEditing ? (
               <>
-                <div className="mb-4">
+                <div className="mb-4 space-y-3">
+                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                    Eyebrow (English)
+                  </label>
                   <input
                     type="text"
                     value={displayContent.story_eyebrow}
                     onChange={(e) => setEditForm({ ...editForm!, story_eyebrow: e.target.value })}
-                    className="w-full px-3 py-2 border-2 border-primary rounded-lg mb-2"
+                    className="w-full px-3 py-2 border-2 border-primary rounded-lg"
                     placeholder="Eyebrow text"
                   />
+                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                    Eyebrow (Khmer)
+                  </label>
+                  <input
+                    type="text"
+                    value={displayContent.story_eyebrow_km || ""}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm!, story_eyebrow_km: e.target.value })
+                    }
+                    className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg font-khmer"
+                    placeholder="ខ្មែរ"
+                    lang="km"
+                  />
+                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                    Title (English)
+                  </label>
                   <input
                     type="text"
                     value={displayContent.story_title}
@@ -185,44 +286,126 @@ export default function EditableAboutContent() {
                     className="w-full px-3 py-2 border-2 border-primary rounded-lg text-xl font-bold"
                     placeholder="Title"
                   />
+                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                    Title (Khmer)
+                  </label>
+                  <input
+                    type="text"
+                    value={displayContent.story_title_km || ""}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm!, story_title_km: e.target.value })
+                    }
+                    className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg text-xl font-bold font-khmer"
+                    placeholder="ចំណងជើង"
+                    lang="km"
+                  />
                 </div>
-                <textarea
-                  value={displayContent.story_paragraph_1}
-                  onChange={(e) => setEditForm({ ...editForm!, story_paragraph_1: e.target.value })}
-                  className="w-full px-3 py-2 border-2 border-primary rounded-lg mb-4 resize-none"
-                  rows={3}
-                  placeholder="Paragraph 1"
-                />
-                <textarea
-                  value={displayContent.story_paragraph_2}
-                  onChange={(e) => setEditForm({ ...editForm!, story_paragraph_2: e.target.value })}
-                  className="w-full px-3 py-2 border-2 border-primary rounded-lg mb-4 resize-none"
-                  rows={3}
-                  placeholder="Paragraph 2"
-                />
-                <textarea
-                  value={displayContent.story_paragraph_3}
-                  onChange={(e) => setEditForm({ ...editForm!, story_paragraph_3: e.target.value })}
-                  className="w-full px-3 py-2 border-2 border-primary rounded-lg resize-none"
-                  rows={3}
-                  placeholder="Paragraph 3"
-                />
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                      Paragraph 1 (English)
+                    </label>
+                    <textarea
+                      value={displayContent.story_paragraph_1}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm!, story_paragraph_1: e.target.value })
+                      }
+                      className="w-full px-3 py-2 border-2 border-primary rounded-lg resize-none"
+                      rows={3}
+                      placeholder="Paragraph 1"
+                    />
+                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 mt-2">
+                      Paragraph 1 (Khmer)
+                    </label>
+                    <textarea
+                      value={displayContent.story_paragraph_1_km || ""}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm!, story_paragraph_1_km: e.target.value })
+                      }
+                      className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg resize-none font-khmer"
+                      rows={3}
+                      lang="km"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                      Paragraph 2 (English)
+                    </label>
+                    <textarea
+                      value={displayContent.story_paragraph_2}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm!, story_paragraph_2: e.target.value })
+                      }
+                      className="w-full px-3 py-2 border-2 border-primary rounded-lg resize-none"
+                      rows={3}
+                      placeholder="Paragraph 2"
+                    />
+                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 mt-2">
+                      Paragraph 2 (Khmer)
+                    </label>
+                    <textarea
+                      value={displayContent.story_paragraph_2_km || ""}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm!, story_paragraph_2_km: e.target.value })
+                      }
+                      className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg resize-none font-khmer"
+                      rows={3}
+                      lang="km"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                      Paragraph 3 (English)
+                    </label>
+                    <textarea
+                      value={displayContent.story_paragraph_3}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm!, story_paragraph_3: e.target.value })
+                      }
+                      className="w-full px-3 py-2 border-2 border-primary rounded-lg resize-none"
+                      rows={3}
+                      placeholder="Paragraph 3"
+                    />
+                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 mt-2">
+                      Paragraph 3 (Khmer)
+                    </label>
+                    <textarea
+                      value={displayContent.story_paragraph_3_km || ""}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm!, story_paragraph_3_km: e.target.value })
+                      }
+                      className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg resize-none font-khmer"
+                      rows={3}
+                      lang="km"
+                    />
+                  </div>
+                </div>
               </>
             ) : (
               <>
-                <SectionHeading 
-                  align="left" 
-                  eyebrow={displayContent.story_eyebrow} 
-                  title={displayContent.story_title} 
-                />
-                <p className="text-gray-600 leading-relaxed mb-4">
-                  {displayContent.story_paragraph_1}
+                <div
+                  className={storyHeadingKhmer ? "font-khmer" : ""}
+                  lang={storyHeadingKhmer ? "km" : "en"}
+                >
+                  <SectionHeading align="left" eyebrow={storyEyebrow} title={storyTitle} />
+                </div>
+                <p
+                  className={`text-gray-600 leading-relaxed mb-4 ${language === "km" && displayContent.story_paragraph_1_km ? "font-khmer" : ""}`}
+                  lang={language === "km" && displayContent.story_paragraph_1_km ? "km" : "en"}
+                >
+                  {p1}
                 </p>
-                <p className="text-gray-600 leading-relaxed mb-4">
-                  {displayContent.story_paragraph_2}
+                <p
+                  className={`text-gray-600 leading-relaxed mb-4 ${language === "km" && displayContent.story_paragraph_2_km ? "font-khmer" : ""}`}
+                  lang={language === "km" && displayContent.story_paragraph_2_km ? "km" : "en"}
+                >
+                  {p2}
                 </p>
-                <p className="text-gray-600 leading-relaxed">
-                  {displayContent.story_paragraph_3}
+                <p
+                  className={`text-gray-600 leading-relaxed ${language === "km" && displayContent.story_paragraph_3_km ? "font-khmer" : ""}`}
+                  lang={language === "km" && displayContent.story_paragraph_3_km ? "km" : "en"}
+                >
+                  {p3}
                 </p>
               </>
             )}
@@ -293,7 +476,32 @@ export default function EditableAboutContent() {
         </div>
 
         <div className="mb-20">
-          <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">About Us</h2>
+          {isEditing ? (
+            <div className="space-y-2 max-w-xl">
+              <p className="text-sm font-medium text-gray-700">About Us section heading</p>
+              <p className="text-xs text-gray-500">English is fixed as &quot;About Us&quot;. Add Khmer below for the Khmer site.</p>
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                About Us (Khmer)
+              </label>
+              <input
+                type="text"
+                value={displayContent.about_us_heading_km || ""}
+                onChange={(e) =>
+                  setEditForm({ ...editForm!, about_us_heading_km: e.target.value })
+                }
+                className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg font-khmer"
+                placeholder="អំពីយើង"
+                lang="km"
+              />
+            </div>
+          ) : (
+            <h2
+              className={`text-3xl md:text-4xl font-extrabold text-gray-900 mb-4 tracking-tight ${language === "km" && displayContent.about_us_heading_km ? "font-khmer" : ""}`}
+              lang={language === "km" && displayContent.about_us_heading_km ? "km" : "en"}
+            >
+              {aboutUsHeading}
+            </h2>
+          )}
           <div className="w-20 h-1 bg-primary mb-6 rounded-full" />
         </div>
 
@@ -311,26 +519,66 @@ export default function EditableAboutContent() {
             </div>
             {isEditing ? (
               <>
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                  Title (English)
+                </label>
                 <input
                   type="text"
                   value={displayContent.approach_title}
                   onChange={(e) => setEditForm({ ...editForm!, approach_title: e.target.value })}
-                  className="w-full px-3 py-2 border-2 border-primary rounded-lg mb-3 text-xl font-bold"
+                  className="w-full px-3 py-2 border-2 border-primary rounded-lg mb-2 text-xl font-bold"
                   placeholder="Title"
                 />
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                  Title (Khmer)
+                </label>
+                <input
+                  type="text"
+                  value={displayContent.approach_title_km || ""}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm!, approach_title_km: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg mb-3 text-xl font-bold font-khmer"
+                  lang="km"
+                />
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                  Description (English)
+                </label>
                 <textarea
                   value={displayContent.approach_description}
-                  onChange={(e) => setEditForm({ ...editForm!, approach_description: e.target.value })}
-                  className="w-full px-3 py-2 border-2 border-primary rounded-lg resize-none"
+                  onChange={(e) =>
+                    setEditForm({ ...editForm!, approach_description: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border-2 border-primary rounded-lg resize-none mb-2"
                   rows={3}
                   placeholder="Description"
+                />
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                  Description (Khmer)
+                </label>
+                <textarea
+                  value={displayContent.approach_description_km || ""}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm!, approach_description_km: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg resize-none font-khmer"
+                  rows={3}
+                  lang="km"
                 />
               </>
             ) : (
               <>
-                <h3 className="text-xl font-bold text-gray-900 mb-3">{displayContent.approach_title}</h3>
-                <p className="text-gray-600 leading-relaxed">
-                  {displayContent.approach_description}
+                <h3
+                  className={`text-xl font-bold text-gray-900 mb-3 ${language === "km" && displayContent.approach_title_km ? "font-khmer" : ""}`}
+                  lang={language === "km" && displayContent.approach_title_km ? "km" : "en"}
+                >
+                  {approachTitle}
+                </h3>
+                <p
+                  className={`text-gray-600 leading-relaxed ${language === "km" && displayContent.approach_description_km ? "font-khmer" : ""}`}
+                  lang={language === "km" && displayContent.approach_description_km ? "km" : "en"}
+                >
+                  {approachDesc}
                 </p>
               </>
             )}
@@ -344,26 +592,66 @@ export default function EditableAboutContent() {
             </div>
             {isEditing ? (
               <>
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                  Title (English)
+                </label>
                 <input
                   type="text"
                   value={displayContent.values_title}
                   onChange={(e) => setEditForm({ ...editForm!, values_title: e.target.value })}
-                  className="w-full px-3 py-2 border-2 border-primary rounded-lg mb-3 text-xl font-bold"
+                  className="w-full px-3 py-2 border-2 border-primary rounded-lg mb-2 text-xl font-bold"
                   placeholder="Title"
                 />
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                  Title (Khmer)
+                </label>
+                <input
+                  type="text"
+                  value={displayContent.values_title_km || ""}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm!, values_title_km: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg mb-3 text-xl font-bold font-khmer"
+                  lang="km"
+                />
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                  Description (English)
+                </label>
                 <textarea
                   value={displayContent.values_description}
-                  onChange={(e) => setEditForm({ ...editForm!, values_description: e.target.value })}
-                  className="w-full px-3 py-2 border-2 border-primary rounded-lg resize-none"
+                  onChange={(e) =>
+                    setEditForm({ ...editForm!, values_description: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border-2 border-primary rounded-lg resize-none mb-2"
                   rows={3}
                   placeholder="Description"
+                />
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                  Description (Khmer)
+                </label>
+                <textarea
+                  value={displayContent.values_description_km || ""}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm!, values_description_km: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg resize-none font-khmer"
+                  rows={3}
+                  lang="km"
                 />
               </>
             ) : (
               <>
-                <h3 className="text-xl font-bold text-gray-900 mb-3">{displayContent.values_title}</h3>
-                <p className="text-gray-600 leading-relaxed">
-                  {displayContent.values_description}
+                <h3
+                  className={`text-xl font-bold text-gray-900 mb-3 ${language === "km" && displayContent.values_title_km ? "font-khmer" : ""}`}
+                  lang={language === "km" && displayContent.values_title_km ? "km" : "en"}
+                >
+                  {valuesTitle}
+                </h3>
+                <p
+                  className={`text-gray-600 leading-relaxed ${language === "km" && displayContent.values_description_km ? "font-khmer" : ""}`}
+                  lang={language === "km" && displayContent.values_description_km ? "km" : "en"}
+                >
+                  {valuesDesc}
                 </p>
               </>
             )}
@@ -382,26 +670,66 @@ export default function EditableAboutContent() {
             </div>
             {isEditing ? (
               <>
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                  Title (English)
+                </label>
                 <input
                   type="text"
                   value={displayContent.impact_title}
                   onChange={(e) => setEditForm({ ...editForm!, impact_title: e.target.value })}
-                  className="w-full px-3 py-2 border-2 border-primary rounded-lg mb-3 text-xl font-bold"
+                  className="w-full px-3 py-2 border-2 border-primary rounded-lg mb-2 text-xl font-bold"
                   placeholder="Title"
                 />
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                  Title (Khmer)
+                </label>
+                <input
+                  type="text"
+                  value={displayContent.impact_title_km || ""}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm!, impact_title_km: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg mb-3 text-xl font-bold font-khmer"
+                  lang="km"
+                />
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                  Description (English)
+                </label>
                 <textarea
                   value={displayContent.impact_description}
-                  onChange={(e) => setEditForm({ ...editForm!, impact_description: e.target.value })}
-                  className="w-full px-3 py-2 border-2 border-primary rounded-lg resize-none"
+                  onChange={(e) =>
+                    setEditForm({ ...editForm!, impact_description: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border-2 border-primary rounded-lg resize-none mb-2"
                   rows={3}
                   placeholder="Description"
+                />
+                <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                  Description (Khmer)
+                </label>
+                <textarea
+                  value={displayContent.impact_description_km || ""}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm!, impact_description_km: e.target.value })
+                  }
+                  className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg resize-none font-khmer"
+                  rows={3}
+                  lang="km"
                 />
               </>
             ) : (
               <>
-                <h3 className="text-xl font-bold text-gray-900 mb-3">{displayContent.impact_title}</h3>
-                <p className="text-gray-600 leading-relaxed">
-                  {displayContent.impact_description}
+                <h3
+                  className={`text-xl font-bold text-gray-900 mb-3 ${language === "km" && displayContent.impact_title_km ? "font-khmer" : ""}`}
+                  lang={language === "km" && displayContent.impact_title_km ? "km" : "en"}
+                >
+                  {impactTitle}
+                </h3>
+                <p
+                  className={`text-gray-600 leading-relaxed ${language === "km" && displayContent.impact_description_km ? "font-khmer" : ""}`}
+                  lang={language === "km" && displayContent.impact_description_km ? "km" : "en"}
+                >
+                  {impactDesc}
                 </p>
               </>
             )}

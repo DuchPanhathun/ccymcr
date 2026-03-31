@@ -34,6 +34,10 @@ export async function PUT(request: Request) {
     mission_summary,
     vision_summary,
     core_values_summary,
+    history_summary_km,
+    mission_summary_km,
+    vision_summary_km,
+    core_values_summary_km,
     image
   } = body;
 
@@ -44,6 +48,10 @@ export async function PUT(request: Request) {
       mission_summary,
       vision_summary,
       core_values_summary,
+      history_summary_km,
+      mission_summary_km,
+      vision_summary_km,
+      core_values_summary_km,
       image,
       updated_at: new Date().toISOString(),
       updated_by: user.id,
