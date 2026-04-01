@@ -9,6 +9,9 @@ interface TeamMember {
   name: string;
   role: string;
   bio: string;
+  name_km?: string | null;
+  role_km?: string | null;
+  bio_km?: string | null;
   image?: string;
   linkedin?: string;
   email?: string;
@@ -20,6 +23,9 @@ const emptyMember: Omit<TeamMember, 'id'> = {
   name: '',
   role: '',
   bio: '',
+  name_km: '',
+  role_km: '',
+  bio_km: '',
   image: '',
   linkedin: '',
   email: '',
@@ -37,6 +43,10 @@ export default function EditableTeam() {
   const [editForm, setEditForm] = useState<Partial<TeamMember>>({});
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [language, setLanguage] = useState<'en' | 'km'>(() => {
+    if (typeof window === 'undefined') return 'en';
+    return (localStorage.getItem('language') as 'en' | 'km') || 'en';
+  });
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -46,6 +56,14 @@ export default function EditableTeam() {
   useEffect(() => {
     fetchTeamMembers();
     checkAuth();
+  }, []);
+
+  useEffect(() => {
+    const handleLanguageChange = (e: CustomEvent<'en' | 'km'>) => {
+      setLanguage(e.detail);
+    };
+    window.addEventListener('languageChange', handleLanguageChange as EventListener);
+    return () => window.removeEventListener('languageChange', handleLanguageChange as EventListener);
   }, []);
 
   const checkAuth = async () => {
@@ -188,6 +206,15 @@ export default function EditableTeam() {
     }
   };
 
+  const isKhmer = language === "km";
+
+  const memberName = (m: TeamMember) =>
+    language === 'km' && m.name_km?.trim() ? m.name_km!.trim() : m.name;
+  const memberRole = (m: TeamMember) =>
+    language === 'km' && m.role_km?.trim() ? m.role_km!.trim() : m.role;
+  const memberBio = (m: TeamMember) =>
+    language === 'km' && m.bio_km?.trim() ? m.bio_km!.trim() : m.bio;
+
   return (
     <section id="our-team" className="py-20 bg-gray-50 relative group">
       {isAuthenticated && !isEditing && (
@@ -225,21 +252,21 @@ export default function EditableTeam() {
 
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading
-          eyebrow="Our Team"
-          title="Meet the People Making It Happen"
-          subtitle="Dedicated professionals working around the clock to create positive change."
+          eyebrow={isKhmer ? 'ក្រុមយើង' : 'Our Team'}
+          title={isKhmer ? 'ជួបជាមួយនឹងអ្នកដែលធ្វើឲវាកើតឡើង' : 'Meet the People Making It Happen'}
+          subtitle={isKhmer ? 'អ្នកជំនាញដែលខិតខំប្រឹងប្រែងធ្វើការពេញម៉ោង ដើម្បីបង្កើតការផ្លាស់ប្តូរជាវិជ្ជមាន។' : 'Dedicated professionals working around the clock to create positive change.'}
         />
 
         {/* Board Members Section */}
         <div className="mb-12">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-bold text-gray-900">Board Members</h3>
+            <h3 className="text-xl font-bold text-gray-900">{isKhmer ? 'ក្រុមសិក្សារភិបាល' : 'Board Members'}</h3>
             {isEditing && (
               <button
                 onClick={() => handleAddNew('board')}
                 className="px-3 py-1.5 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all text-sm"
               >
-                + Add Board Member
+                + {isKhmer ? 'បន្ថែមសមាជិកក្រុមសិក្សារភិបាល' : 'Add Board Member'}
               </button>
             )}
           </div>
@@ -271,7 +298,7 @@ export default function EditableTeam() {
                   )}
                   <div className="h-40 bg-gradient-to-br from-primary/20 to-secondary-green/20 overflow-hidden">
                     {member.image ? (
-                      <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
+                      <img src={member.image} alt={memberName(member)} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <svg className="w-12 h-12 text-gray-300" fill="currentColor" viewBox="0 0 24 24">
@@ -281,9 +308,24 @@ export default function EditableTeam() {
                     )}
                   </div>
                   <div className="p-3">
-                    <h3 className="text-sm font-bold text-gray-900 mb-0.5 line-clamp-1">{member.name}</h3>
-                    <p className="text-primary font-semibold mb-2 text-xs line-clamp-1">{member.role}</p>
-                    <p className="text-gray-600 text-xs leading-relaxed line-clamp-2 mb-2">{member.bio}</p>
+                    <h3
+                      className={`text-sm font-bold text-gray-900 mb-0.5 line-clamp-1 ${language === 'km' && member.name_km?.trim() ? 'font-khmer' : ''}`}
+                      lang={language === 'km' && member.name_km?.trim() ? 'km' : 'en'}
+                    >
+                      {memberName(member)}
+                    </h3>
+                    <p
+                      className={`text-primary font-semibold mb-2 text-xs line-clamp-1 ${language === 'km' && member.role_km?.trim() ? 'font-khmer' : ''}`}
+                      lang={language === 'km' && member.role_km?.trim() ? 'km' : 'en'}
+                    >
+                      {memberRole(member)}
+                    </p>
+                    <p
+                      className={`text-gray-600 text-xs leading-relaxed line-clamp-2 mb-2 ${language === 'km' && member.bio_km?.trim() ? 'font-khmer' : ''}`}
+                      lang={language === 'km' && member.bio_km?.trim() ? 'km' : 'en'}
+                    >
+                      {memberBio(member)}
+                    </p>
                     <div className="flex gap-2">
                       {member.linkedin && (
                         <a
@@ -323,13 +365,13 @@ export default function EditableTeam() {
         {/* Staff Members Section */}
         <div className="mb-12">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-bold text-gray-900">Staff Members</h3>
+            <h3 className="text-xl font-bold text-gray-900">{isKhmer ? 'បុគ្គលិកការងារ' : 'Staff Members'}</h3>
             {isEditing && (
               <button
                 onClick={() => handleAddNew('staff')}
                 className="px-3 py-1.5 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all text-sm"
               >
-                + Add Staff Member
+                + {isKhmer ? 'បន្ថែមសមាជិកបុគ្គលការងារ' : 'Add Staff Member'}
               </button>
             )}
           </div>
@@ -361,7 +403,7 @@ export default function EditableTeam() {
                   )}
                   <div className="h-40 bg-gradient-to-br from-primary/20 to-secondary-green/20 overflow-hidden">
                     {member.image ? (
-                      <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
+                      <img src={member.image} alt={memberName(member)} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <svg className="w-12 h-12 text-gray-300" fill="currentColor" viewBox="0 0 24 24">
@@ -371,9 +413,24 @@ export default function EditableTeam() {
                     )}
                   </div>
                   <div className="p-3">
-                    <h3 className="text-sm font-bold text-gray-900 mb-0.5 line-clamp-1">{member.name}</h3>
-                    <p className="text-primary font-semibold mb-2 text-xs line-clamp-1">{member.role}</p>
-                    <p className="text-gray-600 text-xs leading-relaxed line-clamp-2 mb-2">{member.bio}</p>
+                    <h3
+                      className={`text-sm font-bold text-gray-900 mb-0.5 line-clamp-1 ${language === 'km' && member.name_km?.trim() ? 'font-khmer' : ''}`}
+                      lang={language === 'km' && member.name_km?.trim() ? 'km' : 'en'}
+                    >
+                      {memberName(member)}
+                    </h3>
+                    <p
+                      className={`text-primary font-semibold mb-2 text-xs line-clamp-1 ${language === 'km' && member.role_km?.trim() ? 'font-khmer' : ''}`}
+                      lang={language === 'km' && member.role_km?.trim() ? 'km' : 'en'}
+                    >
+                      {memberRole(member)}
+                    </p>
+                    <p
+                      className={`text-gray-600 text-xs leading-relaxed line-clamp-2 mb-2 ${language === 'km' && member.bio_km?.trim() ? 'font-khmer' : ''}`}
+                      lang={language === 'km' && member.bio_km?.trim() ? 'km' : 'en'}
+                    >
+                      {memberBio(member)}
+                    </p>
                     <div className="flex gap-2">
                       {member.linkedin && (
                         <a
@@ -413,13 +470,13 @@ export default function EditableTeam() {
         {/* Interns & Volunteers Section */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-bold text-gray-900">Interns & Volunteers</h3>
+            <h3 className="text-xl font-bold text-gray-900">{isKhmer ? 'អ្នកហាត់ការ & អ្នកស្ម័គ្រចិត្ត' : 'Interns & Volunteers'}</h3>
             {isEditing && (
               <button
                 onClick={() => handleAddNew('intern')}
                 className="px-3 py-1.5 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all text-sm"
               >
-                + Add Intern/Volunteer
+                + {isKhmer ? 'បន្ថែមអ្នកហាត់ការ/អ្នកស្ម័គ្រចិត្ត' : 'Add Intern/Volunteer'}
               </button>
             )}
           </div>
@@ -451,7 +508,7 @@ export default function EditableTeam() {
                   )}
                   <div className="h-40 bg-gradient-to-br from-primary/20 to-secondary-green/20 overflow-hidden">
                     {member.image ? (
-                      <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
+                      <img src={member.image} alt={memberName(member)} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <svg className="w-12 h-12 text-gray-300" fill="currentColor" viewBox="0 0 24 24">
@@ -461,9 +518,24 @@ export default function EditableTeam() {
                     )}
                   </div>
                   <div className="p-3">
-                    <h3 className="text-sm font-bold text-gray-900 mb-0.5 line-clamp-1">{member.name}</h3>
-                    <p className="text-primary font-semibold mb-2 text-xs line-clamp-1">{member.role}</p>
-                    <p className="text-gray-600 text-xs leading-relaxed line-clamp-2 mb-2">{member.bio}</p>
+                    <h3
+                      className={`text-sm font-bold text-gray-900 mb-0.5 line-clamp-1 ${language === 'km' && member.name_km?.trim() ? 'font-khmer' : ''}`}
+                      lang={language === 'km' && member.name_km?.trim() ? 'km' : 'en'}
+                    >
+                      {memberName(member)}
+                    </h3>
+                    <p
+                      className={`text-primary font-semibold mb-2 text-xs line-clamp-1 ${language === 'km' && member.role_km?.trim() ? 'font-khmer' : ''}`}
+                      lang={language === 'km' && member.role_km?.trim() ? 'km' : 'en'}
+                    >
+                      {memberRole(member)}
+                    </p>
+                    <p
+                      className={`text-gray-600 text-xs leading-relaxed line-clamp-2 mb-2 ${language === 'km' && member.bio_km?.trim() ? 'font-khmer' : ''}`}
+                      lang={language === 'km' && member.bio_km?.trim() ? 'km' : 'en'}
+                    >
+                      {memberBio(member)}
+                    </p>
                     <div className="flex gap-2">
                       {member.linkedin && (
                         <a
@@ -492,10 +564,10 @@ export default function EditableTeam() {
                           </svg>
                         </a>
                       )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
             </div>
           </div>
         </div>
@@ -553,6 +625,46 @@ export default function EditableTeam() {
                     className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none resize-none"
                     rows={3}
                     placeholder="Brief bio about the team member..."
+                  />
+                </div>
+
+                <p className="text-sm text-gray-500 -mt-2">
+                  Optional Khmer fields below: when the site language is Khmer, these are shown when filled; otherwise English is used.
+                </p>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">Name (Khmer)</label>
+                  <input
+                    type="text"
+                    value={editForm.name_km || ''}
+                    onChange={(e) => setEditForm({ ...editForm, name_km: e.target.value })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none font-khmer"
+                    placeholder="ឈ្មោះ"
+                    lang="km"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">Role (Khmer)</label>
+                  <input
+                    type="text"
+                    value={editForm.role_km || ''}
+                    onChange={(e) => setEditForm({ ...editForm, role_km: e.target.value })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none font-khmer"
+                    placeholder="តួនាទី"
+                    lang="km"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">Bio (Khmer)</label>
+                  <textarea
+                    value={editForm.bio_km || ''}
+                    onChange={(e) => setEditForm({ ...editForm, bio_km: e.target.value })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none resize-none font-khmer"
+                    rows={3}
+                    placeholder="សង្ខេបអំពីសមាជិកក្រុម..."
+                    lang="km"
                   />
                 </div>
 

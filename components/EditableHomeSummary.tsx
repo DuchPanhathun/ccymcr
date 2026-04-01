@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
+import { formatInlineNumberedListForDisplay } from '@/lib/formatInlineNumberedList';
 
 interface HomeSummaryContent {
   id: string;
@@ -440,13 +441,13 @@ export default function EditableHomeSummary() {
                     <svg className="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
-                    {isKhmer ? 'តម្លៃស្នូល' : 'Our Core Values'}
+                    {isKhmer ? 'គុណតម្លៃ' : 'Our Core Values'}
                   </h3>
                   <p
-                    className={`text-gray-600 leading-relaxed ${language === "km" && displayContent.core_values_summary_km ? "font-khmer" : ""}`}
+                    className={`text-gray-600 leading-relaxed whitespace-pre-line ${language === "km" && displayContent.core_values_summary_km ? "font-khmer" : ""}`}
                     lang={language === "km" && displayContent.core_values_summary_km ? "km" : "en"}
                   >
-                    {coreValuesText}
+                    {formatInlineNumberedListForDisplay(coreValuesText)}
                   </p>
                 </div>
               </div>

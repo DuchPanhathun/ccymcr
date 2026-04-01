@@ -7,6 +7,7 @@ import Image from 'next/image';
 interface Partner {
   id: string;
   name: string;
+  name_km?: string | null;
   logo_url: string;
   row_number: number;
   display_order: number;
@@ -17,6 +18,8 @@ interface PartnersHeading {
   id: string;
   title: string;
   subtitle: string;
+  title_km?: string | null;
+  subtitle_km?: string | null;
 }
 
 export default function EditablePartners() {
@@ -30,7 +33,10 @@ export default function EditablePartners() {
   const [editPartnersRowOne, setEditPartnersRowOne] = useState<Partner[]>([]);
   const [editPartnersRowTwo, setEditPartnersRowTwo] = useState<Partner[]>([]);
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
-
+  const [language, setLanguage] = useState<'en' | 'km'>(() => {
+    if (typeof window === 'undefined') return 'en';
+    return (localStorage.getItem('language') as 'en' | 'km') || 'en';
+  });
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -39,6 +45,11 @@ export default function EditablePartners() {
   useEffect(() => {
     fetchPartners();
     checkAuth();
+    const handleLanguageChange = (e: CustomEvent<'en' | 'km'>) => {
+      setLanguage(e.detail);
+    };
+    window.addEventListener('languageChange', handleLanguageChange as EventListener);
+    return () => window.removeEventListener('languageChange', handleLanguageChange as EventListener);
   }, []);
 
   const checkAuth = async () => {
@@ -123,6 +134,7 @@ export default function EditablePartners() {
     const newPartner: Partner = {
       id: `new-${Date.now()}`,
       name: 'New Partner',
+      name_km: '',
       logo_url: '',
       row_number: row,
       display_order: row === 1 ? editPartnersRowOne.length + 1 : editPartnersRowTwo.length + 1
@@ -217,6 +229,19 @@ export default function EditablePartners() {
   const displayHeading = isEditing ? editHeading! : heading;
   const displayRowOne = isEditing ? editPartnersRowOne : partnersRowOne;
   const displayRowTwo = isEditing ? editPartnersRowTwo : partnersRowTwo;
+  const isKhmer = language === "km";
+
+  const sectionTitle =
+    isKhmer && displayHeading.title_km?.trim()
+      ? displayHeading.title_km
+      : displayHeading.title;
+  const sectionSubtitle =
+    isKhmer && displayHeading.subtitle_km?.trim()
+      ? displayHeading.subtitle_km
+      : displayHeading.subtitle;
+
+  const partnerDisplayName = (p: Partner) =>
+    isKhmer && p.name_km?.trim() ? p.name_km : p.name;
 
   return (
     <section id="our-partner" className="py-20 bg-gray-50 overflow-hidden relative group">
@@ -269,23 +294,49 @@ export default function EditablePartners() {
               value={displayHeading.title}
               onChange={(e) => setEditHeading({ ...editHeading!, title: e.target.value })}
               className="w-full max-w-2xl mx-auto px-3 py-2 border-2 border-primary rounded-lg mb-4 text-3xl font-bold text-center"
-              placeholder="Title"
+              placeholder="Title (English)"
             />
             <textarea
               value={displayHeading.subtitle}
               onChange={(e) => setEditHeading({ ...editHeading!, subtitle: e.target.value })}
-              className="w-full max-w-3xl mx-auto px-3 py-2 border-2 border-primary rounded-lg resize-none text-center"
+              className="w-full max-w-3xl mx-auto px-3 py-2 border-2 border-primary rounded-lg resize-none text-center mb-4"
               rows={2}
-              placeholder="Subtitle"
+              placeholder="Subtitle (English)"
+            />
+            <input
+              type="text"
+              value={displayHeading.title_km ?? ''}
+              onChange={(e) =>
+                setEditHeading({ ...editHeading!, title_km: e.target.value })
+              }
+              className="w-full max-w-2xl mx-auto px-3 py-2 border-2 border-gray-300 rounded-lg mb-4 text-3xl font-bold text-center font-khmer"
+              placeholder="ចំណងជើង (ខ្មែរ)"
+            />
+            <textarea
+              value={displayHeading.subtitle_km ?? ''}
+              onChange={(e) =>
+                setEditHeading({ ...editHeading!, subtitle_km: e.target.value })
+              }
+              className="w-full max-w-3xl mx-auto px-3 py-2 border-2 border-gray-300 rounded-lg resize-none text-center font-khmer"
+              rows={2}
+              placeholder="អត្ថបទរង (ខ្មែរ)"
             />
           </>
         ) : (
           <>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">
-              {displayHeading.title}
+            <h2
+              className={`text-3xl md:text-4xl font-extrabold text-gray-900 mb-4 ${
+                isKhmer && displayHeading.title_km?.trim() ? 'font-khmer' : ''
+              }`}
+            >
+              {sectionTitle}
             </h2>
-            <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-              {displayHeading.subtitle}
+            <p
+              className={`text-lg text-gray-600 max-w-3xl mx-auto ${
+                isKhmer && displayHeading.subtitle_km?.trim() ? 'font-khmer' : ''
+              }`}
+            >
+              {sectionSubtitle}
             </p>
           </>
         )}
@@ -320,7 +371,7 @@ export default function EditablePartners() {
                     <div className="mb-3 relative h-24 bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center">
                       <Image
                         src={partner.logo_url}
-                        alt={partner.name}
+                        alt={partnerDisplayName(partner)}
                         width={160}
                         height={80}
                         className="object-contain max-h-full max-w-full"
@@ -352,7 +403,14 @@ export default function EditablePartners() {
                     value={partner.name}
                     onChange={(e) => updatePartner(1, index, 'name', e.target.value)}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2"
-                    placeholder="Partner Name"
+                    placeholder="Partner name (English)"
+                  />
+                  <input
+                    type="text"
+                    value={partner.name_km ?? ''}
+                    onChange={(e) => updatePartner(1, index, 'name_km', e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2 font-khmer"
+                    placeholder="ឈ្មោះ (ខ្មែរ)"
                   />
                   <input
                     type="text"
@@ -393,7 +451,7 @@ export default function EditablePartners() {
                     <div className="mb-3 relative h-24 bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center">
                       <Image
                         src={partner.logo_url}
-                        alt={partner.name}
+                        alt={partnerDisplayName(partner)}
                         width={160}
                         height={80}
                         className="object-contain max-h-full max-w-full"
@@ -425,7 +483,14 @@ export default function EditablePartners() {
                     value={partner.name}
                     onChange={(e) => updatePartner(2, index, 'name', e.target.value)}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2"
-                    placeholder="Member Name"
+                    placeholder="Member name (English)"
+                  />
+                  <input
+                    type="text"
+                    value={partner.name_km ?? ''}
+                    onChange={(e) => updatePartner(2, index, 'name_km', e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2 font-khmer"
+                    placeholder="ឈ្មោះ (ខ្មែរ)"
                   />
                   <input
                     type="text"
@@ -481,14 +546,18 @@ export default function EditablePartners() {
                     {partner.logo_url ? (
                       <Image
                         src={partner.logo_url}
-                        alt={partner.name}
+                        alt={partnerDisplayName(partner)}
                         width={160}
                         height={80}
                         className="object-contain max-w-full max-h-full"
                       />
                     ) : (
-                      <span className="text-gray-700 font-semibold text-center text-sm">
-                        {partner.name}
+                      <span
+                        className={`text-gray-700 font-semibold text-center text-sm ${
+                          isKhmer && partner.name_km?.trim() ? 'font-khmer' : ''
+                        }`}
+                      >
+                        {partnerDisplayName(partner)}
                       </span>
                     )}
                   </div>
@@ -506,14 +575,18 @@ export default function EditablePartners() {
                     {partner.logo_url ? (
                       <Image
                         src={partner.logo_url}
-                        alt={partner.name}
+                        alt={partnerDisplayName(partner)}
                         width={160}
                         height={80}
                         className="object-contain max-w-full max-h-full"
                       />
                     ) : (
-                      <span className="text-gray-700 font-semibold text-center text-sm">
-                        {partner.name}
+                      <span
+                        className={`text-gray-700 font-semibold text-center text-sm ${
+                          isKhmer && partner.name_km?.trim() ? 'font-khmer' : ''
+                        }`}
+                      >
+                        {partnerDisplayName(partner)}
                       </span>
                     )}
                   </div>

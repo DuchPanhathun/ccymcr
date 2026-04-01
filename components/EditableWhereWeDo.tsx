@@ -675,17 +675,35 @@ export default function EditableWhereWeDo() {
       {/* Who We Serve Section */}
       <section className="py-16 md:py-24 bg-gray-50">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="grid md:grid-cols-2 gap-12 items-start">
-            {/* Left: Image */}
-            <div className="relative h-full">
-              <div className="sticky top-24 h-full">
-                <div className="relative h-full aspect-[4/3] rounded-lg overflow-hidden shadow-lg">
+          <div
+            className={`grid grid-cols-1 gap-12 md:grid-cols-2 ${
+              isEditing ? 'items-start' : 'items-start md:items-stretch'
+            }`}
+          >
+            {/* Left: Image — md: match right column height via grid stretch + flex fill; width always column-bound (min-w-0). Mobile: fixed aspect. */}
+            <div
+              className={`relative min-w-0 w-full flex flex-col ${
+                !isEditing ? 'md:h-full md:min-h-0' : ''
+              }`}
+            >
+              <div
+                className={`flex flex-col min-h-0 ${
+                  !isEditing ? 'md:flex-1' : ''
+                }`}
+              >
+                <div
+                  className={`relative w-full max-w-full overflow-hidden rounded-lg shadow-lg ${
+                    isEditing
+                      ? 'aspect-[4/3]'
+                      : 'aspect-[4/3] md:aspect-auto md:flex-1 md:min-h-[12rem]'
+                  }`}
+                >
                   <img
                     src={displayContent.target_group_image || 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=800&q=80'}
                     alt={isKhmer ? 'កុមារនិងយុវជន' : 'Children and youth in Cambodia'}
-                    className="w-full h-full object-cover"
+                    className="absolute inset-0 h-full w-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
                 </div>
                 {isEditing && (
                   <div className="mt-4 space-y-2">
@@ -708,7 +726,7 @@ export default function EditableWhereWeDo() {
             </div>
 
             {/* Right: Content */}
-            <div>
+            <div className="min-w-0">
               <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">
                 {isKhmer ? displayContent.target_group_title_km : displayContent.target_group_title_en}
               </h2>

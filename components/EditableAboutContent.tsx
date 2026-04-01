@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
 import SectionHeading from './SectionHeading';
+import { formatInlineNumberedListForDisplay } from '@/lib/formatInlineNumberedList';
 
 interface AboutContent {
   id: string;
@@ -726,10 +727,10 @@ export default function EditableAboutContent() {
                   {impactTitle}
                 </h3>
                 <p
-                  className={`text-gray-600 leading-relaxed ${language === "km" && displayContent.impact_description_km ? "font-khmer" : ""}`}
+                  className={`text-gray-600 leading-relaxed whitespace-pre-line ${language === "km" && displayContent.impact_description_km ? "font-khmer" : ""}`}
                   lang={language === "km" && displayContent.impact_description_km ? "km" : "en"}
                 >
-                  {impactDesc}
+                  {formatInlineNumberedListForDisplay(impactDesc)}
                 </p>
               </>
             )}

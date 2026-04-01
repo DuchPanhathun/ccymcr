@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import SectionHeading from "@/components/SectionHeading";
 import type { NetworkMember } from "@/types/network";
@@ -19,7 +19,10 @@ export default function NetworkMembersList({ members, provinces = [], categories
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedProvince, setSelectedProvince] = useState("all");
   const [selectedCategory, setSelectedCategory] = useState("all");
-
+  const [language, setLanguage] = useState<'en' | 'km'>(() => {
+    if (typeof window === 'undefined') return 'en';
+    return (localStorage.getItem('language') as 'en' | 'km') || 'en';
+  });
   const filteredMembers = members.filter((member) => {
     const matchesType = !memberType || member.member_type === memberType;
     
@@ -35,6 +38,16 @@ export default function NetworkMembersList({ members, provinces = [], categories
 
     return matchesType && matchesSearch && matchesProvince && matchesCategory;
   });
+
+  const isKhmer = language === "km";
+
+  useEffect(() => {
+    const handleLanguageChange = (e: CustomEvent<'en' | 'km'>) => {
+      setLanguage(e.detail);
+    };
+    window.addEventListener('languageChange', handleLanguageChange as EventListener);
+    return () => window.removeEventListener('languageChange', handleLanguageChange as EventListener);
+  }, []);
 
   return (
     <>

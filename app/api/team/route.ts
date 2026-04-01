@@ -26,7 +26,19 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const { name, role, bio, image, linkedin, email, display_order, member_type } = body;
+  const {
+    name,
+    role,
+    bio,
+    name_km,
+    role_km,
+    bio_km,
+    image,
+    linkedin,
+    email,
+    display_order,
+    member_type,
+  } = body;
 
   const { data, error } = await supabase
     .from('team_members')
@@ -34,6 +46,9 @@ export async function POST(request: Request) {
       name,
       role,
       bio,
+      name_km,
+      role_km,
+      bio_km,
       image,
       linkedin,
       email,
@@ -61,7 +76,20 @@ export async function PUT(request: Request) {
   }
 
   const body = await request.json();
-  const { id, name, role, bio, image, linkedin, email, display_order, member_type } = body;
+  const {
+    id,
+    name,
+    role,
+    bio,
+    name_km,
+    role_km,
+    bio_km,
+    image,
+    linkedin,
+    email,
+    display_order,
+    member_type,
+  } = body;
 
   const { data, error } = await supabase
     .from('team_members')
@@ -69,6 +97,9 @@ export async function PUT(request: Request) {
       name,
       role,
       bio,
+      name_km,
+      role_km,
+      bio_km,
       image,
       linkedin,
       email,

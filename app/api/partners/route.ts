@@ -57,6 +57,8 @@ export async function PUT(request: Request) {
       .update({
         title: heading.title,
         subtitle: heading.subtitle,
+        title_km: heading.title_km ?? null,
+        subtitle_km: heading.subtitle_km ?? null,
         updated_at: new Date().toISOString(),
         updated_by: user.id,
       })
@@ -71,6 +73,7 @@ export async function PUT(request: Request) {
         .from('partners')
         .insert({
           name: partner.name,
+          name_km: partner.name_km ?? null,
           logo_url: partner.logo_url,
           row_number: partner.row_number,
           display_order: partner.display_order,
@@ -81,6 +84,7 @@ export async function PUT(request: Request) {
         .from('partners')
         .update({
           name: partner.name,
+          name_km: partner.name_km ?? null,
           logo_url: partner.logo_url,
           row_number: partner.row_number,
           display_order: partner.display_order,
