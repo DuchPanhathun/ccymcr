@@ -12,9 +12,13 @@ export interface NetworkMember {
   target_area?: string;
   target_area_km?: string;
   province: string;
+  province_km?: string;
   category: string;
+  category_km?: string;
   country: string;
+  country_km?: string;
   focus: string;
+  focus_km?: string;
   contact_email: string;
   image_url?: string;
   member_type: 'network-member' | 'child-youth-club';

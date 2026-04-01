@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
-import Hero from "@/components/Hero";
 import Image from "next/image";
 import Link from "next/link";
 import type { NetworkMemberWithTeam, NetworkMemberTeam } from "@/types/network";
@@ -105,9 +104,13 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
           target_area: editForm.target_area,
           target_area_km: editForm.target_area_km,
           province: editForm.province,
+          province_km: editForm.province_km,
           category: editForm.category,
+          category_km: editForm.category_km,
           country: editForm.country,
+          country_km: editForm.country_km,
           focus: editForm.focus,
+          focus_km: editForm.focus_km,
           contact_email: editForm.contact_email,
           image_url: editForm.image_url,
           member_type: editForm.member_type,
@@ -318,6 +321,24 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
                 />
               </svg>
             </button>
+          )}
+
+          {!isEditing && (
+            <div className="mb-10">
+              <h1
+                className={`text-4xl md:text-5xl font-bold text-gray-900 tracking-tight ${
+                  language === "km" && displayMember.name_km ? "font-khmer" : ""
+                }`}
+              >
+                {language === "km" && displayMember.name_km ? displayMember.name_km : displayMember.name}
+              </h1>
+              {language === "km" && displayMember.name_km && (
+                <p className="mt-2 text-lg text-gray-600">{displayMember.name}</p>
+              )}
+              {language === "en" && displayMember.name_km && (
+                <p className="mt-2 text-lg text-gray-600 font-khmer">{displayMember.name_km}</p>
+              )}
+            </div>
           )}
 
           <div className="grid lg:grid-cols-3 gap-12">
@@ -770,7 +791,7 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
                       </select>
                     </label>
                     <label className="block">
-                      <span className="text-sm font-semibold text-gray-700">Province</span>
+                      <span className="text-sm font-semibold text-gray-700">Province (English)</span>
                       <input
                         type="text"
                         value={editForm?.province || ""}
@@ -779,7 +800,16 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
                       />
                     </label>
                     <label className="block">
-                      <span className="text-sm font-semibold text-gray-700">Category</span>
+                      <span className="text-sm font-semibold text-gray-700">Province (Khmer)</span>
+                      <input
+                        type="text"
+                        value={editForm?.province_km || ""}
+                        onChange={(e) => setEditForm({ ...editForm!, province_km: e.target.value })}
+                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-khmer"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="text-sm font-semibold text-gray-700">Category (English)</span>
                       <input
                         type="text"
                         value={editForm?.category || ""}
@@ -788,7 +818,16 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
                       />
                     </label>
                     <label className="block">
-                      <span className="text-sm font-semibold text-gray-700">Country</span>
+                      <span className="text-sm font-semibold text-gray-700">Category (Khmer)</span>
+                      <input
+                        type="text"
+                        value={editForm?.category_km || ""}
+                        onChange={(e) => setEditForm({ ...editForm!, category_km: e.target.value })}
+                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-khmer"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="text-sm font-semibold text-gray-700">Country (English)</span>
                       <input
                         type="text"
                         value={editForm?.country || ""}
@@ -797,12 +836,30 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
                       />
                     </label>
                     <label className="block">
-                      <span className="text-sm font-semibold text-gray-700">Focus Areas</span>
+                      <span className="text-sm font-semibold text-gray-700">Country (Khmer)</span>
+                      <input
+                        type="text"
+                        value={editForm?.country_km || ""}
+                        onChange={(e) => setEditForm({ ...editForm!, country_km: e.target.value })}
+                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-khmer"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="text-sm font-semibold text-gray-700">Focus areas (English)</span>
                       <textarea
                         value={editForm?.focus || ""}
                         onChange={(e) => setEditForm({ ...editForm!, focus: e.target.value })}
                         rows={3}
                         className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="text-sm font-semibold text-gray-700">Focus areas (Khmer)</span>
+                      <textarea
+                        value={editForm?.focus_km || ""}
+                        onChange={(e) => setEditForm({ ...editForm!, focus_km: e.target.value })}
+                        rows={3}
+                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-khmer"
                       />
                     </label>
                     <label className="block">
@@ -825,23 +882,49 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
                     </div>
                     <div>
                       <div className="text-sm text-gray-500 mb-1">Province</div>
-                      <span className="px-3 py-1 rounded-full bg-primary/10 text-primary font-semibold text-sm inline-block">
-                        {displayMember.province}
+                      <span
+                        className={`px-3 py-1 rounded-full bg-primary/10 text-primary font-semibold text-sm inline-block ${
+                          language === "km" && displayMember.province_km ? "font-khmer" : ""
+                        }`}
+                      >
+                        {language === "km" && displayMember.province_km
+                          ? displayMember.province_km
+                          : displayMember.province}
                       </span>
                     </div>
                     <div>
                       <div className="text-sm text-gray-500 mb-1">Category</div>
-                      <span className="px-3 py-1 rounded-full bg-secondary-blue/10 text-secondary-blue font-semibold text-sm inline-block">
-                        {displayMember.category}
+                      <span
+                        className={`px-3 py-1 rounded-full bg-secondary-blue/10 text-secondary-blue font-semibold text-sm inline-block ${
+                          language === "km" && displayMember.category_km ? "font-khmer" : ""
+                        }`}
+                      >
+                        {language === "km" && displayMember.category_km
+                          ? displayMember.category_km
+                          : displayMember.category}
                       </span>
                     </div>
                     <div>
                       <div className="text-sm text-gray-500 mb-1">Country</div>
-                      <p className="text-gray-900 font-medium">{displayMember.country}</p>
+                      <p
+                        className={`text-gray-900 font-medium ${
+                          language === "km" && displayMember.country_km ? "font-khmer" : ""
+                        }`}
+                      >
+                        {language === "km" && displayMember.country_km
+                          ? displayMember.country_km
+                          : displayMember.country}
+                      </p>
                     </div>
                     <div>
                       <div className="text-sm text-gray-500 mb-1">Focus Areas</div>
-                      <p className="text-gray-900">{displayMember.focus}</p>
+                      <p
+                        className={`text-gray-900 ${
+                          language === "km" && displayMember.focus_km ? "font-khmer" : ""
+                        }`}
+                      >
+                        {language === "km" && displayMember.focus_km ? displayMember.focus_km : displayMember.focus}
+                      </p>
                     </div>
                     <div className="pt-4 border-t border-gray-200">
                       <div className="text-sm text-gray-500 mb-2">Contact</div>
