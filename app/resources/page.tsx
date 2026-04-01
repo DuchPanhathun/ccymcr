@@ -14,6 +14,20 @@ import { createBrowserClient } from '@supabase/ssr';
 import { useEffect } from "react";
 import { useSiteLanguage } from "@/lib/useSiteLanguage";
 
+interface NewsCategoryTabItem {
+  id: string;
+  label_en: string;
+  label_km: string;
+}
+
+const DEFAULT_NEWS_CATEGORY_TABS: NewsCategoryTabItem[] = [
+  { id: "all", label_en: "All Stories", label_km: "ទាំងអស់រឿងរ៉ាវ" },
+  { id: "news", label_en: "News", label_km: "ព័ត៌មាន" },
+  { id: "case-study", label_en: "Case Studies", label_km: "រឿងរ៉ាវសាកល្បង" },
+  { id: "success-story", label_en: "Success Stories", label_km: "រឿងរ៉ាវជោគជ័យ" },
+  { id: "press", label_en: "Press Releases", label_km: "ព័ត៌មានចូលរួម" },
+];
+
 interface Article {
   id: string;
   title: string;
@@ -59,6 +73,11 @@ export default function ResourcesPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [newsCategoryItems, setNewsCategoryItems] =
+    useState<NewsCategoryTabItem[]>(DEFAULT_NEWS_CATEGORY_TABS);
+  const [newsCategoryRowId, setNewsCategoryRowId] = useState<string | null>(null);
+  const [newsCategoryDraft, setNewsCategoryDraft] = useState<NewsCategoryTabItem[] | null>(null);
+  const [isSavingCategories, setIsSavingCategories] = useState(false);
   const language = useSiteLanguage();
 
   const supabase = createBrowserClient(
@@ -68,21 +87,28 @@ export default function ResourcesPage() {
 
   const isKhmer = language === "km";
 
-  const categories = [
-    { id: "all", label: isKhmer ? "ទាំងអស់រឿងរ៉ាវ" : "All Stories" },
-    { id: "news", label: isKhmer ? "ព័ត៌មាន" : "News" },
-    { id: "case-study", label: isKhmer ? "រឿងរ៉ាវសាកល្បង" : "Case Studies" },
-    { id: "success-story", label: isKhmer ? "រឿងរ៉ាវជោគជ័យ" : "Success Stories" },
-    { id: "press", label: isKhmer ? "ព័ត៌មានចូលរួម" : "Press Releases" },
-  ];
+  const categoryTabSource = isEditing && newsCategoryDraft ? newsCategoryDraft : newsCategoryItems;
+  const categories = categoryTabSource.map((c) => ({
+    id: c.id,
+    label: isKhmer ? c.label_km : c.label_en,
+  }));
 
   useEffect(() => {
     setMounted(true);
     if (activeTab === "news") {
       fetchArticles();
+      fetchNewsCategories();
       checkAuth();
     }
   }, [activeTab]);
+
+  useEffect(() => {
+    const ids = newsCategoryItems.map((c) => c.id);
+    if (ids.length === 0) return;
+    setActiveCategory((prev) =>
+      ids.includes(prev) ? prev : ids.includes("all") ? "all" : ids[0]
+    );
+  }, [newsCategoryItems]);
 
   const checkAuth = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -97,17 +123,74 @@ export default function ResourcesPage() {
     }
   };
 
+  const fetchNewsCategories = async () => {
+    try {
+      const response = await fetch("/api/resources-news-categories");
+      if (!response.ok) return;
+      const data = await response.json();
+      if (data.id && Array.isArray(data.items) && data.items.length > 0) {
+        setNewsCategoryRowId(data.id);
+        setNewsCategoryItems(data.items as NewsCategoryTabItem[]);
+      }
+    } catch {
+      /* keep defaults */
+    }
+  };
+
+  const removeNewsCategoryRow = (idx: number) => {
+    if (!newsCategoryDraft || newsCategoryDraft.length <= 1) return;
+    const removed = newsCategoryDraft[idx];
+    const next = newsCategoryDraft.filter((_, i) => i !== idx);
+    setNewsCategoryDraft(next);
+    if (activeCategory === removed.id) {
+      const ids = next.map((c) => c.id);
+      setActiveCategory(ids.includes("all") ? "all" : ids[0]);
+    }
+  };
+
+  const handleSaveNewsCategories = async () => {
+    if (!newsCategoryRowId || !newsCategoryDraft) return;
+    setIsSavingCategories(true);
+    try {
+      const response = await fetch("/api/resources-news-categories", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: newsCategoryRowId, items: newsCategoryDraft }),
+      });
+      if (response.ok) {
+        const updated = await response.json();
+        const next = updated.items as NewsCategoryTabItem[];
+        const ids = next.map((c) => c.id);
+        setNewsCategoryItems(next);
+        setNewsCategoryDraft(next.map((x) => ({ ...x })));
+        setActiveCategory((prev) =>
+          ids.includes(prev) ? prev : ids.includes("all") ? "all" : ids[0]
+        );
+      } else {
+        const err = await response.json().catch(() => ({}));
+        alert(err.error || "Failed to save category labels");
+      }
+    } catch (e) {
+      console.error(e);
+      alert("Failed to save category labels");
+    } finally {
+      setIsSavingCategories(false);
+    }
+  };
+
   const handleRsvp = (eventTitle: string) => {
     setSelectedEvent(eventTitle);
     setShowRsvpModal(true);
   };
 
   const handleEdit = () => {
+    setNewsCategoryDraft(newsCategoryItems.map((x) => ({ ...x })));
     setIsEditing(true);
   };
 
   const handleCancel = () => {
     setIsEditing(false);
+    setNewsCategoryDraft(null);
     setEditingArticle(null);
     setIsAdding(false);
   };
@@ -325,6 +408,98 @@ export default function ResourcesPage() {
                 )}
 
                 <div className="mx-auto max-w-7xl px-6">
+                  {isEditing && newsCategoryDraft && (
+                    <div className="mb-10 max-w-4xl mx-auto p-6 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300">
+                      <h3 className="text-lg font-bold text-gray-900 mb-1">
+                        News filter categories
+                      </h3>
+                      <p className="text-sm text-gray-600 mb-4">
+                        Labels for the pill buttons. Filter IDs must stay aligned with article categories (do not change IDs unless you update articles). At least one category must remain; use Remove to drop a tab from the bar (articles with that category still exist—assign another category in each article if needed).
+                      </p>
+                      <div className="space-y-4 mb-4">
+                        {newsCategoryDraft.map((row, idx) => (
+                          <div
+                            key={row.id}
+                            className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
+                          >
+                            <div>
+                              <label className="block text-xs font-medium text-gray-500 mb-1">
+                                Filter ID
+                              </label>
+                              <input
+                                type="text"
+                                readOnly
+                                value={row.id}
+                                className="w-full px-3 py-2 border-2 border-gray-200 rounded-lg bg-gray-100 text-sm text-gray-700"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-medium text-gray-700 mb-1">
+                                English label
+                              </label>
+                              <input
+                                type="text"
+                                value={row.label_en}
+                                onChange={(e) => {
+                                  const next = [...newsCategoryDraft];
+                                  next[idx] = { ...next[idx], label_en: e.target.value };
+                                  setNewsCategoryDraft(next);
+                                }}
+                                className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none text-sm"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-medium text-gray-700 mb-1">
+                                Khmer label
+                              </label>
+                              <input
+                                type="text"
+                                value={row.label_km}
+                                onChange={(e) => {
+                                  const next = [...newsCategoryDraft];
+                                  next[idx] = { ...next[idx], label_km: e.target.value };
+                                  setNewsCategoryDraft(next);
+                                }}
+                                className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none text-sm"
+                                lang="km"
+                                dir="ltr"
+                              />
+                            </div>
+                            <div className="flex sm:justify-end sm:pb-0.5">
+                              <button
+                                type="button"
+                                onClick={() => removeNewsCategoryRow(idx)}
+                                disabled={newsCategoryDraft.length <= 1}
+                                title={
+                                  newsCategoryDraft.length <= 1
+                                    ? "At least one category is required"
+                                    : "Remove this filter tab"
+                                }
+                                className="w-full sm:w-auto px-3 py-2 rounded-lg border-2 border-red-200 text-red-700 text-sm font-semibold hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleSaveNewsCategories}
+                        disabled={isSavingCategories || !newsCategoryRowId}
+                        className="px-5 py-2.5 bg-primary text-white font-semibold rounded-lg hover:bg-[#0d8a40] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {isSavingCategories ? "Saving…" : "Save category labels"}
+                      </button>
+                      {!newsCategoryRowId && (
+                        <p className="mt-2 text-sm text-amber-700">
+                          Run migration <code className="bg-amber-100 px-1 rounded">071_resources_news_category_tabs.sql</code>{" "}
+                          to enable saving.
+                        </p>
+                      )}
+                    </div>
+                  )}
+
                   <div className="flex flex-wrap gap-3 justify-center mb-12">
                     {categories.map((category) => (
                       <button
@@ -803,7 +978,7 @@ export default function ResourcesPage() {
 
       {activeTab === "events" && (
         <>
-          <EditableUpcomingEvents onRsvp={handleRsvp} />
+          {/* <EditableUpcomingEvents onRsvp={handleRsvp} /> */}
 
           <EditablePastEvents />
 

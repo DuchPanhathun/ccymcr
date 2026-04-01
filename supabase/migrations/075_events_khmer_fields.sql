@@ -1,0 +1,8 @@
+-- Optional Khmer copy for past/upcoming event text fields
+ALTER TABLE events ADD COLUMN IF NOT EXISTS title_km TEXT;
+ALTER TABLE events ADD COLUMN IF NOT EXISTS date_km TEXT;
+ALTER TABLE events ADD COLUMN IF NOT EXISTS time_km TEXT;
+ALTER TABLE events ADD COLUMN IF NOT EXISTS location_km TEXT;
+ALTER TABLE events ADD COLUMN IF NOT EXISTS description_km TEXT;
+ALTER TABLE events ADD COLUMN IF NOT EXISTS goal_km TEXT;
+ALTER TABLE events ADD COLUMN IF NOT EXISTS spots_km TEXT;

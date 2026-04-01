@@ -432,19 +432,19 @@ export default function EditableWhereWeDo() {
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-700 pt-3 border-t border-gray-300">
-                      <span>{displayContent.current_girls} {isKhmer ? 'ស្រី' : 'girls'}</span>
+                      <span>{isKhmer ? 'ស្រី' : 'Girls'} {displayContent.current_girls} {isKhmer ? 'នាក់' : ''}</span>
                       <span>•</span>
-                      <span>{displayContent.current_nonbinary} {isKhmer ? 'យេនឌ័រចម្រុះ' : 'non-binary'}</span>
+                      <span>{isKhmer ? 'យេនឌ័រចម្រុះ' : 'Non-binary'} {displayContent.current_nonbinary} {isKhmer ? 'នាក់' : ''}</span>
                       <span>•</span>
-                      <span>{displayContent.current_indigenous} {isKhmer ? 'ជនជាតិដើមភាគតិច' : 'indigenous'}</span>
+                      <span>{isKhmer ? 'ជនជាតិដើមភាគតិច' : 'Indigenous'} {displayContent.current_indigenous} {isKhmer ? 'នាក់' : ''}</span>
                       <span>•</span>
                       <span>
-                        {displayContent.current_boys} {isKhmer ? 'ប្រុស' : 'boys'}
+                        {isKhmer ? 'ប្រុស' : 'Boys'} {displayContent.current_boys} {isKhmer ? 'នាក់' : ''}
                       </span>
                       <span>•</span>
                       <span>
-                        {displayContent.current_ethnic_minority}{' '}
-                        {isKhmer ? 'ជនជាតិភាគតិច' : 'ethnic minority'}
+                        {isKhmer ? 'ជនជាតិភាគតិច' : 'Ethnic minority'} {displayContent.current_ethnic_minority}
+                        {isKhmer ? 'នាក់' : ''}
                       </span>
                     </div>
                   </div>

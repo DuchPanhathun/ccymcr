@@ -1,5 +1,28 @@
 import { createClient } from '@/lib/supabase/server';
+import { collageUrlsFromBody } from '@/lib/eventCollage';
 import { NextResponse } from 'next/server';
+
+const EVENT_KM_KEYS = [
+  'title_km',
+  'date_km',
+  'time_km',
+  'location_km',
+  'description_km',
+  'goal_km',
+  'spots_km',
+] as const;
+
+/** Only includes keys present on `body` so PUT from clients that omit Khmer fields does not clear them. */
+function kmFieldsFromBody(body: Record<string, unknown>) {
+  const out: Partial<Record<(typeof EVENT_KM_KEYS)[number], string | null>> = {};
+  for (const k of EVENT_KM_KEYS) {
+    if (k in body) {
+      const v = body[k];
+      out[k] = v == null || v === '' ? null : String(v);
+    }
+  }
+  return out;
+}
 
 export async function GET(request: Request) {
   const supabase = await createClient();
@@ -37,7 +60,22 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const { title, date, time, location, description, category, price, spots, image_url, display_order, date_sort } = body;
+  const {
+    title,
+    date,
+    time,
+    location,
+    description,
+    category,
+    price,
+    spots,
+    image_url,
+    goal,
+    display_order,
+    date_sort,
+  } = body;
+  const collageUrls = collageUrlsFromBody(body);
+  const km = kmFieldsFromBody(body as Record<string, unknown>);
 
   const { data, error } = await supabase
     .from('events')
@@ -51,8 +89,12 @@ export async function POST(request: Request) {
       price,
       spots,
       image_url,
+      collage_image_url: collageUrls[0] ?? null,
+      collage_image_urls: collageUrls,
+      goal,
       display_order,
       date_sort,
+      ...km,
       updated_by: user.id,
     })
     .select()
@@ -75,7 +117,23 @@ export async function PUT(request: Request) {
   }
 
   const body = await request.json();
-  const { id, title, date, time, location, description, category, price, spots, image_url, display_order, date_sort } = body;
+  const {
+    id,
+    title,
+    date,
+    time,
+    location,
+    description,
+    category,
+    price,
+    spots,
+    image_url,
+    goal,
+    display_order,
+    date_sort,
+  } = body;
+  const collageUrls = collageUrlsFromBody(body);
+  const km = kmFieldsFromBody(body as Record<string, unknown>);
 
   const { data, error } = await supabase
     .from('events')
@@ -89,8 +147,12 @@ export async function PUT(request: Request) {
       price,
       spots,
       image_url,
+      collage_image_url: collageUrls[0] ?? null,
+      collage_image_urls: collageUrls,
+      goal,
       display_order,
       date_sort,
+      ...km,
       updated_at: new Date().toISOString(),
       updated_by: user.id,
     })

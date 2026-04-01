@@ -3,15 +3,30 @@
 import { useState, useEffect } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
 import Image from 'next/image';
+import Link from 'next/link';
 import SectionHeading from './SectionHeading';
+import PastEventCollage from './PastEventCollage';
+import { getCollageUrls } from '@/lib/eventCollage';
+import { pickEventLocale } from '@/lib/eventLocale';
 
 interface PastEvent {
   id: string;
   title: string;
   date: string;
+  time?: string;
+  location?: string;
+  description?: string;
+  goal?: string;
   attendees?: string;
-  impact?: string;
+  title_km?: string;
+  date_km?: string;
+  time_km?: string;
+  location_km?: string;
+  description_km?: string;
+  goal_km?: string;
+  spots_km?: string;
   image_url?: string;
+  collage_image_urls: string[];
   date_sort?: string;
 }
 
@@ -21,7 +36,7 @@ export default function EditablePastEvents() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [editingEvent, setEditingEvent] = useState<PastEvent | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [uploadingField, setUploadingField] = useState<'image_url' | 'collage' | null>(null);
   const [language, setLanguage] = useState<"en" | "km">(() => {
     if (typeof window !== 'undefined') {
       return (localStorage.getItem("language") as "en" | "km") || "en";
@@ -59,19 +74,45 @@ export default function EditablePastEvents() {
         id: string;
         title: string;
         date: string;
+        time?: string;
+        location?: string;
         spots?: string;
         description?: string;
+        goal?: string;
         image_url?: string;
+        collage_image_url?: string;
+        collage_image_urls?: unknown;
         date_sort?: string;
+        title_km?: string;
+        date_km?: string;
+        time_km?: string;
+        location_km?: string;
+        description_km?: string;
+        goal_km?: string;
+        spots_km?: string;
       };
 
       const pastEvents = (data as RawEvent[]).map((event) => ({
         id: event.id,
         title: event.title,
         date: event.date,
-        attendees: event.spots, // Reuse spots field for attendees
-        impact: event.description, // Reuse description for impact
+        time: event.time,
+        location: event.location,
+        description: event.description,
+        goal: event.goal,
+        attendees: event.spots,
+        title_km: event.title_km,
+        date_km: event.date_km,
+        time_km: event.time_km,
+        location_km: event.location_km,
+        description_km: event.description_km,
+        goal_km: event.goal_km,
+        spots_km: event.spots_km,
         image_url: event.image_url,
+        collage_image_urls: getCollageUrls({
+          collage_image_urls: event.collage_image_urls,
+          collage_image_url: event.collage_image_url ?? null,
+        }),
         date_sort: event.date_sort,
       }));
       setEvents(pastEvents);
@@ -93,6 +134,7 @@ export default function EditablePastEvents() {
 
   const handleSaveEvent = async () => {
     if (!editingEvent) return;
+    if (!editingEvent.title?.trim() && !editingEvent.title_km?.trim()) return;
 
     setIsSaving(true);
     try {
@@ -104,13 +146,21 @@ export default function EditablePastEvents() {
           id: editingEvent.id,
           title: editingEvent.title,
           date: editingEvent.date,
+          time: editingEvent.time ?? '',
+          location: editingEvent.location ?? '',
+          description: editingEvent.description ?? '',
+          goal: editingEvent.goal ?? '',
           spots: editingEvent.attendees,
-          description: editingEvent.impact,
+          title_km: editingEvent.title_km ?? null,
+          date_km: editingEvent.date_km ?? null,
+          time_km: editingEvent.time_km ?? null,
+          location_km: editingEvent.location_km ?? null,
+          description_km: editingEvent.description_km ?? null,
+          goal_km: editingEvent.goal_km ?? null,
+          spots_km: editingEvent.spots_km ?? null,
           image_url: editingEvent.image_url,
+          collage_image_urls: editingEvent.collage_image_urls,
           date_sort: editingEvent.date_sort,
-          // Keep other fields unchanged
-          time: '',
-          location: '',
           category: 'Past Event',
           price: '',
           display_order: 0,
@@ -123,9 +173,23 @@ export default function EditablePastEvents() {
           id: updatedEvent.id,
           title: updatedEvent.title,
           date: updatedEvent.date,
+          time: updatedEvent.time,
+          location: updatedEvent.location,
+          description: updatedEvent.description,
+          goal: updatedEvent.goal,
           attendees: updatedEvent.spots,
-          impact: updatedEvent.description,
+          title_km: updatedEvent.title_km,
+          date_km: updatedEvent.date_km,
+          time_km: updatedEvent.time_km,
+          location_km: updatedEvent.location_km,
+          description_km: updatedEvent.description_km,
+          goal_km: updatedEvent.goal_km,
+          spots_km: updatedEvent.spots_km,
           image_url: updatedEvent.image_url,
+          collage_image_urls: getCollageUrls({
+            collage_image_urls: updatedEvent.collage_image_urls,
+            collage_image_url: updatedEvent.collage_image_url ?? null,
+          }),
           date_sort: updatedEvent.date_sort,
         } : e)));
       } else {
@@ -140,10 +204,10 @@ export default function EditablePastEvents() {
     }
   };
 
-  const handleImageUpload = async (file: File) => {
+  const handleImageUpload = async (file: File, field: 'image_url') => {
     if (!editingEvent) return;
 
-    setIsUploadingImage(true);
+    setUploadingField(field);
     try {
       const fileExt = file.name.split('.').pop();
       const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
@@ -159,12 +223,35 @@ export default function EditablePastEvents() {
         .from('public-images')
         .getPublicUrl(filePath);
 
-      setEditingEvent({ ...editingEvent, image_url: data.publicUrl });
+      setEditingEvent({ ...editingEvent, [field]: data.publicUrl });
     } catch (error) {
       console.error('Error uploading image:', error);
       alert('Failed to upload image');
     } finally {
-      setIsUploadingImage(false);
+      setUploadingField(null);
+    }
+  };
+
+  const handleCollageFiles = async (files: FileList | null) => {
+    if (!editingEvent || !files?.length) return;
+    setUploadingField('collage');
+    try {
+      for (const file of Array.from(files)) {
+        const fileExt = file.name.split('.').pop();
+        const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+        const filePath = `event-images/${fileName}`;
+        const { error: uploadError } = await supabase.storage.from('public-images').upload(filePath, file);
+        if (uploadError) throw uploadError;
+        const { data } = supabase.storage.from('public-images').getPublicUrl(filePath);
+        setEditingEvent((e) =>
+          e ? { ...e, collage_image_urls: [...e.collage_image_urls, data.publicUrl] } : e
+        );
+      }
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      alert('Failed to upload collage image');
+    } finally {
+      setUploadingField(null);
     }
   };
 
@@ -206,63 +293,142 @@ export default function EditablePastEvents() {
       )}
 
       <div className="mx-auto max-w-7xl px-6">
-        <SectionHeading align='middle' eyebrow={isKhmer ? 'ព្រឹត្តិការណ៍កន្លងមក' : 'Past Events'} title={isKhmer ? 'ចំណុចសំខាន់ៗថ្មីៗ' : 'Recent Highlights'} subtitle={isKhmer ? 'មើលអ្វីដែលយើងសម្រេចបានជាមួយគ្នា' : 'See what we&apos;ve accomplished together.'} />
+        <SectionHeading align='middle' title={isKhmer ? 'ចំណុចសំខាន់ៗថ្មីៗ' : 'Recent Highlights'} subtitle={isKhmer ? 'មើលអ្វីដែលយើងសម្រេចបានជាមួយគ្នា' : 'See what we&apos;ve accomplished together.'} />
         
         <div className="grid md:grid-cols-3 gap-8">
-          {events.map((event) => (
-            <div key={event.id} className="relative">
-              {isEditing && (
-                <div className="absolute -top-2 -right-2 z-10 flex gap-1">
-                  <button
-                    onClick={() => handleEditEvent(event)}
-                    className="p-2 bg-primary text-white rounded-full shadow-lg hover:bg-[#0d8a40] transition-all"
-                    title="Edit"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                      />
-                    </svg>
-                  </button>
-                </div>
-              )}
-              <div className="bg-white p-8 rounded-xl shadow-md">
+          {events.map((event) => {
+            const cardTitle = pickEventLocale(isKhmer, event.title_km, event.title);
+            const cardDate = pickEventLocale(isKhmer, event.date_km, event.date) || '—';
+            const cardTime = pickEventLocale(isKhmer, event.time_km, event.time) || '—';
+            const cardLocation = pickEventLocale(isKhmer, event.location_km, event.location) || '—';
+            const cardGoal = pickEventLocale(isKhmer, event.goal_km, event.goal);
+            const cardDescription = pickEventLocale(isKhmer, event.description_km, event.description);
+            const cardAttendees = pickEventLocale(isKhmer, event.spots_km, event.attendees);
+            const cardInner = (
+              <div className="bg-white p-8 rounded-xl shadow-md transition-shadow h-full flex flex-col">
                 <div className="aspect-video rounded-lg bg-gradient-to-br from-primary/20 to-secondary-green/20 mb-4 relative overflow-hidden">
                   {event.image_url && (
                     <Image
                       src={event.image_url}
-                      alt={event.title}
+                      alt={cardTitle}
                       fill
                       className="object-cover"
                     />
                   )}
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">{event.title}</h3>
-                <p className="text-sm text-gray-500 mb-4">{event.date}</p>
-                <div className="space-y-2 text-sm">
-                  {event.attendees && (
-                    <div className="flex items-center gap-2 text-gray-600">
-                      <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                      <span>{event.attendees}</span>
-                    </div>
-                  )}
-                  {event.impact && (
-                    <div className="flex items-center gap-2 text-gray-600">
-                      <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                      <span>{event.impact}</span>
-                    </div>
-                  )}
+                <h3 className={`text-xl font-bold text-gray-900 mb-3 ${isKhmer && event.title_km?.trim() ? 'font-khmer' : ''}`}>
+                  {cardTitle}
+                </h3>
+
+                <div className={`space-y-2 mb-4 text-sm text-gray-600 ${isKhmer ? 'font-khmer' : ''}`}>
+                  <div className="flex items-start gap-2">
+                    <svg className="w-4 h-4 mt-0.5 flex-shrink-0 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                      />
+                    </svg>
+                    <span className={cardDate !== '—' ? '' : 'text-gray-400'}>
+                      {cardDate}
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <svg className="w-4 h-4 mt-0.5 flex-shrink-0 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                    <span className={cardTime !== '—' ? '' : 'text-gray-400'}>
+                      {cardTime}
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <svg className="w-4 h-4 mt-0.5 flex-shrink-0 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                      />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span className={cardLocation !== '—' ? '' : 'text-gray-400'}>
+                      {cardLocation}
+                    </span>
+                  </div>
                 </div>
+
+                {cardGoal.trim() && (
+                  <p className={`text-primary/90 text-sm font-medium leading-snug mb-3 line-clamp-1 ${isKhmer && event.goal_km?.trim() ? 'font-khmer' : ''}`}>
+                    {cardGoal.trim()}
+                  </p>
+                )}
+
+                {cardDescription.trim() && (
+                  <p className={`text-gray-600 text-sm leading-relaxed mb-4 line-clamp-2 ${isKhmer && event.description_km?.trim() ? 'font-khmer' : ''}`}>
+                    {cardDescription.trim()}
+                  </p>
+                )}
+
+                {cardAttendees.trim() && (
+                  <div className={`flex items-center gap-2 text-sm text-gray-600 pt-3 border-t border-gray-100 mt-auto ${isKhmer && event.spots_km?.trim() ? 'font-khmer' : ''}`}>
+                    <svg className="w-4 h-4 text-primary flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span>{cardAttendees.trim()}</span>
+                  </div>
+                )}
+
+                {!isEditing && (
+                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+                    View full story
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </span>
+                )}
               </div>
-            </div>
-          ))}
+            );
+
+            return (
+              <div key={event.id} className="relative">
+                {isEditing && (
+                  <div className="absolute -top-2 -right-2 z-10 flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handleEditEvent(event)}
+                      className="p-2 bg-primary text-white rounded-full shadow-lg hover:bg-[#0d8a40] transition-all"
+                      title="Edit"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                )}
+                {!isEditing ? (
+                  <Link
+                    href={`/past-events/${event.id}`}
+                    className="block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  >
+                    {cardInner}
+                  </Link>
+                ) : (
+                  cardInner
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -273,8 +439,9 @@ export default function EditablePastEvents() {
               <h3 className="text-2xl font-bold mb-6">Edit Past Event</h3>
 
             <div className="space-y-4">
+              <p className="text-xs text-gray-500">At least one title (English or Khmer) is required.</p>
               <div>
-                <label className="block text-sm font-semibold mb-2">Event Title</label>
+                <label className="block text-sm font-semibold mb-2">Event title (English)</label>
                 <input
                   type="text"
                   value={editingEvent.title}
@@ -285,7 +452,7 @@ export default function EditablePastEvents() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold mb-2">Date (Display)</label>
+                <label className="block text-sm font-semibold mb-2">Date (display, English)</label>
                 <input
                   type="text"
                   value={editingEvent.date}
@@ -307,7 +474,29 @@ export default function EditablePastEvents() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold mb-2">Attendees</label>
+                <label className="block text-sm font-semibold mb-2">Time (English)</label>
+                <input
+                  type="text"
+                  value={editingEvent.time || ''}
+                  onChange={(e) => setEditingEvent({ ...editingEvent, time: e.target.value })}
+                  className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                  placeholder="e.g., 8:00 AM - 12:00 PM"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">Location (English)</label>
+                <input
+                  type="text"
+                  value={editingEvent.location || ''}
+                  onChange={(e) => setEditingEvent({ ...editingEvent, location: e.target.value })}
+                  className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                  placeholder="e.g., Central Park, New York"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">Attendees (English)</label>
                 <input
                   type="text"
                   value={editingEvent.attendees || ''}
@@ -318,14 +507,92 @@ export default function EditablePastEvents() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold mb-2">Impact</label>
+                <label className="block text-sm font-semibold mb-2">Goal (English)</label>
                 <textarea
-                  value={editingEvent.impact || ''}
-                  onChange={(e) => setEditingEvent({ ...editingEvent, impact: e.target.value })}
+                  value={editingEvent.goal || ''}
+                  onChange={(e) => setEditingEvent({ ...editingEvent, goal: e.target.value })}
                   className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none resize-none"
                   rows={3}
-                  placeholder="e.g., Collected gifts for 2,000 children"
+                  placeholder="What we set out to achieve (shown on the card and detail page)"
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">Description (English)</label>
+                <textarea
+                  value={editingEvent.description || ''}
+                  onChange={(e) => setEditingEvent({ ...editingEvent, description: e.target.value })}
+                  className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none resize-none"
+                  rows={4}
+                  placeholder="e.g., Participate in our charity run to raise awareness and funds..."
+                />
+              </div>
+
+              <div className="pt-4 border-t border-gray-200 space-y-4">
+                <p className="text-sm font-semibold text-gray-800">Khmer (ខ្មែរ) — optional</p>
+                <div>
+                  <label className="block text-sm font-semibold mb-2">ចំណងជើង / Title (Khmer)</label>
+                  <input
+                    type="text"
+                    value={editingEvent.title_km || ''}
+                    onChange={(e) => setEditingEvent({ ...editingEvent, title_km: e.target.value })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none font-khmer"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-2">កាលបរិច្ឆេទ (បង្ហាញ) / Date display (Khmer)</label>
+                  <input
+                    type="text"
+                    value={editingEvent.date_km || ''}
+                    onChange={(e) => setEditingEvent({ ...editingEvent, date_km: e.target.value })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none font-khmer"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-2">ម៉ោង / Time (Khmer)</label>
+                  <input
+                    type="text"
+                    value={editingEvent.time_km || ''}
+                    onChange={(e) => setEditingEvent({ ...editingEvent, time_km: e.target.value })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none font-khmer"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-2">ទីតាំង / Location (Khmer)</label>
+                  <input
+                    type="text"
+                    value={editingEvent.location_km || ''}
+                    onChange={(e) => setEditingEvent({ ...editingEvent, location_km: e.target.value })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none font-khmer"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-2">អ្នកចូលរួម / Attendees (Khmer)</label>
+                  <input
+                    type="text"
+                    value={editingEvent.spots_km || ''}
+                    onChange={(e) => setEditingEvent({ ...editingEvent, spots_km: e.target.value })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none font-khmer"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-2">គោលបំណង / Goal (Khmer)</label>
+                  <textarea
+                    value={editingEvent.goal_km || ''}
+                    onChange={(e) => setEditingEvent({ ...editingEvent, goal_km: e.target.value })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none resize-none font-khmer"
+                    rows={3}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-2">ពិពណ៌នា / Description (Khmer)</label>
+                  <textarea
+                    value={editingEvent.description_km || ''}
+                    onChange={(e) => setEditingEvent({ ...editingEvent, description_km: e.target.value })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none resize-none font-khmer"
+                    rows={4}
+                  />
+                </div>
               </div>
 
               <div>
@@ -348,13 +615,13 @@ export default function EditablePastEvents() {
                       accept="image/*"
                       onChange={(e) => {
                         const file = e.target.files?.[0];
-                        if (file) handleImageUpload(file);
+                        if (file) handleImageUpload(file, 'image_url');
                       }}
-                      disabled={isUploadingImage}
+                      disabled={uploadingField !== null}
                       className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-[#0d8a40] file:cursor-pointer disabled:opacity-50"
                     />
                   </label>
-                  {isUploadingImage && (
+                  {uploadingField === 'image_url' && (
                     <p className="text-xs text-primary">Uploading image...</p>
                   )}
                   <input
@@ -363,6 +630,67 @@ export default function EditablePastEvents() {
                     onChange={(e) => setEditingEvent({ ...editingEvent, image_url: e.target.value })}
                     className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none text-sm"
                     placeholder="Or paste image URL"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">Photo collage</label>
+                <p className="text-xs text-gray-500 mb-2">Several photos shown together in one frame on the card and detail page.</p>
+                {editingEvent.collage_image_urls.length > 0 && (
+                  <div className="mb-3 space-y-2">
+                    <PastEventCollage urls={editingEvent.collage_image_urls} altPrefix="Preview" sizes="600px" />
+                    <ul className="space-y-1 max-h-32 overflow-y-auto">
+                      {editingEvent.collage_image_urls.map((url, idx) => (
+                        <li key={`${url}-${idx}`} className="flex items-center gap-2 text-xs">
+                          <span className="truncate flex-1 text-gray-600">{url}</span>
+                          <button
+                            type="button"
+                            className="shrink-0 text-red-600 font-semibold hover:underline"
+                            onClick={() =>
+                              setEditingEvent({
+                                ...editingEvent,
+                                collage_image_urls: editingEvent.collage_image_urls.filter((_, i) => i !== idx),
+                              })
+                            }
+                          >
+                            Remove
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <div className="space-y-2">
+                  <label className="block">
+                    <span className="sr-only">Add collage photos</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={(e) => void handleCollageFiles(e.target.files)}
+                      disabled={uploadingField !== null}
+                      className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-[#0d8a40] file:cursor-pointer disabled:opacity-50"
+                    />
+                  </label>
+                  {uploadingField === 'collage' && (
+                    <p className="text-xs text-primary">Uploading collage...</p>
+                  )}
+                  <input
+                    type="url"
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none text-sm"
+                    placeholder="Paste image URL, then press Enter"
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Enter' || !editingEvent) return;
+                      e.preventDefault();
+                      const v = e.currentTarget.value.trim();
+                      if (!v) return;
+                      setEditingEvent({
+                        ...editingEvent,
+                        collage_image_urls: [...editingEvent.collage_image_urls, v],
+                      });
+                      e.currentTarget.value = '';
+                    }}
                   />
                 </div>
               </div>
@@ -379,7 +707,10 @@ export default function EditablePastEvents() {
               <button
                 onClick={handleSaveEvent}
                 className="flex-1 px-6 py-3 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all font-semibold disabled:opacity-50"
-                disabled={isSaving || !editingEvent.title}
+                disabled={
+                  isSaving ||
+                  (!editingEvent.title?.trim() && !editingEvent.title_km?.trim())
+                }
               >
                 {isSaving ? 'Saving...' : 'Save Changes'}
               </button>
