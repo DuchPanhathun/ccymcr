@@ -295,7 +295,7 @@ export default function EditablePastEvents() {
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading align='middle' title={isKhmer ? 'ចំណុចសំខាន់ៗថ្មីៗ' : 'Recent Highlights'} subtitle={isKhmer ? 'មើលអ្វីដែលយើងសម្រេចបានជាមួយគ្នា' : 'See what we&apos;ve accomplished together.'} />
         
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-3 gap-8 md:items-stretch">
           {events.map((event) => {
             const cardTitle = pickEventLocale(isKhmer, event.title_km, event.title);
             const cardDate = pickEventLocale(isKhmer, event.date_km, event.date) || '—';
@@ -305,8 +305,8 @@ export default function EditablePastEvents() {
             const cardDescription = pickEventLocale(isKhmer, event.description_km, event.description);
             const cardAttendees = pickEventLocale(isKhmer, event.spots_km, event.attendees);
             const cardInner = (
-              <div className="bg-white p-8 rounded-xl shadow-md transition-shadow h-full flex flex-col">
-                <div className="aspect-video rounded-lg bg-gradient-to-br from-primary/20 to-secondary-green/20 mb-4 relative overflow-hidden">
+              <div className="bg-white p-8 rounded-xl shadow-md transition-shadow h-full min-h-0 flex flex-col">
+                <div className="aspect-video rounded-lg bg-gradient-to-br from-primary/20 to-secondary-green/20 mb-4 relative overflow-hidden shrink-0">
                   {event.image_url && (
                     <Image
                       src={event.image_url}
@@ -316,11 +316,11 @@ export default function EditablePastEvents() {
                     />
                   )}
                 </div>
-                <h3 className={`text-xl font-bold text-gray-900 mb-3 ${isKhmer && event.title_km?.trim() ? 'font-khmer' : ''}`}>
+                <h3 className={`text-xl font-bold text-gray-900 mb-3 shrink-0 ${isKhmer && event.title_km?.trim() ? 'font-khmer' : ''}`}>
                   {cardTitle}
                 </h3>
 
-                <div className={`space-y-2 mb-4 text-sm text-gray-600 ${isKhmer ? 'font-khmer' : ''}`}>
+                <div className={`space-y-2 mb-4 text-sm text-gray-600 shrink-0 ${isKhmer ? 'font-khmer' : ''}`}>
                   <div className="flex items-start gap-2">
                     <svg className="w-4 h-4 mt-0.5 flex-shrink-0 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
@@ -364,39 +364,47 @@ export default function EditablePastEvents() {
                 </div>
 
                 {cardGoal.trim() && (
-                  <p className={`text-primary/90 text-sm font-medium leading-snug mb-3 line-clamp-1 ${isKhmer && event.goal_km?.trim() ? 'font-khmer' : ''}`}>
+                  <p
+                    className={`text-primary/90 text-sm font-medium leading-snug mb-3 line-clamp-1 overflow-hidden break-words shrink-0 ${isKhmer && event.goal_km?.trim() ? 'font-khmer' : ''}`}
+                  >
                     {cardGoal.trim()}
                   </p>
                 )}
 
                 {cardDescription.trim() && (
-                  <p className={`text-gray-600 text-sm leading-relaxed mb-4 line-clamp-2 ${isKhmer && event.description_km?.trim() ? 'font-khmer' : ''}`}>
+                  <p
+                    className={`text-gray-600 text-sm leading-relaxed mb-0 line-clamp-2 overflow-hidden break-words shrink-0 ${isKhmer && event.description_km?.trim() ? 'font-khmer' : ''}`}
+                  >
                     {cardDescription.trim()}
                   </p>
                 )}
 
-                {cardAttendees.trim() && (
-                  <div className={`flex items-center gap-2 text-sm text-gray-600 pt-3 border-t border-gray-100 mt-auto ${isKhmer && event.spots_km?.trim() ? 'font-khmer' : ''}`}>
-                    <svg className="w-4 h-4 text-primary flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                    </svg>
-                    <span>{cardAttendees.trim()}</span>
-                  </div>
-                )}
+                <div className="mt-auto pt-4 flex flex-col gap-4 shrink-0">
+                  {cardAttendees.trim() && (
+                    <div
+                      className={`flex items-center gap-2 text-sm text-gray-600 pt-3 border-t border-gray-100 ${isKhmer && event.spots_km?.trim() ? 'font-khmer' : ''}`}
+                    >
+                      <svg className="w-4 h-4 text-primary flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span>{cardAttendees.trim()}</span>
+                    </div>
+                  )}
 
-                {!isEditing && (
-                  <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">
-                    View full story
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
-                  </span>
-                )}
+                  {!isEditing && (
+                    <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
+                      View full story
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
+                    </span>
+                  )}
+                </div>
               </div>
             );
 
             return (
-              <div key={event.id} className="relative">
+              <div key={event.id} className="relative h-full min-h-0 flex flex-col">
                 {isEditing && (
                   <div className="absolute -top-2 -right-2 z-10 flex gap-1">
                     <button
@@ -419,7 +427,7 @@ export default function EditablePastEvents() {
                 {!isEditing ? (
                   <Link
                     href={`/past-events/${event.id}`}
-                    className="block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                    className="block h-full min-h-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   >
                     {cardInner}
                   </Link>
