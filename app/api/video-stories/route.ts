@@ -24,7 +24,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { id, title, youtube_url, duration, display_order } = body;
+    const { id, title, youtube_url, duration, display_order, title_km, duration_km } = body;
 
     if (id) {
       const { data, error } = await supabase
@@ -34,6 +34,8 @@ export async function POST(request: NextRequest) {
           youtube_url,
           duration,
           display_order,
+          title_km,
+          duration_km,
           updated_at: new Date().toISOString(),
         })
         .eq('id', id)
@@ -50,6 +52,8 @@ export async function POST(request: NextRequest) {
           youtube_url,
           duration,
           display_order,
+          title_km,
+          duration_km,
         })
         .select()
         .single();

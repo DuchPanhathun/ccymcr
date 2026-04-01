@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const { category_id, label, display_order } = body;
+  const { category_id, label, display_order, label_km } = body;
 
   const { data, error } = await supabase
     .from('gallery_categories')
@@ -34,6 +34,7 @@ export async function POST(request: Request) {
       category_id,
       label,
       display_order,
+      label_km,
       updated_by: user.id,
     })
     .select()
@@ -56,7 +57,7 @@ export async function PUT(request: Request) {
   }
 
   const body = await request.json();
-  const { id, category_id, label, display_order } = body;
+  const { id, category_id, label, display_order, label_km } = body;
 
   const { data, error } = await supabase
     .from('gallery_categories')
@@ -64,6 +65,7 @@ export async function PUT(request: Request) {
       category_id,
       label,
       display_order,
+      label_km,
       updated_at: new Date().toISOString(),
       updated_by: user.id,
     })

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
+import { useSiteLanguage } from '@/lib/useSiteLanguage';
 
 interface VideoStory {
   id: string;
@@ -9,6 +10,17 @@ interface VideoStory {
   youtube_url: string;
   duration: string;
   display_order: number;
+  title_km?: string | null;
+  duration_km?: string | null;
+}
+
+function pickLocalized(
+  isKhmer: boolean,
+  en: string,
+  km: string | null | undefined
+): string {
+  if (isKhmer && km?.trim()) return km;
+  return en;
 }
 
 export default function EditableVideoStories() {
@@ -19,6 +31,7 @@ export default function EditableVideoStories() {
   const [isAddingVideo, setIsAddingVideo] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const language = useSiteLanguage();
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -68,8 +81,10 @@ export default function EditableVideoStories() {
     setEditingVideo({
       id: '',
       title: '',
+      title_km: '',
       youtube_url: '',
       duration: '0:00',
+      duration_km: '',
       display_order: videos.length + 1,
     });
     setIsAddingVideo(true);
@@ -128,6 +143,7 @@ export default function EditableVideoStories() {
   };
 
   const displayedVideos = isExpanded ? videos : videos.slice(0, 6);
+  const isKhmer = language === 'km';
 
   return (
     <section className="py-20 bg-gray-50">
@@ -142,20 +158,28 @@ export default function EditableVideoStories() {
                   : 'bg-primary text-white hover:bg-[#0d8a40]'
               }`}
             >
-              {isEditing ? 'Done Editing' : 'Edit Videos'}
+              {isKhmer
+                ? isEditing
+                  ? 'បញ្ចប់ការកែ'
+                  : 'កែវីដេអូ'
+                : isEditing
+                  ? 'Done Editing'
+                  : 'Edit Videos'}
             </button>
           </div>
         )}
 
-        <div className="text-center mb-12">
+        <div className={`text-center mb-12 ${isKhmer ? 'font-khmer' : ''}`}>
           <p className="text-primary font-semibold text-sm uppercase tracking-wide mb-2">
-            Video Stories
+            {isKhmer ? 'រឿងវីដេអូ' : 'Video Stories'}
           </p>
           <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">
-            Watch Our Impact
+            {isKhmer ? 'មើលឥទ្ធិពលរបស់យើង' : 'Watch Our Impact'}
           </h2>
           <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-            Hear directly from the communities we serve.
+            {isKhmer
+              ? 'ស្តាប់ផ្ទាល់ពីសហគមន៍ដែលយើងបម្រើ។'
+              : 'Hear directly from the communities we serve.'}
           </p>
         </div>
 
@@ -163,9 +187,9 @@ export default function EditableVideoStories() {
           <div className="flex justify-center mb-8">
             <button
               onClick={handleAddNewVideo}
-              className="px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-all font-semibold shadow-lg"
+              className={`px-6 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-all font-semibold shadow-lg ${isKhmer ? 'font-khmer' : ''}`}
             >
-              + Add New Video
+              {isKhmer ? '+ បន្ថែមវីដេអូថ្មី' : '+ Add New Video'}
             </button>
           </div>
         )}
@@ -177,6 +201,10 @@ export default function EditableVideoStories() {
               const thumbnailUrl = videoId
                 ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`
                 : '';
+              const displayTitle = pickLocalized(isKhmer, video.title, video.title_km);
+              const displayDuration = pickLocalized(isKhmer, video.duration, video.duration_km);
+              const titleIsKhmer = isKhmer && !!video.title_km?.trim();
+              const durationIsKhmer = isKhmer && !!video.duration_km?.trim();
 
               return (
                 <div key={video.id} className="relative">
@@ -223,7 +251,7 @@ export default function EditableVideoStories() {
                       {thumbnailUrl ? (
                         <img
                           src={thumbnailUrl}
-                          alt={video.title}
+                          alt={displayTitle}
                           className="w-full h-full object-cover"
                         />
                       ) : (
@@ -235,13 +263,17 @@ export default function EditableVideoStories() {
                           <path d="M8 5v14l11-7z" />
                         </svg>
                       </div>
-                      <span className="absolute top-4 right-4 px-2 py-1 bg-black/70 text-white text-xs rounded">
-                        {video.duration}
+                      <span
+                        className={`absolute top-4 right-4 px-2 py-1 bg-black/70 text-white text-xs rounded ${durationIsKhmer ? 'font-khmer' : ''}`}
+                      >
+                        {displayDuration}
                       </span>
                     </div>
                     <div className="p-4">
-                      <h3 className="font-bold text-gray-900 group-hover:text-primary transition-colors">
-                        {video.title}
+                      <h3
+                        className={`font-bold text-gray-900 group-hover:text-primary transition-colors ${titleIsKhmer ? 'font-khmer' : ''}`}
+                      >
+                        {displayTitle}
                       </h3>
                     </div>
                   </a>
@@ -255,9 +287,15 @@ export default function EditableVideoStories() {
           <div className="flex justify-center mt-8">
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="px-8 py-3 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all font-semibold shadow-lg"
+              className={`px-8 py-3 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all font-semibold shadow-lg ${isKhmer ? 'font-khmer' : ''}`}
             >
-              {isExpanded ? 'View Less' : `View More (${videos.length - 6} more videos)`}
+              {isKhmer
+                ? isExpanded
+                  ? 'មើលតិចជាង'
+                  : `មើលបន្ថែម (${videos.length - 6} វីដេអូ)`
+                : isExpanded
+                  ? 'View Less'
+                  : `View More (${videos.length - 6} more videos)`}
             </button>
           </div>
         )}
@@ -273,14 +311,28 @@ export default function EditableVideoStories() {
               </h3>
 
               <div className="space-y-4">
+                <p className="text-sm text-gray-500">
+                  Optional Khmer fields: when the site language is Khmer, they are shown when filled; otherwise English is used.
+                </p>
                 <div>
-                  <label className="block text-sm font-semibold mb-2">Video Title</label>
+                  <label className="block text-sm font-semibold mb-2">Video title (English)</label>
                   <input
                     type="text"
                     value={editingVideo.title}
                     onChange={(e) => setEditingVideo({ ...editingVideo, title: e.target.value })}
                     className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
                     placeholder="e.g., A Day at Our School in Kenya"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-2">Video title (Khmer)</label>
+                  <input
+                    type="text"
+                    value={editingVideo.title_km ?? ''}
+                    onChange={(e) => setEditingVideo({ ...editingVideo, title_km: e.target.value })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none font-khmer"
+                    placeholder="ឧ. ថ្ងៃមួយនៅសាលារបស់យើងនៅកេនយ៉ា"
+                    lang="km"
                   />
                 </div>
 
@@ -308,7 +360,7 @@ export default function EditableVideoStories() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold mb-2">Duration</label>
+                  <label className="block text-sm font-semibold mb-2">Duration (English)</label>
                   <input
                     type="text"
                     value={editingVideo.duration}
@@ -317,9 +369,20 @@ export default function EditableVideoStories() {
                     placeholder="e.g., 4:32"
                   />
                 </div>
+                <div>
+                  <label className="block text-sm font-semibold mb-2">Duration (Khmer)</label>
+                  <input
+                    type="text"
+                    value={editingVideo.duration_km ?? ''}
+                    onChange={(e) => setEditingVideo({ ...editingVideo, duration_km: e.target.value })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none font-khmer"
+                    placeholder="ឧ. ៤:៣២"
+                    lang="km"
+                  />
+                </div>
 
                 <div>
-                  <label className="block text-sm font-semibold mb-2">Display Order</label>
+                  <label className="block text-sm font-semibold mb-2">Display order</label>
                   <input
                     type="number"
                     value={editingVideo.display_order}

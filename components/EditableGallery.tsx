@@ -3,12 +3,14 @@
 import { useState, useEffect } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
 import Image from 'next/image';
+import { useSiteLanguage } from '@/lib/useSiteLanguage';
 
 interface GalleryCategory {
   id: string;
   category_id: string;
   label: string;
   display_order: number;
+  label_km?: string | null;
 }
 
 interface GalleryItem {
@@ -17,6 +19,16 @@ interface GalleryItem {
   category: string;
   image_url?: string;
   display_order: number;
+  caption_km?: string | null;
+}
+
+function pickLocalized(
+  isKhmer: boolean,
+  en: string,
+  km: string | null | undefined
+): string {
+  if (isKhmer && km?.trim()) return km;
+  return en;
 }
 
 export default function EditableGallery() {
@@ -33,6 +45,7 @@ export default function EditableGallery() {
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [showCategoryManager, setShowCategoryManager] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const language = useSiteLanguage();
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -87,6 +100,7 @@ export default function EditableGallery() {
     const newItem: GalleryItem = {
       id: 'new',
       caption: '',
+      caption_km: '',
       category: activeFilter !== 'all' ? activeFilter : categories.find(c => c.category_id !== 'all')?.category_id || 'education',
       image_url: '',
       display_order: items.length + 1,
@@ -161,6 +175,7 @@ export default function EditableGallery() {
       id: 'new',
       category_id: '',
       label: '',
+      label_km: '',
       display_order: categories.length + 1,
     };
     setEditingCategory(newCategory);
@@ -266,6 +281,7 @@ export default function EditableGallery() {
   };
 
   const filteredItems = activeFilter === "all" ? items : items.filter((item) => item.category === activeFilter);
+  const isKhmer = language === 'km';
 
   return (
     <section className="py-20 bg-white relative group">
@@ -318,9 +334,9 @@ export default function EditableGallery() {
                 activeFilter === filter.category_id
                   ? "bg-primary text-white shadow-lg"
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-              }`}
+              } ${isKhmer && filter.label_km?.trim() ? "font-khmer" : ""}`}
             >
-              {filter.label}
+              {pickLocalized(isKhmer, filter.label, filter.label_km)}
             </button>
           ))}
         </div>
@@ -331,7 +347,13 @@ export default function EditableGallery() {
             <div className="space-y-2 mb-4">
               {categories.map((cat) => (
                 <div key={cat.id} className="flex items-center gap-2 bg-white p-3 rounded-lg">
-                  <span className="flex-1 font-medium">{cat.label} ({cat.category_id})</span>
+                  <span className="flex-1 font-medium">
+                    {cat.label}
+                    {cat.label_km?.trim() ? (
+                      <span className="text-gray-600 font-khmer block text-sm mt-0.5">{cat.label_km}</span>
+                    ) : null}{" "}
+                    ({cat.category_id})
+                  </span>
                   <button
                     onClick={() => handleEditCategory(cat)}
                     className="px-3 py-1 bg-primary text-white rounded hover:bg-[#0d8a40] transition-all text-sm"
@@ -359,8 +381,16 @@ export default function EditableGallery() {
         )}
 
         <div className="mb-8 text-center">
-          <p className="text-gray-600">
-            Showing <span className="font-semibold text-gray-900">{filteredItems.length}</span> photos
+          <p className={`text-gray-600 ${isKhmer ? "font-khmer" : ""}`}>
+            {isKhmer ? (
+              <>
+                បង្ហាញរូបថត <span className="font-semibold text-gray-900">{filteredItems.length}</span> សន្លឹក
+              </>
+            ) : (
+              <>
+                Showing <span className="font-semibold text-gray-900">{filteredItems.length}</span> photos
+              </>
+            )}
           </p>
         </div>
 
@@ -377,7 +407,10 @@ export default function EditableGallery() {
 
         <div className={`${isExpanded ? 'max-h-[600px] overflow-y-auto' : ''} transition-all`}>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {(isExpanded ? filteredItems : filteredItems.slice(0, 8)).map((item) => (
+            {(isExpanded ? filteredItems : filteredItems.slice(0, 8)).map((item) => {
+              const displayCaption = pickLocalized(isKhmer, item.caption, item.caption_km);
+              const captionIsKhmer = isKhmer && !!item.caption_km?.trim();
+              return (
               <div key={item.id} className="relative">
                 {isEditing && (
                   <div className="absolute -top-2 -right-2 z-10 flex gap-1">
@@ -417,7 +450,7 @@ export default function EditableGallery() {
                   {item.image_url ? (
                     <Image
                       src={item.image_url}
-                      alt={item.caption}
+                      alt={displayCaption}
                       fill
                       className="object-cover"
                     />
@@ -425,12 +458,13 @@ export default function EditableGallery() {
                     <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-secondary-green/20 group-hover:scale-110 transition-transform duration-300" />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <div className="absolute bottom-0 left-0 right-0 p-4 text-white text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-                    {item.caption}
+                  <div className={`absolute bottom-0 left-0 right-0 p-4 text-white text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity ${captionIsKhmer ? "font-khmer" : ""}`}>
+                    {displayCaption}
                   </div>
                 </button>
               </div>
-            ))}
+            );
+            })}
           </div>
         </div>
 
@@ -438,9 +472,15 @@ export default function EditableGallery() {
           <div className="flex justify-center mt-8">
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="px-8 py-3 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all font-semibold shadow-lg"
+              className={`px-8 py-3 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all font-semibold shadow-lg ${isKhmer ? "font-khmer" : ""}`}
             >
-              {isExpanded ? 'View Less' : `View More (${filteredItems.length - 8} more items)`}
+              {isKhmer
+                ? isExpanded
+                  ? "មើលតិចជាង"
+                  : `មើលបន្ថែម (${filteredItems.length - 8} ធាតុ)`
+                : isExpanded
+                  ? "View Less"
+                  : `View More (${filteredItems.length - 8} more items)`}
             </button>
           </div>
         )}
@@ -456,14 +496,28 @@ export default function EditableGallery() {
               </h3>
 
             <div className="space-y-4">
+              <p className="text-sm text-gray-500">
+                Optional Khmer caption: when the site language is Khmer, it is shown when filled; otherwise English is used.
+              </p>
               <div>
-                <label className="block text-sm font-semibold mb-2">Caption</label>
+                <label className="block text-sm font-semibold mb-2">Caption (English)</label>
                 <input
                   type="text"
                   value={editingItem.caption}
                   onChange={(e) => setEditingItem({ ...editingItem, caption: e.target.value })}
                   className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
                   placeholder="e.g., Students in newly built classroom"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2">Caption (Khmer)</label>
+                <input
+                  type="text"
+                  value={editingItem.caption_km ?? ""}
+                  onChange={(e) => setEditingItem({ ...editingItem, caption_km: e.target.value })}
+                  className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none font-khmer"
+                  placeholder="ឧ. សិស្សនៅថ្នាក់រៀនថ្មី"
+                  lang="km"
                 />
               </div>
 
@@ -476,7 +530,7 @@ export default function EditableGallery() {
                 >
                   {categories.filter(c => c.category_id !== 'all').map((cat) => (
                     <option key={cat.id} value={cat.category_id}>
-                      {cat.label}
+                      {pickLocalized(isKhmer, cat.label, cat.label_km)}
                     </option>
                   ))}
                 </select>
@@ -566,6 +620,9 @@ export default function EditableGallery() {
             </h3>
 
             <div className="space-y-4">
+              <p className="text-sm text-gray-500">
+                Optional Khmer label: when the site language is Khmer, it is shown when filled; otherwise English is used.
+              </p>
               <div>
                 <label className="block text-sm font-semibold mb-2">Category ID</label>
                 <input
@@ -582,13 +639,25 @@ export default function EditableGallery() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold mb-2">Label</label>
+                <label className="block text-sm font-semibold mb-2">Label (English)</label>
                 <input 
                   type="text"
                   value={editingCategory.label}
                   onChange={(e) => setEditingCategory({ ...editingCategory, label: e.target.value })}
                   className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
                   placeholder="e.g., Technology"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">Label (Khmer)</label>
+                <input
+                  type="text"
+                  value={editingCategory.label_km ?? ""}
+                  onChange={(e) => setEditingCategory({ ...editingCategory, label_km: e.target.value })}
+                  className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none font-khmer"
+                  placeholder="ឧ. បច្ចេកវិទ្យា"
+                  lang="km"
                 />
               </div>
 

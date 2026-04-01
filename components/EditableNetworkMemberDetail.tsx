@@ -267,6 +267,7 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
 
   const displayMember = isEditing ? editForm! : member;
   const displayTeam = isEditing ? editTeam : team;
+  const isKhmer = language === "km";
 
   return (
     <>
@@ -278,7 +279,7 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
-              Back to Network Members
+              {isKhmer ? "ត្រឡប់ទៅសមាជិកបណ្តាញវិញ" : "Back to Network Members"}
             </Link>
 
             {isAuthenticated && isEditing && (
@@ -371,7 +372,7 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
 
               <div>
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                  {isEditing ? "Edit About Section" : "About"}
+                  {isEditing ? ("Edit About Section") : (isKhmer ? "អំពី" : "About")}
                 </h2>
                 {isEditing ? (
                   <div className="space-y-4">
@@ -424,7 +425,7 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
               {(displayMember.vision || isEditing) && (
                 <div className="bg-primary/5 border border-primary/20 rounded-xl p-6">
                   <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                    {isEditing ? "Edit Vision" : "Vision"}
+                    {isEditing ? ("Edit Vision") : (isKhmer ? "ទស្សនវិស័យ" : "Vision")}
                   </h2>
                   {isEditing ? (
                     <div className="space-y-4">
@@ -460,13 +461,13 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
               {(displayMember.goals && displayMember.goals.length > 0) || isEditing ? (
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-2xl font-bold text-gray-900">{isEditing ? "Edit Goals" : "Goals"}</h2>
+                    <h2 className="text-2xl font-bold text-gray-900">{isEditing ? ("Edit Goals") : (isKhmer ? "គោលដៅ" : "Goals")}</h2>
                     {isEditing && (
                       <button
                         onClick={handleAddGoal}
                         className="px-3 py-1 bg-primary text-white text-sm rounded-lg hover:bg-[#0d8a40]"
                       >
-                        + Add Goal
+                        + {isKhmer ? "បន្ថែមគោលដៅ" : "Add Goal"}
                       </button>
                     )}
                   </div>
@@ -538,7 +539,7 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
               {(displayMember.target_area || isEditing) && (
                 <div>
                   <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                    {isEditing ? "Edit Target Area" : "Target Area"}
+                    {isEditing ? ("Edit Target Area") : (isKhmer ? "គោលដៅ" : "Target Area")}
                   </h2>
                   {isEditing ? (
                     <div className="space-y-4">
@@ -598,7 +599,7 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
                 <div>
                   <div className="flex items-center justify-between mb-6">
                     <h2 className="text-2xl font-bold text-gray-900">
-                      {isEditing ? "Edit Team Structure" : "Team Structure"}
+                      {isEditing ? ("Edit Team Structure") : (isKhmer ? "រចនាសម្ព័ន្ធក្រុម" : "Team Structure")}
                     </h2>
                     {isEditing && (
                       <button
@@ -772,180 +773,6 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
                   )}
                 </div>
               )}
-            </div>
-
-            <div className="space-y-6">
-              <div className="bg-white rounded-xl shadow-md border border-gray-100 p-6 sticky top-24">
-                <h3 className="text-lg font-bold text-gray-900 mb-4">Quick Info</h3>
-                {isEditing ? (
-                  <div className="space-y-4">
-                    <label className="block">
-                      <span className="text-sm font-semibold text-gray-700">Member Type</span>
-                      <select
-                        value={editForm?.member_type || "network-member"}
-                        onChange={(e) => setEditForm({ ...editForm!, member_type: e.target.value as 'network-member' | 'child-youth-club' })}
-                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                      >
-                        <option value="network-member">Network Member</option>
-                        <option value="child-youth-club">Child & Youth Club</option>
-                      </select>
-                    </label>
-                    <label className="block">
-                      <span className="text-sm font-semibold text-gray-700">Province (English)</span>
-                      <input
-                        type="text"
-                        value={editForm?.province || ""}
-                        onChange={(e) => setEditForm({ ...editForm!, province: e.target.value })}
-                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="text-sm font-semibold text-gray-700">Province (Khmer)</span>
-                      <input
-                        type="text"
-                        value={editForm?.province_km || ""}
-                        onChange={(e) => setEditForm({ ...editForm!, province_km: e.target.value })}
-                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-khmer"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="text-sm font-semibold text-gray-700">Category (English)</span>
-                      <input
-                        type="text"
-                        value={editForm?.category || ""}
-                        onChange={(e) => setEditForm({ ...editForm!, category: e.target.value })}
-                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="text-sm font-semibold text-gray-700">Category (Khmer)</span>
-                      <input
-                        type="text"
-                        value={editForm?.category_km || ""}
-                        onChange={(e) => setEditForm({ ...editForm!, category_km: e.target.value })}
-                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-khmer"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="text-sm font-semibold text-gray-700">Country (English)</span>
-                      <input
-                        type="text"
-                        value={editForm?.country || ""}
-                        onChange={(e) => setEditForm({ ...editForm!, country: e.target.value })}
-                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="text-sm font-semibold text-gray-700">Country (Khmer)</span>
-                      <input
-                        type="text"
-                        value={editForm?.country_km || ""}
-                        onChange={(e) => setEditForm({ ...editForm!, country_km: e.target.value })}
-                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-khmer"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="text-sm font-semibold text-gray-700">Focus areas (English)</span>
-                      <textarea
-                        value={editForm?.focus || ""}
-                        onChange={(e) => setEditForm({ ...editForm!, focus: e.target.value })}
-                        rows={3}
-                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="text-sm font-semibold text-gray-700">Focus areas (Khmer)</span>
-                      <textarea
-                        value={editForm?.focus_km || ""}
-                        onChange={(e) => setEditForm({ ...editForm!, focus_km: e.target.value })}
-                        rows={3}
-                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-khmer"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="text-sm font-semibold text-gray-700">Contact Email</span>
-                      <input
-                        type="email"
-                        value={editForm?.contact_email || ""}
-                        onChange={(e) => setEditForm({ ...editForm!, contact_email: e.target.value })}
-                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                      />
-                    </label>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    <div>
-                      <div className="text-sm text-gray-500 mb-1">Member Type</div>
-                      <span className="px-3 py-1 rounded-full bg-purple-100 text-purple-700 font-semibold text-sm inline-block">
-                        {displayMember.member_type === 'child-youth-club' ? 'Child & Youth Club' : 'Network Member'}
-                      </span>
-                    </div>
-                    <div>
-                      <div className="text-sm text-gray-500 mb-1">Province</div>
-                      <span
-                        className={`px-3 py-1 rounded-full bg-primary/10 text-primary font-semibold text-sm inline-block ${
-                          language === "km" && displayMember.province_km ? "font-khmer" : ""
-                        }`}
-                      >
-                        {language === "km" && displayMember.province_km
-                          ? displayMember.province_km
-                          : displayMember.province}
-                      </span>
-                    </div>
-                    <div>
-                      <div className="text-sm text-gray-500 mb-1">Category</div>
-                      <span
-                        className={`px-3 py-1 rounded-full bg-secondary-blue/10 text-secondary-blue font-semibold text-sm inline-block ${
-                          language === "km" && displayMember.category_km ? "font-khmer" : ""
-                        }`}
-                      >
-                        {language === "km" && displayMember.category_km
-                          ? displayMember.category_km
-                          : displayMember.category}
-                      </span>
-                    </div>
-                    <div>
-                      <div className="text-sm text-gray-500 mb-1">Country</div>
-                      <p
-                        className={`text-gray-900 font-medium ${
-                          language === "km" && displayMember.country_km ? "font-khmer" : ""
-                        }`}
-                      >
-                        {language === "km" && displayMember.country_km
-                          ? displayMember.country_km
-                          : displayMember.country}
-                      </p>
-                    </div>
-                    <div>
-                      <div className="text-sm text-gray-500 mb-1">Focus Areas</div>
-                      <p
-                        className={`text-gray-900 ${
-                          language === "km" && displayMember.focus_km ? "font-khmer" : ""
-                        }`}
-                      >
-                        {language === "km" && displayMember.focus_km ? displayMember.focus_km : displayMember.focus}
-                      </p>
-                    </div>
-                    <div className="pt-4 border-t border-gray-200">
-                      <div className="text-sm text-gray-500 mb-2">Contact</div>
-                      <a
-                        href={`mailto:${displayMember.contact_email}`}
-                        className="text-secondary-blue hover:underline text-sm font-medium inline-flex items-center gap-2"
-                      >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                          />
-                        </svg>
-                        Send Email
-                      </a>
-                    </div>
-                  </div>
-                )}
-              </div>
             </div>
           </div>
         </div>
