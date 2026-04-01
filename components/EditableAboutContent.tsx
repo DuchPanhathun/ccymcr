@@ -570,7 +570,7 @@ export default function EditableAboutContent() {
             ) : (
               <>
                 <h3
-                  className={`text-xl font-bold text-gray-900 mb-3 ${language === "km" && displayContent.approach_title_km ? "font-khmer" : ""}`}
+                  className={`text-xl font-bold text-gray-900 mb-3${language === "km" && displayContent.approach_title_km ? "font-khmer" : ""}`}
                   lang={language === "km" && displayContent.approach_title_km ? "km" : "en"}
                 >
                   {approachTitle}

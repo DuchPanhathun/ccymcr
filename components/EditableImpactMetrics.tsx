@@ -454,6 +454,7 @@ export default function EditableImpactMetrics() {
           </div>
         ) : (
           <SectionHeading
+            align='middle'
             eyebrow={displayHeading.eyebrow}
             title={displayHeading.title}
             subtitle={displayHeading.subtitle}

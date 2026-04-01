@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
+import { useSiteLanguage } from '@/lib/useSiteLanguage';
 import SectionHeading from './SectionHeading';
 
 interface HostEventContent {
@@ -13,6 +14,28 @@ interface HostEventContent {
   list_items: string[];
   cta_text: string;
   cta_href: string;
+  eyebrow_km?: string | null;
+  title_km?: string | null;
+  subtitle_km?: string | null;
+  description_km?: string | null;
+  list_items_km?: string[] | null;
+  cta_text_km?: string | null;
+}
+
+function normalizeHostEvent(data: HostEventContent): HostEventContent {
+  const items = data.list_items;
+  const km = data.list_items_km ?? [];
+  const list_items_km = items.map((_, i) => km[i] ?? '');
+  return { ...data, list_items_km };
+}
+
+function pickLocalized(
+  isKhmer: boolean,
+  en: string,
+  km: string | null | undefined
+): string {
+  if (isKhmer && km?.trim()) return km;
+  return en;
 }
 
 export default function EditableHostEvent() {
@@ -21,6 +44,7 @@ export default function EditableHostEvent() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [editForm, setEditForm] = useState<HostEventContent | null>(null);
+  const language = useSiteLanguage();
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -41,8 +65,9 @@ export default function EditableHostEvent() {
     const response = await fetch('/api/host-event');
     if (response.ok) {
       const data = await response.json();
-      setContent(data);
-      setEditForm(data);
+      const normalized = normalizeHostEvent(data);
+      setContent(normalized);
+      setEditForm(normalized);
     }
   };
 
@@ -68,8 +93,9 @@ export default function EditableHostEvent() {
 
       if (response.ok) {
         const updatedContent = await response.json();
-        setContent(updatedContent);
-        setEditForm(updatedContent);
+        const normalized = normalizeHostEvent(updatedContent);
+        setContent(normalized);
+        setEditForm(normalized);
         setIsEditing(false);
       } else {
         alert('Failed to save changes');
@@ -89,15 +115,30 @@ export default function EditableHostEvent() {
     setEditForm({ ...editForm, list_items: newItems });
   };
 
+  const handleListItemKmChange = (index: number, value: string) => {
+    if (!editForm) return;
+    const km = [...(editForm.list_items_km ?? [])];
+    while (km.length < editForm.list_items.length) km.push('');
+    km[index] = value;
+    setEditForm({ ...editForm, list_items_km: km });
+  };
+
   const handleAddListItem = () => {
     if (!editForm) return;
-    setEditForm({ ...editForm, list_items: [...editForm.list_items, ''] });
+    const km = [...(editForm.list_items_km ?? [])];
+    while (km.length < editForm.list_items.length) km.push('');
+    setEditForm({
+      ...editForm,
+      list_items: [...editForm.list_items, ''],
+      list_items_km: [...km, ''],
+    });
   };
 
   const handleRemoveListItem = (index: number) => {
     if (!editForm) return;
     const newItems = editForm.list_items.filter((_, i) => i !== index);
-    setEditForm({ ...editForm, list_items: newItems });
+    const km = (editForm.list_items_km ?? []).filter((_, i) => i !== index);
+    setEditForm({ ...editForm, list_items: newItems, list_items_km: km });
   };
 
   if (!content) {
@@ -105,6 +146,17 @@ export default function EditableHostEvent() {
   }
 
   const displayContent = isEditing ? editForm! : content;
+  const isKhmer = language === 'km';
+  const viewEyebrow = pickLocalized(isKhmer, displayContent.eyebrow, displayContent.eyebrow_km);
+  const viewTitle = pickLocalized(isKhmer, displayContent.title, displayContent.title_km);
+  const viewSubtitle = pickLocalized(isKhmer, displayContent.subtitle, displayContent.subtitle_km);
+  const viewDescription = pickLocalized(
+    isKhmer,
+    displayContent.description,
+    displayContent.description_km
+  );
+  const viewCtaText = pickLocalized(isKhmer, displayContent.cta_text, displayContent.cta_text_km);
+  const kmList = displayContent.list_items_km ?? [];
 
   return (
     <section className="py-20 bg-white relative group">
@@ -153,8 +205,11 @@ export default function EditableHostEvent() {
         {isEditing ? (
           <div className="mb-8">
             <div className="space-y-4 mb-6">
+              <p className="text-sm text-gray-500">
+                Optional Khmer fields: when the site language is Khmer, these are shown when filled; otherwise English is used.
+              </p>
               <div>
-                <label className="block text-sm font-semibold mb-2">Eyebrow</label>
+                <label className="block text-sm font-semibold mb-2">Eyebrow (English)</label>
                 <input
                   type="text"
                   value={displayContent.eyebrow}
@@ -163,7 +218,17 @@ export default function EditableHostEvent() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold mb-2">Title</label>
+                <label className="block text-sm font-semibold mb-2">Eyebrow (Khmer)</label>
+                <input
+                  type="text"
+                  value={displayContent.eyebrow_km ?? ''}
+                  onChange={(e) => setEditForm({ ...editForm!, eyebrow_km: e.target.value })}
+                  className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none font-khmer"
+                  lang="km"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2">Title (English)</label>
                 <input
                   type="text"
                   value={displayContent.title}
@@ -172,7 +237,17 @@ export default function EditableHostEvent() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold mb-2">Subtitle</label>
+                <label className="block text-sm font-semibold mb-2">Title (Khmer)</label>
+                <input
+                  type="text"
+                  value={displayContent.title_km ?? ''}
+                  onChange={(e) => setEditForm({ ...editForm!, title_km: e.target.value })}
+                  className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none font-khmer"
+                  lang="km"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2">Subtitle (English)</label>
                 <textarea
                   value={displayContent.subtitle}
                   onChange={(e) => setEditForm({ ...editForm!, subtitle: e.target.value })}
@@ -180,14 +255,27 @@ export default function EditableHostEvent() {
                   rows={2}
                 />
               </div>
+              <div>
+                <label className="block text-sm font-semibold mb-2">Subtitle (Khmer)</label>
+                <textarea
+                  value={displayContent.subtitle_km ?? ''}
+                  onChange={(e) => setEditForm({ ...editForm!, subtitle_km: e.target.value })}
+                  className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none resize-none font-khmer"
+                  rows={2}
+                  lang="km"
+                />
+              </div>
             </div>
           </div>
         ) : (
-          <SectionHeading
-            eyebrow={displayContent.eyebrow}
-            title={displayContent.title}
-            subtitle={displayContent.subtitle}
-          />
+          <div className={isKhmer ? 'font-khmer' : ''}>
+            <SectionHeading
+              align='middle'
+              eyebrow={viewEyebrow}
+              title={viewTitle}
+              subtitle={viewSubtitle}
+            />
+          </div>
         )}
 
         <div className="max-w-3xl mx-auto">
@@ -195,7 +283,7 @@ export default function EditableHostEvent() {
             {isEditing ? (
               <>
                 <div className="mb-6">
-                  <label className="block text-sm font-semibold mb-2">Description</label>
+                  <label className="block text-sm font-semibold mb-2">Description (English)</label>
                   <textarea
                     value={displayContent.description}
                     onChange={(e) => setEditForm({ ...editForm!, description: e.target.value })}
@@ -203,31 +291,56 @@ export default function EditableHostEvent() {
                     rows={3}
                   />
                 </div>
+                <div className="mb-6">
+                  <label className="block text-sm font-semibold mb-2">Description (Khmer)</label>
+                  <textarea
+                    value={displayContent.description_km ?? ''}
+                    onChange={(e) => setEditForm({ ...editForm!, description_km: e.target.value })}
+                    className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:outline-none resize-none font-khmer"
+                    rows={3}
+                    lang="km"
+                  />
+                </div>
 
                 <div className="mb-6">
-                  <label className="block text-sm font-semibold mb-2">List Items</label>
-                  <div className="space-y-2">
+                  <label className="block text-sm font-semibold mb-2">List items</label>
+                  <p className="text-sm text-gray-500 mb-3">
+                    English and Khmer lines align by row; add or remove applies to both.
+                  </p>
+                  <div className="space-y-4">
                     {displayContent.list_items.map((item, index) => (
-                      <div key={index} className="flex gap-2">
+                      <div key={index} className="space-y-2 rounded-lg border border-gray-200 p-3 bg-white/80">
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            value={item}
+                            onChange={(e) => handleListItemChange(index, e.target.value)}
+                            className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                            placeholder="List item (English)..."
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveListItem(index)}
+                            className="px-3 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-all shrink-0"
+                            title="Remove"
+                          >
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                          </button>
+                        </div>
                         <input
                           type="text"
-                          value={item}
-                          onChange={(e) => handleListItemChange(index, e.target.value)}
-                          className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
-                          placeholder="List item..."
+                          value={kmList[index] ?? ''}
+                          onChange={(e) => handleListItemKmChange(index, e.target.value)}
+                          className="w-full px-4 py-2 border-2 border-gray-200 rounded-lg focus:border-primary focus:outline-none font-khmer"
+                          placeholder="ធាតុបញ្ជី (ខ្មែរ)..."
+                          lang="km"
                         />
-                        <button
-                          onClick={() => handleRemoveListItem(index)}
-                          className="px-3 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-all"
-                          title="Remove"
-                        >
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                          </svg>
-                        </button>
                       </div>
                     ))}
                     <button
+                      type="button"
                       onClick={handleAddListItem}
                       className="w-full px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-all font-semibold"
                     >
@@ -238,7 +351,7 @@ export default function EditableHostEvent() {
 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-semibold mb-2">Button Text</label>
+                    <label className="block text-sm font-semibold mb-2">Button text (English)</label>
                     <input
                       type="text"
                       value={displayContent.cta_text}
@@ -247,7 +360,17 @@ export default function EditableHostEvent() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold mb-2">Button Link</label>
+                    <label className="block text-sm font-semibold mb-2">Button text (Khmer)</label>
+                    <input
+                      type="text"
+                      value={displayContent.cta_text_km ?? ''}
+                      onChange={(e) => setEditForm({ ...editForm!, cta_text_km: e.target.value })}
+                      className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none font-khmer"
+                      lang="km"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold mb-2">Button link</label>
                     <input
                       type="text"
                       value={displayContent.cta_href}
@@ -259,23 +382,33 @@ export default function EditableHostEvent() {
               </>
             ) : (
               <>
-                <p className="text-gray-600 leading-relaxed mb-6">{displayContent.description}</p>
-                <ul className="space-y-3 mb-8">
-                  {displayContent.list_items.map((item, index) => (
-                    <li key={index} className="flex items-start gap-3">
-                      <svg className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                      <span className="text-gray-700">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                <a
-                  href={displayContent.cta_href}
-                  className="inline-block px-8 py-3.5 rounded-lg bg-primary text-white font-semibold shadow-lg hover:bg-[#0d8a40] transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue"
+                <p
+                  className={`text-gray-600 leading-relaxed mb-6 ${isKhmer && displayContent.description_km?.trim() ? 'font-khmer' : ''}`}
                 >
-                  {displayContent.cta_text}
-                </a>
+                  {viewDescription}
+                </p>
+                <ul className="space-y-3 mb-8">
+                  {displayContent.list_items.map((item, index) => {
+                    const line = pickLocalized(isKhmer, item, kmList[index]);
+                    const useKhmerFont = isKhmer && !!kmList[index]?.trim();
+                    return (
+                      <li key={index} className="flex items-start gap-3">
+                        <svg className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span className={`text-gray-700 ${useKhmerFont ? 'font-khmer' : ''}`}>{line}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="flex justify-center">
+                  <a
+                    href={displayContent.cta_href}
+                    className={`inline-block px-8 py-3.5 rounded-lg bg-primary text-white font-semibold shadow-lg hover:bg-[#0d8a40] transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue ${isKhmer && displayContent.cta_text_km?.trim() ? 'font-khmer' : ''}`}
+                  >
+                    {viewCtaText}
+                  </a>
+                </div>
               </>
             )}
           </div>

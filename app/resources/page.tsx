@@ -341,7 +341,7 @@ export default function ResourcesPage() {
                     ))}
                   </div>
 
-                  <SectionHeading align="middle" eyebrow="Featured Stories" title="Latest Impact Highlights" />
+                  <SectionHeading align="middle" title={isKhmer ? "ចំណុចសំខាន់ៗនៃផលប៉ះពាល់ចុងក្រោយបំផុត" : "Latest Impact Highlights"} />
 
                   <div className="grid md:grid-cols-3 gap-8 mb-20">
                     {featuredArticles.map((article) => (

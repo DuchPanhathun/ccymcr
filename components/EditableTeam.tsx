@@ -252,6 +252,7 @@ export default function EditableTeam() {
 
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading
+          align='middle'
           eyebrow={isKhmer ? 'ក្រុមយើង' : 'Our Team'}
           title={isKhmer ? 'ជួបជាមួយនឹងអ្នកដែលធ្វើឲវាកើតឡើង' : 'Meet the People Making It Happen'}
           subtitle={isKhmer ? 'អ្នកជំនាញដែលខិតខំប្រឹងប្រែងធ្វើការពេញម៉ោង ដើម្បីបង្កើតការផ្លាស់ប្តូរជាវិជ្ជមាន។' : 'Dedicated professionals working around the clock to create positive change.'}

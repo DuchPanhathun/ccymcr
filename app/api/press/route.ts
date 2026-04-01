@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const { outlet, title, date, link, display_order } = body;
+  const { outlet, title, date, link, display_order, outlet_km, title_km, date_km } = body;
 
   const { data, error } = await supabase
     .from('press_items')
@@ -36,6 +36,9 @@ export async function POST(request: Request) {
       date,
       link,
       display_order,
+      outlet_km: outlet_km ?? null,
+      title_km: title_km ?? null,
+      date_km: date_km ?? null,
       updated_by: user.id,
     })
     .select()
@@ -58,7 +61,7 @@ export async function PUT(request: Request) {
   }
 
   const body = await request.json();
-  const { id, outlet, title, date, link, display_order } = body;
+  const { id, outlet, title, date, link, display_order, outlet_km, title_km, date_km } = body;
 
   const { data, error } = await supabase
     .from('press_items')
@@ -68,6 +71,9 @@ export async function PUT(request: Request) {
       date,
       link,
       display_order,
+      outlet_km: outlet_km ?? null,
+      title_km: title_km ?? null,
+      date_km: date_km ?? null,
       updated_at: new Date().toISOString(),
       updated_by: user.id,
     })

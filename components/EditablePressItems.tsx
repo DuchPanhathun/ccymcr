@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
+import { useSiteLanguage } from '@/lib/useSiteLanguage';
 import SectionHeading from './SectionHeading';
 
 interface PressItem {
@@ -11,6 +12,9 @@ interface PressItem {
   date: string;
   link: string;
   display_order: number;
+  outlet_km?: string | null;
+  title_km?: string | null;
+  date_km?: string | null;
 }
 
 export default function EditablePressItems() {
@@ -20,6 +24,7 @@ export default function EditablePressItems() {
   const [editingItem, setEditingItem] = useState<PressItem | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const language = useSiteLanguage();
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -66,6 +71,9 @@ export default function EditablePressItems() {
       date: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
       link: '#',
       display_order: pressItems.length + 1,
+      outlet_km: '',
+      title_km: '',
+      date_km: '',
     };
     setEditingItem(newItem);
     setIsAdding(true);
@@ -132,6 +140,8 @@ export default function EditablePressItems() {
     }
   };
 
+  const isKhmer = language === "km";
+
   return (
     <section className="py-20 bg-white relative group">
       {isAuthenticated && !isEditing && (
@@ -168,7 +178,7 @@ export default function EditablePressItems() {
       )}
 
       <div className="mx-auto max-w-7xl px-6">
-        <SectionHeading align="middle" eyebrow="Media" title="In the Press" subtitle="Recent media coverage and press releases." />
+        <SectionHeading align="middle" eyebrow={isKhmer ? 'នៅសារព័ត៌មាន' : 'In Press'} title={isKhmer ? 'នៅក្នុងសារព័ត៌មាន' : 'In the Press'} subtitle={isKhmer ? 'ការចុះផ្សាយព័ត៌មាន និងសេចក្តីប្រកាសព័ត៌មានថ្មីៗរបស់សារព័ត៌មាន។' : 'Recent media coverage and press releases.'} />
         
         {isEditing && (
           <div className="flex justify-center mb-8">
@@ -222,11 +232,15 @@ export default function EditablePressItems() {
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
-                    <span className="text-sm font-semibold text-primary mb-2 block">{press.outlet}</span>
+                    <span className="text-sm font-semibold text-primary mb-2 block">
+                      {isKhmer && press.outlet_km?.trim() ? press.outlet_km : press.outlet}
+                    </span>
                     <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-primary transition-colors">
-                      {press.title}
+                      {isKhmer && press.title_km?.trim() ? press.title_km : press.title}
                     </h3>
-                    <span className="text-sm text-gray-500">{press.date}</span>
+                    <span className="text-sm text-gray-500">
+                      {isKhmer && press.date_km?.trim() ? press.date_km : press.date}
+                    </span>
                   </div>
                   <svg className="w-5 h-5 text-gray-400 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -268,6 +282,32 @@ export default function EditablePressItems() {
                 />
               </div>
 
+              <div>
+                <label className="block text-sm font-semibold mb-2">Media outlet (Khmer)</label>
+                <input
+                  type="text"
+                  value={editingItem.outlet_km ?? ''}
+                  onChange={(e) => setEditingItem({ ...editingItem, outlet_km: e.target.value })}
+                  className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                  placeholder="ឧ. ឈ្មោះសារព័ត៌មាន"
+                  lang="km"
+                  dir="ltr"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">Title (Khmer)</label>
+                <textarea
+                  value={editingItem.title_km ?? ''}
+                  onChange={(e) => setEditingItem({ ...editingItem, title_km: e.target.value })}
+                  className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none resize-none"
+                  rows={3}
+                  placeholder="ចំណងជើងជាភាសាខ្មែរ..."
+                  lang="km"
+                  dir="ltr"
+                />
+              </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-semibold mb-2">Date</label>
@@ -290,6 +330,19 @@ export default function EditablePressItems() {
                     placeholder="URL or #"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold mb-2">Date (Khmer)</label>
+                <input
+                  type="text"
+                  value={editingItem.date_km ?? ''}
+                  onChange={(e) => setEditingItem({ ...editingItem, date_km: e.target.value })}
+                  className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                  placeholder="ឧ. មីនា ២០២៦"
+                  lang="km"
+                  dir="ltr"
+                />
               </div>
 
               <div>

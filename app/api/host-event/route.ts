@@ -26,7 +26,22 @@ export async function PUT(request: Request) {
   }
 
   const body = await request.json();
-  const { id, eyebrow, title, subtitle, description, list_items, cta_text, cta_href } = body;
+  const {
+    id,
+    eyebrow,
+    title,
+    subtitle,
+    description,
+    list_items,
+    cta_text,
+    cta_href,
+    eyebrow_km,
+    title_km,
+    subtitle_km,
+    description_km,
+    list_items_km,
+    cta_text_km,
+  } = body;
 
   const { data, error } = await supabase
     .from('host_event_section')
@@ -38,6 +53,12 @@ export async function PUT(request: Request) {
       list_items,
       cta_text,
       cta_href,
+      eyebrow_km,
+      title_km,
+      subtitle_km,
+      description_km,
+      list_items_km,
+      cta_text_km,
       updated_at: new Date().toISOString(),
       updated_by: user.id,
     })

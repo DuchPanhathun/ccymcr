@@ -22,7 +22,12 @@ export default function EditablePastEvents() {
   const [editingEvent, setEditingEvent] = useState<PastEvent | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
-
+  const [language, setLanguage] = useState<"en" | "km">(() => {
+    if (typeof window !== 'undefined') {
+      return (localStorage.getItem("language") as "en" | "km") || "en";
+    }
+    return "en";
+  });
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -33,6 +38,11 @@ export default function EditablePastEvents() {
   useEffect(() => {
     fetchEvents();
     checkAuth();
+    const handleLanguageChange = (e: CustomEvent) => {
+      setLanguage(e.detail);
+    };
+    window.addEventListener("languageChange", handleLanguageChange as EventListener);
+    return () => window.removeEventListener("languageChange", handleLanguageChange as EventListener);
   }, []);
 
   const checkAuth = async () => {
@@ -158,6 +168,8 @@ export default function EditablePastEvents() {
     }
   };
 
+  const isKhmer = language === "km";
+
   return (
     <section className="py-20 bg-gray-50 relative group">
       {isAuthenticated && !isEditing && (
@@ -194,7 +206,7 @@ export default function EditablePastEvents() {
       )}
 
       <div className="mx-auto max-w-7xl px-6">
-        <SectionHeading eyebrow="Past Events" title="Recent Highlights" subtitle="See what we've accomplished together." />
+        <SectionHeading align='middle' eyebrow={isKhmer ? 'ព្រឹត្តិការណ៍កន្លងមក' : 'Past Events'} title={isKhmer ? 'ចំណុចសំខាន់ៗថ្មីៗ' : 'Recent Highlights'} subtitle={isKhmer ? 'មើលអ្វីដែលយើងសម្រេចបានជាមួយគ្នា' : 'See what we&apos;ve accomplished together.'} />
         
         <div className="grid md:grid-cols-3 gap-8">
           {events.map((event) => (

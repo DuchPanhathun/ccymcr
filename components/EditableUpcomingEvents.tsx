@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
 import Image from 'next/image';
+import { useSiteLanguage } from '@/lib/useSiteLanguage';
 import SectionHeading from './SectionHeading';
 
 interface Event {
@@ -41,6 +42,7 @@ export default function EditableUpcomingEvents({ onRsvp }: EditableUpcomingEvent
   const [isAdding, setIsAdding] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const language = useSiteLanguage();
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -186,6 +188,8 @@ export default function EditableUpcomingEvents({ onRsvp }: EditableUpcomingEvent
     }
   };
 
+  const isKhmer = language === 'km';
+
   return (
     <section className="py-20 bg-white relative group">
       {isAuthenticated && !isEditing && (
@@ -222,7 +226,7 @@ export default function EditableUpcomingEvents({ onRsvp }: EditableUpcomingEvent
       )}
 
       <div className="mx-auto max-w-7xl px-6">
-        <SectionHeading eyebrow="Upcoming" title="Join Us at These Events" subtitle="RSVP today to secure your spot." />
+        <SectionHeading align='middle' eyebrow={isKhmer ? 'ការស្រព័យព័ត៌មាន' : 'Upcoming'} title={isKhmer ? 'ការស្រព័យព័ត៌មាន' : 'Join Us at These Events'} subtitle={isKhmer ? 'ស្រព័យព័ត៌មានថ្មីៗរបស់យើង។' : 'RSVP today to secure your spot.'} />
         
         {isEditing && (
           <div className="flex justify-center mb-8">
