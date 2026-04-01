@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { createBrowserClient } from '@supabase/ssr';
 import Image from "next/image";
+import { useSiteLanguage } from "@/lib/useSiteLanguage";
 import EditableHero from "@/components/EditableHero";
 import EditablePressItems from "@/components/EditablePressItems";
 import SectionHeading from "@/components/SectionHeading";
@@ -24,13 +25,6 @@ interface Article {
   display_order: number;
 }
 
-const categoryOptions = [
-  { value: 'news', label: 'News' },
-  { value: 'case-study', label: 'Case Studies' },
-  { value: 'success-story', label: 'Success Stories' },
-  { value: 'press', label: 'Press Releases' },
-];
-
 const badgeColorOptions = [
   { value: 'green', label: 'Green' },
   { value: 'blue', label: 'Blue' },
@@ -49,16 +43,11 @@ export default function NewsPage() {
   const [isAdding, setIsAdding] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
-
+  const language = useSiteLanguage();
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   );
-
-  const categories = [
-    { id: "all", label: "All Stories" },
-    ...categoryOptions.map(c => ({ id: c.value, label: c.label })),
-  ];
 
   // fetchArticles and checkAuth are stable enough for this effect; avoid reporting missing deps
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -233,6 +222,15 @@ export default function NewsPage() {
       </>
     );
   }
+
+  const isKm = language === "km";
+  const categories = [
+    { id: "all", label: isKm ? "ទាំងអស់រឿងរ៉ាវ" : "All Stories" },
+    { id: "news", label: isKm ? "ព័ត៌មាន" : "News" },
+    { id: "case-study", label: isKm ? "រឿងរ៉ាវសាកល្បង" : "Case Studies" },
+    { id: "success-story", label: isKm ? "រឿងរ៉ាវជោគជ័យ" : "Success Stories" },
+    { id: "press", label: isKm ? "ព័ត៌មានចូលរួម" : "Press Releases" },
+  ];
 
   return (
     <>
@@ -497,11 +495,13 @@ export default function NewsPage() {
                     onChange={(e) => setEditingArticle({ ...editingArticle, category: e.target.value })}
                     className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
                   >
-                    {categoryOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
+                    {categories
+                      .filter((c) => c.id !== "all")
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.label}
+                        </option>
+                      ))}
                   </select>
                 </div>
 

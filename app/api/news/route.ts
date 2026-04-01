@@ -26,7 +26,26 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const { title, description, badge, badge_color, link, image_url, display_order, author, read_time, featured, excerpt, category } = body;
+  const {
+    title,
+    description,
+    badge,
+    badge_color,
+    link,
+    image_url,
+    display_order,
+    author,
+    read_time,
+    featured,
+    excerpt,
+    category,
+    title_km,
+    excerpt_km,
+    description_km,
+    badge_km,
+    author_km,
+    read_time_km,
+  } = body;
 
   const { data, error } = await supabase
     .from('news_stories')
@@ -43,6 +62,12 @@ export async function POST(request: Request) {
       featured,
       excerpt,
       category,
+      title_km,
+      excerpt_km,
+      description_km,
+      badge_km,
+      author_km,
+      read_time_km,
       updated_by: user.id,
     })
     .select()
@@ -65,7 +90,26 @@ export async function PUT(request: Request) {
   }
 
   const body = await request.json();
-  const { id, title, description, badge, badge_color, link, image_url, author, read_time, featured, excerpt, category } = body;
+  const {
+    id,
+    title,
+    description,
+    badge,
+    badge_color,
+    link,
+    image_url,
+    author,
+    read_time,
+    featured,
+    excerpt,
+    category,
+    title_km,
+    excerpt_km,
+    description_km,
+    badge_km,
+    author_km,
+    read_time_km,
+  } = body;
 
   const { data, error } = await supabase
     .from('news_stories')
@@ -81,6 +125,12 @@ export async function PUT(request: Request) {
       featured,
       excerpt,
       category,
+      title_km,
+      excerpt_km,
+      description_km,
+      badge_km,
+      author_km,
+      read_time_km,
       updated_at: new Date().toISOString(),
       updated_by: user.id,
     })

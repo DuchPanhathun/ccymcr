@@ -168,7 +168,7 @@ export default function EditablePressItems() {
       )}
 
       <div className="mx-auto max-w-7xl px-6">
-        <SectionHeading eyebrow="Media" title="In the Press" subtitle="Recent media coverage and press releases." />
+        <SectionHeading align="middle" eyebrow="Media" title="In the Press" subtitle="Recent media coverage and press releases." />
         
         {isEditing && (
           <div className="flex justify-center mb-8">

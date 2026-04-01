@@ -12,6 +12,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { createBrowserClient } from '@supabase/ssr';
 import { useEffect } from "react";
+import { useSiteLanguage } from "@/lib/useSiteLanguage";
 
 interface Article {
   id: string;
@@ -27,14 +28,13 @@ interface Article {
   excerpt?: string;
   category?: string;
   display_order: number;
+  title_km?: string;
+  excerpt_km?: string;
+  description_km?: string;
+  badge_km?: string;
+  author_km?: string;
+  read_time_km?: string;
 }
-
-const categoryOptions = [
-  { value: 'news', label: 'News' },
-  { value: 'case-study', label: 'Case Studies' },
-  { value: 'success-story', label: 'Success Stories' },
-  { value: 'press', label: 'Press Releases' },
-];
 
 const badgeColorOptions = [
   { value: 'green', label: 'Green' },
@@ -59,21 +59,21 @@ export default function ResourcesPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [language, setLanguage] = useState<"en" | "km">(() => {
-    if (typeof window !== 'undefined') {
-      return (localStorage.getItem("language") as "en" | "km") || "en";
-    }
-    return "en";
-  });
+  const language = useSiteLanguage();
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   );
 
+  const isKhmer = language === "km";
+
   const categories = [
-    { id: "all", label: "All Stories" },
-    ...categoryOptions.map(c => ({ id: c.value, label: c.label })),
+    { id: "all", label: isKhmer ? "ទាំងអស់រឿងរ៉ាវ" : "All Stories" },
+    { id: "news", label: isKhmer ? "ព័ត៌មាន" : "News" },
+    { id: "case-study", label: isKhmer ? "រឿងរ៉ាវសាកល្បង" : "Case Studies" },
+    { id: "success-story", label: isKhmer ? "រឿងរ៉ាវជោគជ័យ" : "Success Stories" },
+    { id: "press", label: isKhmer ? "ព័ត៌មានចូលរួម" : "Press Releases" },
   ];
 
   useEffect(() => {
@@ -83,15 +83,6 @@ export default function ResourcesPage() {
       checkAuth();
     }
   }, [activeTab]);
-
-  useEffect(() => {
-    const handleLanguageChange = (e: CustomEvent<"en" | "km">) => {
-      setLanguage(e.detail);
-    };
-    window.addEventListener("languageChange", handleLanguageChange as EventListener);
-    return () =>
-      window.removeEventListener("languageChange", handleLanguageChange as EventListener);
-  }, []);
 
   const checkAuth = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -140,6 +131,12 @@ export default function ResourcesPage() {
       excerpt: '',
       category: 'news',
       display_order: articles.length + 1,
+      title_km: '',
+      excerpt_km: '',
+      description_km: '',
+      badge_km: '',
+      author_km: '',
+      read_time_km: '',
     };
     setEditingArticle(newArticle);
     setIsAdding(true);
@@ -240,7 +237,18 @@ export default function ResourcesPage() {
     : articles.filter((a) => a.featured && a.category === activeCategory);
   const regularArticles = filteredArticles.filter((a) => !a.featured);
 
-  const isKhmer = language === "km";
+  const articleTitle = (a: Article) =>
+    isKhmer && a.title_km?.trim() ? a.title_km : a.title;
+  const articleBlurb = (a: Article) =>
+    isKhmer && (a.excerpt_km?.trim() || a.description_km?.trim())
+      ? (a.excerpt_km?.trim() || a.description_km || "")
+      : (a.excerpt || a.description);
+  const articleBadge = (a: Article) =>
+    isKhmer && a.badge_km?.trim() ? a.badge_km : a.badge;
+  const articleAuthor = (a: Article) =>
+    isKhmer && a.author_km?.trim() ? a.author_km : a.author;
+  const articleReadTime = (a: Article) =>
+    isKhmer && a.read_time_km?.trim() ? a.read_time_km : a.read_time;
 
   const tabs = [
     { id: "news" as const, label: isKhmer ? "ព័ត៌មាន" : "News" },
@@ -333,7 +341,7 @@ export default function ResourcesPage() {
                     ))}
                   </div>
 
-                  <SectionHeading eyebrow="Featured Stories" title="Latest Impact Highlights" />
+                  <SectionHeading align="middle" eyebrow="Featured Stories" title="Latest Impact Highlights" />
 
                   <div className="grid md:grid-cols-3 gap-8 mb-20">
                     {featuredArticles.map((article) => (
@@ -378,7 +386,7 @@ export default function ResourcesPage() {
                             {article.image_url ? (
                               <Image
                                 src={article.image_url}
-                                alt={article.title}
+                                alt={articleTitle(article)}
                                 fill
                                 className="object-cover"
                               />
@@ -389,15 +397,15 @@ export default function ResourcesPage() {
                               <span className="px-3 py-1 rounded-full bg-primary/10 text-primary font-semibold text-xs uppercase">
                                 {article.category?.replace("-", " ")}
                               </span>
-                              <span className="text-sm text-gray-500">{article.badge}</span>
+                              <span className="text-sm text-gray-500">{articleBadge(article)}</span>
                             </div>
                             <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-primary transition-colors">
-                              {article.title}
+                              {articleTitle(article)}
                             </h3>
-                            <p className="text-gray-600 text-sm leading-relaxed mb-4">{article.excerpt || article.description}</p>
+                            <p className="text-gray-600 text-sm leading-relaxed mb-4">{articleBlurb(article)}</p>
                             <div className="flex items-center justify-between text-sm text-gray-500">
-                              <span>{article.author}</span>
-                              <span>{article.read_time}</span>
+                              <span>{articleAuthor(article)}</span>
+                              <span>{articleReadTime(article)}</span>
                             </div>
                           </div>
                         </Link>
@@ -459,7 +467,7 @@ export default function ResourcesPage() {
                             {article.image_url ? (
                               <Image
                                 src={article.image_url}
-                                alt={article.title}
+                                alt={articleTitle(article)}
                                 fill
                                 className="object-cover"
                               />
@@ -470,15 +478,15 @@ export default function ResourcesPage() {
                               <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-700 font-semibold text-xs uppercase">
                                 {article.category?.replace("-", " ")}
                               </span>
-                              <span className="text-sm text-gray-500">{article.badge}</span>
+                              <span className="text-sm text-gray-500">{articleBadge(article)}</span>
                             </div>
                             <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-primary transition-colors">
-                              {article.title}
+                              {articleTitle(article)}
                             </h3>
-                            <p className="text-gray-600 text-sm leading-relaxed mb-4">{article.excerpt || article.description}</p>
+                            <p className="text-gray-600 text-sm leading-relaxed mb-4">{articleBlurb(article)}</p>
                             <div className="flex items-center justify-between text-sm text-gray-500">
-                              <span>{article.author}</span>
-                              <span>{article.read_time}</span>
+                              <span>{articleAuthor(article)}</span>
+                              <span>{articleReadTime(article)}</span>
                             </div>
                           </div>
                         </Link>
@@ -530,6 +538,84 @@ export default function ResourcesPage() {
                         />
                       </div>
 
+                      <div className="pt-4 border-t border-gray-200 space-y-4">
+                        <p className="text-sm font-semibold text-gray-800">Khmer (ខ្មែរ) — optional</p>
+                        <div>
+                          <label className="block text-sm font-semibold mb-2">Title (Khmer)</label>
+                          <input
+                            type="text"
+                            value={editingArticle.title_km || ""}
+                            onChange={(e) => setEditingArticle({ ...editingArticle, title_km: e.target.value })}
+                            className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                            placeholder="ចំណងជើង"
+                            lang="km"
+                            dir="ltr"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-semibold mb-2">Excerpt (Khmer)</label>
+                          <textarea
+                            value={editingArticle.excerpt_km || ""}
+                            onChange={(e) => setEditingArticle({ ...editingArticle, excerpt_km: e.target.value })}
+                            className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none resize-none"
+                            rows={3}
+                            placeholder="អត្ថបទខ្លី…"
+                            lang="km"
+                            dir="ltr"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-semibold mb-2">Full Description (Khmer)</label>
+                          <textarea
+                            value={editingArticle.description_km || ""}
+                            onChange={(e) => setEditingArticle({ ...editingArticle, description_km: e.target.value })}
+                            className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none resize-none"
+                            rows={4}
+                            placeholder="ពិពណ៌នាពេញលេញ…"
+                            lang="km"
+                            dir="ltr"
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <label className="block text-sm font-semibold mb-2">Author (Khmer)</label>
+                            <input
+                              type="text"
+                              value={editingArticle.author_km || ""}
+                              onChange={(e) => setEditingArticle({ ...editingArticle, author_km: e.target.value })}
+                              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                              placeholder="អ្នកនិពន្ធ"
+                              lang="km"
+                              dir="ltr"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-sm font-semibold mb-2">Read time (Khmer)</label>
+                            <input
+                              type="text"
+                              value={editingArticle.read_time_km || ""}
+                              onChange={(e) => setEditingArticle({ ...editingArticle, read_time_km: e.target.value })}
+                              className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                              placeholder="ឧ. អាន ៥ នាទី"
+                              lang="km"
+                              dir="ltr"
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-semibold mb-2">Date badge (Khmer)</label>
+                          <input
+                            type="text"
+                            value={editingArticle.badge_km || ""}
+                            onChange={(e) => setEditingArticle({ ...editingArticle, badge_km: e.target.value })}
+                            className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                            placeholder="ឧ. ១៥ មីនា ២០២៦"
+                            lang="km"
+                            dir="ltr"
+                          />
+                        </div>
+                      </div>
+
                       <div className="grid grid-cols-2 gap-4">
                         <div>
                           <label className="block text-sm font-semibold mb-2">Category</label>
@@ -538,11 +624,13 @@ export default function ResourcesPage() {
                             onChange={(e) => setEditingArticle({ ...editingArticle, category: e.target.value })}
                             className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
                           >
-                            {categoryOptions.map((option) => (
-                              <option key={option.value} value={option.value}>
-                                {option.label}
-                              </option>
-                            ))}
+                            {categories
+                              .filter((c) => c.id !== "all")
+                              .map((c) => (
+                                <option key={c.id} value={c.id}>
+                                  {c.label}
+                                </option>
+                              ))}
                           </select>
                         </div>
 
@@ -687,24 +775,22 @@ export default function ResourcesPage() {
               <section className="py-20 bg-gray-50">
                 <div className="mx-auto max-w-7xl px-6">
                   <div className="max-w-3xl mx-auto text-center">
-                    <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-6">Subscribe to Our Newsletter</h2>
-                    <p className="text-lg text-gray-600 mb-8">
-                      Get monthly updates on our programs, impact stories, and opportunities to get involved.
-                    </p>
+                    <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-6">{isKhmer ? "ជាវព្រឹត្តិប័ត្រព័ត៌មានរបស់យើង" : "Subscribe to Our Newsletter"}</h2>
+                    <p className="text-lg text-gray-600 mb-8">{isKhmer ? "ទទួលបានព័ត៌មានថ្មីៗប្រចាំខែអំពីកម្មវិធីរបស់យើង រឿងរ៉ាវអំពីផលប៉ះពាល់ និងឱកាសដើម្បីចូលរួម។" : "Get monthly updates on our programs, impact stories, and opportunities to get involved."}</p>
                     <form className="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto">
                       <input
                         type="email"
-                        placeholder="Enter your email"
+                        placeholder={isKhmer ? "បញ្ចូលអ៊ីមែលរបស់អ្នក" : "Enter your email"}
                         className="flex-1 px-6 py-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-blue text-gray-900"
                       />
                       <button
                         type="submit"
                         className="px-8 py-4 bg-primary text-white font-semibold rounded-lg hover:bg-[#0d8a40] transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue whitespace-nowrap"
                       >
-                        Subscribe
+                        {isKhmer ? "ជាវ" : "Subscribe"}
                       </button>
                     </form>
-                    <p className="text-sm text-gray-500 mt-4">We respect your privacy. Unsubscribe anytime.</p>
+                    <p className="text-sm text-gray-500 mt-4">{isKhmer ? "យើងគោរពភាពឯកជនរបស់អ្នក។ ឈប់ជាវនៅពេលណាក៏បាន។" : "We respect your privacy. Unsubscribe anytime."}</p>
                   </div>
                 </div>
               </section>
