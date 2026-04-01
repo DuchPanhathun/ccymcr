@@ -6,8 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import LogoImage from "@/public/logo.png";
 import Image from "next/image";
-
-const IMPACT_SECTION_VISIBILITY_EVENT = "ccymcr-impact-section-visibility";
+import { IMPACT_SECTION_VISIBILITY_EVENT } from "@/lib/impactSectionVisibility";
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);

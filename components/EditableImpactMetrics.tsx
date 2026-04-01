@@ -2,6 +2,7 @@
 
 import { useState, useEffect, type ReactElement } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
+import { broadcastImpactSectionNavVisible } from '@/lib/impactSectionVisibility';
 import SectionHeading from './SectionHeading';
 import MetricCounter from './MetricCounter';
 
@@ -73,15 +74,6 @@ const iconMap: Record<string, ReactElement> = {
     </svg>
   ),
 };
-
-const IMPACT_SECTION_VISIBILITY_EVENT = 'ccymcr-impact-section-visibility';
-
-function broadcastImpactSectionNavVisible(isVisible: boolean) {
-  if (typeof window === 'undefined') return;
-  window.dispatchEvent(
-    new CustomEvent(IMPACT_SECTION_VISIBILITY_EVENT, { detail: { visible: isVisible } })
-  );
-}
 
 const getColorClasses = (colorTheme: string) => {
   const colors: Record<string, { gradient: string; border: string; text: string }> = {

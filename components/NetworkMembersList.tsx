@@ -388,9 +388,9 @@ export default function NetworkMembersList({
             </p>
           </div> */}
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-3 gap-8 items-stretch">
             {filteredMembers.map((member) => (
-              <div key={member.id} className="relative">
+              <div key={member.id} className="relative flex h-full min-h-0 flex-col">
                 {isEditing && (
                   <div className="absolute -top-2 -right-2 z-10 flex gap-1">
                     <button
@@ -427,7 +427,7 @@ export default function NetworkMembersList({
                 )}
                 <Link
                   href={`/network/${member.slug}`}
-                  className={`bg-white rounded-xl shadow-md border border-gray-100 p-8 hover:shadow-xl transition-shadow block ${
+                  className={`bg-white rounded-xl shadow-md border border-gray-100 p-8 hover:shadow-xl transition-shadow flex h-full min-h-0 flex-1 flex-col ${
                     isEditing ? "pointer-events-none" : ""
                   }`}
                   aria-disabled={isEditing}

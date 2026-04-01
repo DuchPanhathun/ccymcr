@@ -40,6 +40,8 @@ interface WhereWeDoContent {
   current_girls: number;
   current_nonbinary: number;
   current_indigenous: number;
+  current_boys: number;
+  current_ethnic_minority: number;
   target_provinces: number;
   target_clubs: number;
   target_members: number;
@@ -51,7 +53,36 @@ interface WhereWeDoContent {
   current_province_names: string[];
   target_province_names: string[];
   selected_province_ids: number[];
+  beneficiary_group_1_title_en: string;
+  beneficiary_group_1_title_km: string;
+  beneficiary_group_1_description_en: string;
+  beneficiary_group_1_description_km: string;
+  beneficiary_group_2_title_en: string;
+  beneficiary_group_2_title_km: string;
+  beneficiary_group_2_description_en: string;
+  beneficiary_group_2_description_km: string;
 }
+
+const BENEFICIARY_DEFAULTS: Pick<
+  WhereWeDoContent,
+  | 'beneficiary_group_1_title_en'
+  | 'beneficiary_group_1_title_km'
+  | 'beneficiary_group_1_description_en'
+  | 'beneficiary_group_1_description_km'
+  | 'beneficiary_group_2_title_en'
+  | 'beneficiary_group_2_title_km'
+  | 'beneficiary_group_2_description_en'
+  | 'beneficiary_group_2_description_km'
+> = {
+  beneficiary_group_1_title_en: 'Children & Youth',
+  beneficiary_group_1_title_km: 'កុមារ និងយុវជន',
+  beneficiary_group_1_description_en: 'Ages 6-24 years',
+  beneficiary_group_1_description_km: 'អាយុ 6-24 ឆ្នាំ',
+  beneficiary_group_2_title_en: 'Club Leaders',
+  beneficiary_group_2_title_km: 'អ្នកដឹកនាំក្លឹប',
+  beneficiary_group_2_description_en: 'Youth leading communities',
+  beneficiary_group_2_description_km: 'យុវជនដែលដឹកនាំសហគមន៍',
+};
 
 export default function EditableWhereWeDo() {
   const [content, setContent] = useState<WhereWeDoContent | null>(null);
@@ -100,8 +131,14 @@ export default function EditableWhereWeDo() {
         if (!data.selected_province_ids) {
           data.selected_province_ids = [];
         }
-        setContent(data);
-        setEditForm(data);
+        const merged = {
+          ...BENEFICIARY_DEFAULTS,
+          current_boys: 0,
+          current_ethnic_minority: 0,
+          ...data,
+        } as WhereWeDoContent;
+        setContent(merged);
+        setEditForm(merged);
         setError(null);
       } else {
         const errorData = await response.json();
@@ -354,6 +391,26 @@ export default function EditableWhereWeDo() {
                           className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
                         />
                       </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">Boys</label>
+                        <input
+                          type="number"
+                          value={displayContent.current_boys}
+                          onChange={(e) => setEditForm({ ...editForm!, current_boys: parseInt(e.target.value, 10) || 0 })}
+                          className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">Ethnic minority</label>
+                        <input
+                          type="number"
+                          value={displayContent.current_ethnic_minority}
+                          onChange={(e) =>
+                            setEditForm({ ...editForm!, current_ethnic_minority: parseInt(e.target.value, 10) || 0 })
+                          }
+                          className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                        />
+                      </div>
                     </div>
                   </div>
                 ) : (
@@ -380,6 +437,15 @@ export default function EditableWhereWeDo() {
                       <span>{displayContent.current_nonbinary} {isKhmer ? 'យេនឌ័រចម្រុះ' : 'non-binary'}</span>
                       <span>•</span>
                       <span>{displayContent.current_indigenous} {isKhmer ? 'ជនជាតិដើមភាគតិច' : 'indigenous'}</span>
+                      <span>•</span>
+                      <span>
+                        {displayContent.current_boys} {isKhmer ? 'ប្រុស' : 'boys'}
+                      </span>
+                      <span>•</span>
+                      <span>
+                        {displayContent.current_ethnic_minority}{' '}
+                        {isKhmer ? 'ជនជាតិភាគតិច' : 'ethnic minority'}
+                      </span>
                     </div>
                   </div>
                 )}
@@ -786,9 +852,57 @@ export default function EditableWhereWeDo() {
               )}
 
               {/* Beneficiary groups */}
-              {!isEditing && (
-                <div className="grid grid-cols-1 gap-4 mt-8">
-                  <div className="bg-white p-5 rounded-lg border-2 border-green-200 hover:border-primary transition-colors">
+              <div className="grid grid-cols-1 gap-4 mt-8">
+                <div className="bg-white p-5 rounded-lg border-2 border-green-200 hover:border-primary transition-colors">
+                  {isEditing ? (
+                    <div className="space-y-3">
+                      <p className="text-sm font-medium text-gray-700">Beneficiary card 1</p>
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">Title (Khmer)</label>
+                        <input
+                          type="text"
+                          value={displayContent.beneficiary_group_1_title_km}
+                          onChange={(e) =>
+                            setEditForm({ ...editForm!, beneficiary_group_1_title_km: e.target.value })
+                          }
+                          className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg text-sm focus:border-primary focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">Title (English)</label>
+                        <input
+                          type="text"
+                          value={displayContent.beneficiary_group_1_title_en}
+                          onChange={(e) =>
+                            setEditForm({ ...editForm!, beneficiary_group_1_title_en: e.target.value })
+                          }
+                          className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg text-sm focus:border-primary focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">Description (Khmer)</label>
+                        <input
+                          type="text"
+                          value={displayContent.beneficiary_group_1_description_km}
+                          onChange={(e) =>
+                            setEditForm({ ...editForm!, beneficiary_group_1_description_km: e.target.value })
+                          }
+                          className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg text-sm focus:border-primary focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">Description (English)</label>
+                        <input
+                          type="text"
+                          value={displayContent.beneficiary_group_1_description_en}
+                          onChange={(e) =>
+                            setEditForm({ ...editForm!, beneficiary_group_1_description_en: e.target.value })
+                          }
+                          className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg text-sm focus:border-primary focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  ) : (
                     <div className="flex items-start gap-4">
                       <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
                         <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -796,13 +910,69 @@ export default function EditableWhereWeDo() {
                         </svg>
                       </div>
                       <div>
-                        <h4 className="font-bold text-gray-900 mb-1">{isKhmer ? 'កុមារ និងយុវជន' : 'Children & Youth'}</h4>
-                        <p className="text-sm text-gray-600">{isKhmer ? 'អាយុ 6-24 ឆ្នាំ' : 'Ages 6-24 years'}</p>
+                        <h4 className="font-bold text-gray-900 mb-1">
+                          {isKhmer ? displayContent.beneficiary_group_1_title_km : displayContent.beneficiary_group_1_title_en}
+                        </h4>
+                        <p className="text-sm text-gray-600">
+                          {isKhmer
+                            ? displayContent.beneficiary_group_1_description_km
+                            : displayContent.beneficiary_group_1_description_en}
+                        </p>
                       </div>
                     </div>
-                  </div>
-                  
-                  <div className="bg-white p-5 rounded-lg border-2 border-pink-200 hover:border-pink-400 transition-colors">
+                  )}
+                </div>
+
+                <div className="bg-white p-5 rounded-lg border-2 border-pink-200 hover:border-pink-400 transition-colors">
+                  {isEditing ? (
+                    <div className="space-y-3">
+                      <p className="text-sm font-medium text-gray-700">Beneficiary card 2</p>
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">Title (Khmer)</label>
+                        <input
+                          type="text"
+                          value={displayContent.beneficiary_group_2_title_km}
+                          onChange={(e) =>
+                            setEditForm({ ...editForm!, beneficiary_group_2_title_km: e.target.value })
+                          }
+                          className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg text-sm focus:border-primary focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">Title (English)</label>
+                        <input
+                          type="text"
+                          value={displayContent.beneficiary_group_2_title_en}
+                          onChange={(e) =>
+                            setEditForm({ ...editForm!, beneficiary_group_2_title_en: e.target.value })
+                          }
+                          className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg text-sm focus:border-primary focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">Description (Khmer)</label>
+                        <input
+                          type="text"
+                          value={displayContent.beneficiary_group_2_description_km}
+                          onChange={(e) =>
+                            setEditForm({ ...editForm!, beneficiary_group_2_description_km: e.target.value })
+                          }
+                          className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg text-sm focus:border-primary focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs text-gray-600 mb-1">Description (English)</label>
+                        <input
+                          type="text"
+                          value={displayContent.beneficiary_group_2_description_en}
+                          onChange={(e) =>
+                            setEditForm({ ...editForm!, beneficiary_group_2_description_en: e.target.value })
+                          }
+                          className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg text-sm focus:border-primary focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  ) : (
                     <div className="flex items-start gap-4">
                       <div className="w-10 h-10 bg-pink-100 rounded-lg flex items-center justify-center flex-shrink-0">
                         <svg className="w-5 h-5 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -810,13 +980,19 @@ export default function EditableWhereWeDo() {
                         </svg>
                       </div>
                       <div>
-                        <h4 className="font-bold text-gray-900 mb-1">{isKhmer ? 'អ្នកដឹកនាំក្លឹប' : 'Club Leaders'}</h4>
-                        <p className="text-sm text-gray-600">{isKhmer ? 'យុវជនដែលដឹកនាំសហគមន៍' : 'Youth leading communities'}</p>
+                        <h4 className="font-bold text-gray-900 mb-1">
+                          {isKhmer ? displayContent.beneficiary_group_2_title_km : displayContent.beneficiary_group_2_title_en}
+                        </h4>
+                        <p className="text-sm text-gray-600">
+                          {isKhmer
+                            ? displayContent.beneficiary_group_2_description_km
+                            : displayContent.beneficiary_group_2_description_en}
+                        </p>
                       </div>
                     </div>
-                  </div>
+                  )}
                 </div>
-              )}
+              </div>
             </div>
           </div>
         </div>

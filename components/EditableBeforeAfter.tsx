@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
+import { useImpactSectionVisibleToPublic } from '@/lib/impactSectionVisibility';
 import SectionHeading from './SectionHeading';
 import Card from './Card';
 
@@ -42,6 +43,7 @@ export default function EditableBeforeAfter() {
   const [editCards, setEditCards] = useState<BeforeAfterCard[]>([]);
   const [editCta, setEditCta] = useState<ImpactCta | null>(null);
   const [deletedCardIds, setDeletedCardIds] = useState<string[]>([]);
+  const impactVisibleToPublic = useImpactSectionVisibleToPublic();
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -145,6 +147,13 @@ export default function EditableBeforeAfter() {
 
   if (!heading || !cards.length || !cta) {
     return <div className="h-96 bg-gray-100 animate-pulse" />;
+  }
+
+  if (impactVisibleToPublic === null && !isAuthenticated) {
+    return <div className="h-96 bg-gray-100 animate-pulse" />;
+  }
+  if (impactVisibleToPublic === false && !isAuthenticated) {
+    return null;
   }
 
   const displayHeading = isEditing ? editHeading! : heading;

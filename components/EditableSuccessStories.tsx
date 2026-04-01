@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
 import Image from 'next/image';
+import { useImpactSectionVisibleToPublic } from '@/lib/impactSectionVisibility';
 import SectionHeading from './SectionHeading';
 
 interface StoriesHeading {
@@ -60,6 +61,7 @@ export default function EditableSuccessStories() {
   const [editHeading, setEditHeading] = useState<StoriesHeading | null>(null);
   const [editStories, setEditStories] = useState<Story[]>([]);
   const [deletedStoryIds, setDeletedStoryIds] = useState<string[]>([]);
+  const impactVisibleToPublic = useImpactSectionVisibleToPublic();
 
   const supabase = createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -208,6 +210,13 @@ export default function EditableSuccessStories() {
 
   if (!heading || !stories.length) {
     return <div className="h-96 bg-gray-100 animate-pulse" />;
+  }
+
+  if (impactVisibleToPublic === null && !isAuthenticated) {
+    return <div className="h-96 bg-gray-100 animate-pulse" />;
+  }
+  if (impactVisibleToPublic === false && !isAuthenticated) {
+    return null;
   }
 
   const displayHeading = isEditing ? editHeading! : heading;
