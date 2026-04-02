@@ -8,11 +8,17 @@ import EditableGallery from "@/components/EditableGallery";
 import EditableVideoStories from "@/components/EditableVideoStories";
 import EditablePressItems from "@/components/EditablePressItems";
 import SectionHeading from "@/components/SectionHeading";
+import ResourcesTransparencyTab from "@/components/ResourcesTransparencyTab";
 import Image from "next/image";
 import Link from "next/link";
 import { createBrowserClient } from '@supabase/ssr';
 import { useEffect } from "react";
 import { useSiteLanguage } from "@/lib/useSiteLanguage";
+import type {
+  AnnualReportRow,
+  FinancialDocumentRow,
+  TransparencyPageContent,
+} from "@/lib/resourcesTransparency";
 
 interface NewsCategoryTabItem {
   id: string;
@@ -60,7 +66,7 @@ const badgeColorOptions = [
 ];
 
 export default function ResourcesPage() {
-  const [activeTab, setActiveTab] = useState<"news" | "events" | "gallery">("news");
+  const [activeTab, setActiveTab] = useState<"news" | "events" | "gallery" | "reports">("news");
   const [showRsvpModal, setShowRsvpModal] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<string | null>(null);
   
@@ -78,6 +84,12 @@ export default function ResourcesPage() {
   const [newsCategoryRowId, setNewsCategoryRowId] = useState<string | null>(null);
   const [newsCategoryDraft, setNewsCategoryDraft] = useState<NewsCategoryTabItem[] | null>(null);
   const [isSavingCategories, setIsSavingCategories] = useState(false);
+  const [transparencyPage, setTransparencyPage] = useState<TransparencyPageContent | null>(null);
+  const [transparencyPageId, setTransparencyPageId] = useState<string | null>(null);
+  const [annualReportsRows, setAnnualReportsRows] = useState<AnnualReportRow[]>([]);
+  const [financialDocumentsRows, setFinancialDocumentsRows] = useState<FinancialDocumentRow[]>([]);
+  const [transparencyLoading, setTransparencyLoading] = useState(true);
+  const [transparencyMigrationNeeded, setTransparencyMigrationNeeded] = useState(false);
   const language = useSiteLanguage();
 
   const supabase = createBrowserClient(
@@ -94,11 +106,48 @@ export default function ResourcesPage() {
   }));
 
   useEffect(() => {
+    if (typeof window !== "undefined" && window.location.hash === "#annual-reports") {
+      setActiveTab("reports");
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/resources-transparency");
+        if (!res.ok) throw new Error("transparency fetch failed");
+        const data = await res.json();
+        if (cancelled) return;
+        setAnnualReportsRows(Array.isArray(data.annualReports) ? data.annualReports : []);
+        setFinancialDocumentsRows(Array.isArray(data.financialDocuments) ? data.financialDocuments : []);
+        setTransparencyMigrationNeeded(!!data.migrationNeeded);
+        if (data.page?.content) {
+          setTransparencyPage(data.page.content as TransparencyPageContent);
+          setTransparencyPageId(data.page.id ?? null);
+        } else {
+          setTransparencyPageId(null);
+        }
+      } catch {
+        if (!cancelled) {
+          setAnnualReportsRows([]);
+          setFinancialDocumentsRows([]);
+        }
+      } finally {
+        if (!cancelled) setTransparencyLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
     setMounted(true);
+    checkAuth();
     if (activeTab === "news") {
       fetchArticles();
       fetchNewsCategories();
-      checkAuth();
     }
   }, [activeTab]);
 
@@ -113,6 +162,23 @@ export default function ResourcesPage() {
   const checkAuth = async () => {
     const { data: { user } } = await supabase.auth.getUser();
     setIsAuthenticated(!!user);
+  };
+
+  const refreshTransparency = async () => {
+    try {
+      const res = await fetch("/api/resources-transparency");
+      if (!res.ok) return;
+      const data = await res.json();
+      setAnnualReportsRows(Array.isArray(data.annualReports) ? data.annualReports : []);
+      setFinancialDocumentsRows(Array.isArray(data.financialDocuments) ? data.financialDocuments : []);
+      setTransparencyMigrationNeeded(!!data.migrationNeeded);
+      if (data.page?.content) {
+        setTransparencyPage(data.page.content as TransparencyPageContent);
+        setTransparencyPageId(data.page.id ?? null);
+      }
+    } catch {
+      /* ignore */
+    }
   };
 
   const fetchArticles = async () => {
@@ -337,6 +403,7 @@ export default function ResourcesPage() {
     { id: "news" as const, label: isKhmer ? "ព័ត៌មាន" : "News" },
     { id: "events" as const, label: isKhmer ? "កម្មវិធី" : "Events" },
     { id: "gallery" as const, label: isKhmer ? "កម្រងរូបភាព" : "Gallery" },
+    { id: "reports" as const, label: isKhmer ? "របាយការណ៍ប្រចាំឆ្នាំ" : "Annual Reports" },
   ];
 
   return (
@@ -360,6 +427,20 @@ export default function ResourcesPage() {
           </div>
         </div>
       </div>
+
+      {activeTab === "reports" && (
+        <ResourcesTransparencyTab
+          transparencyPage={transparencyPage}
+          transparencyPageId={transparencyPageId}
+          annualReports={annualReportsRows}
+          financialDocuments={financialDocumentsRows}
+          loading={transparencyLoading}
+          isKhmer={isKhmer}
+          isAuthenticated={isAuthenticated}
+          onRefresh={refreshTransparency}
+          migrationNeeded={transparencyMigrationNeeded}
+        />
+      )}
 
       {activeTab === "news" && (
         <>
@@ -515,8 +596,6 @@ export default function ResourcesPage() {
                       </button>
                     ))}
                   </div>
-
-                  <SectionHeading align="middle" title={isKhmer ? "ចំណុចសំខាន់ៗនៃផលប៉ះពាល់ចុងក្រោយបំផុត" : "Latest Impact Highlights"} />
 
                   <div className="grid md:grid-cols-3 gap-8 mb-20">
                     {featuredArticles.map((article) => (

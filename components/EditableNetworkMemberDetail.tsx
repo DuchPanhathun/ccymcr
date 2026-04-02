@@ -171,13 +171,13 @@ export default function EditableNetworkMemberDetail({ slug }: EditableNetworkMem
       const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
       const filePath = `network-members/${fileName}`;
 
-      const { error: uploadError } = await supabase.storage.from("images").upload(filePath, file);
+      const { error: uploadError } = await supabase.storage.from("public-images").upload(filePath, file);
 
       if (uploadError) throw uploadError;
 
       const {
         data: { publicUrl },
-      } = supabase.storage.from("images").getPublicUrl(filePath);
+      } = supabase.storage.from("public-images").getPublicUrl(filePath);
 
       setEditForm({ ...editForm, image_url: publicUrl });
     } catch (error) {

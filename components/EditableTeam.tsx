@@ -253,7 +253,6 @@ export default function EditableTeam() {
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading
           align='middle'
-          eyebrow={isKhmer ? 'ក្រុមយើង' : 'Our Team'}
           title={isKhmer ? 'ជួបជាមួយនឹងអ្នកដែលធ្វើឲវាកើតឡើង' : 'Meet the People Making It Happen'}
           subtitle={isKhmer ? 'អ្នកជំនាញដែលខិតខំប្រឹងប្រែងធ្វើការពេញម៉ោង ដើម្បីបង្កើតការផ្លាស់ប្តូរជាវិជ្ជមាន។' : 'Dedicated professionals working around the clock to create positive change.'}
         />
@@ -261,13 +260,13 @@ export default function EditableTeam() {
         {/* Board Members Section */}
         <div className="mb-12">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-bold text-gray-900">{isKhmer ? 'ក្រុមសិក្សារភិបាល' : 'Board Members'}</h3>
+            <h3 className="text-xl font-bold text-gray-900">{isKhmer ? 'ក្រុមប្រឹក្សារភិបាល' : 'Board Members'}</h3>
             {isEditing && (
               <button
                 onClick={() => handleAddNew('board')}
                 className="px-3 py-1.5 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all text-sm"
               >
-                + {isKhmer ? 'បន្ថែមសមាជិកក្រុមសិក្សារភិបាល' : 'Add Board Member'}
+                + {isKhmer ? 'បន្ថែមសមាជិកក្រុមប្រឹក្សារភិបាល' : 'Add Board Member'}
               </button>
             )}
           </div>

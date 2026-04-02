@@ -9,7 +9,7 @@ interface SectionHeadingProps {
 export default function SectionHeading({ eyebrow, title, subtitle, align = "right" }: SectionHeadingProps) {
   const containerClass =
     align === "left"
-      ? "mb-12 flex w-full max-w-4xl flex-col items-start text-left"
+      ? "mb-2 flex w-full max-w-4xl flex-col items-start text-left"
       : align === "middle"
         ? "mb-12 mx-auto flex w-full max-w-3xl flex-col items-center text-center"
         : "mb-12 mx-auto flex max-w-3xl flex-col items-end text-right";

@@ -221,7 +221,7 @@ export default function EditableHomeSummary() {
             {isKhmer ? 'ប្រវត្តិអង្គការ' : 'Our History'}
           </h3>
           <p
-            className={`text-gray-600 leading-relaxed ${language === "km" && displayContent.history_summary_km ? "font-khmer" : ""}`}
+            className={`text-gray-600 leading-relaxed whitespace-pre-line ${language === "km" && displayContent.history_summary_km ? "font-khmer" : ""}`}
             lang={language === "km" && displayContent.history_summary_km ? "km" : "en"}
           >
             {historyText}

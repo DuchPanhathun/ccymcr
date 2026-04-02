@@ -388,7 +388,7 @@ export default function EditableAboutContent() {
                   className={storyHeadingKhmer ? "font-khmer" : ""}
                   lang={storyHeadingKhmer ? "km" : "en"}
                 >
-                  <SectionHeading align="left" eyebrow={storyEyebrow} title={storyTitle} />
+                  <SectionHeading align="left" title={storyTitle} />
                 </div>
                 <p
                   className={`text-gray-600 leading-relaxed mb-4 ${language === "km" && displayContent.story_paragraph_1_km ? "font-khmer" : ""}`}
@@ -476,7 +476,7 @@ export default function EditableAboutContent() {
           )}
         </div>
 
-        <div className="mb-20">
+        <div className="mb-8">
           {isEditing ? (
             <div className="space-y-2 max-w-xl">
               <p className="text-sm font-medium text-gray-700">About Us section heading</p>

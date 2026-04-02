@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -43,6 +44,7 @@ export default function NetworkMembersList({
   const [editingMember, setEditingMember] = useState<NetworkMember | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingCardImage, setIsUploadingCardImage] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedProvince, setSelectedProvince] = useState("all");
@@ -152,6 +154,7 @@ export default function NetworkMembersList({
       focus: "",
       focus_km: "",
       contact_email: "",
+      image_url: undefined,
       member_type: defaultMemberType,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
@@ -210,6 +213,7 @@ export default function NetworkMembersList({
             focus_km: editingMember.focus_km?.trim() || null,
             contact_email: contact_email.trim(),
             member_type: editingMember.member_type,
+            image_url: editingMember.image_url?.trim() || null,
           })
           .select()
           .single();
@@ -231,11 +235,16 @@ export default function NetworkMembersList({
             focus_km: editingMember.focus_km?.trim() || null,
             contact_email: contact_email.trim(),
             member_type: editingMember.member_type,
+            image_url: editingMember.image_url?.trim() || null,
           })
           .eq("id", editingMember.id);
         if (error) throw error;
         setLocalMembers((prev) =>
-          prev.map((m) => (m.id === editingMember.id ? { ...m, ...editingMember, name: name.trim() } : m))
+          prev.map((m) =>
+            m.id === editingMember.id
+              ? { ...m, ...editingMember, name: name.trim(), image_url: editingMember.image_url?.trim() || undefined }
+              : m
+          )
         );
       }
       setEditingMember(null);
@@ -252,6 +261,30 @@ export default function NetworkMembersList({
   const updateEditing = (patch: Partial<NetworkMember>) => {
     if (!editingMember) return;
     setEditingMember({ ...editingMember, ...patch });
+  };
+
+  const handleMemberImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !editingMember) return;
+    setIsUploadingCardImage(true);
+    const supabase = createClient();
+    try {
+      const fileExt = file.name.split(".").pop();
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+      const filePath = `network-members/${fileName}`;
+      const { error: uploadError } = await supabase.storage.from("public-images").upload(filePath, file);
+      if (uploadError) throw uploadError;
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from("public-images").getPublicUrl(filePath);
+      updateEditing({ image_url: publicUrl });
+    } catch (err) {
+      console.error(err);
+      alert("Failed to upload image. Please try again.");
+    } finally {
+      setIsUploadingCardImage(false);
+      e.target.value = "";
+    }
   };
 
   return (
@@ -432,7 +465,19 @@ export default function NetworkMembersList({
                   }`}
                   aria-disabled={isEditing}
                 >
-                  <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-start justify-between mb-4 gap-1">
+                    <div className="relative w-12 h-12 rounded-full overflow-hidden flex-shrink-0 bg-gradient-to-br from-primary/20 to-secondary-green/20 ring-1 ring-gray-100 mr-4">
+                      {member.image_url ? (
+                        <Image
+                          src={member.image_url}
+                          alt={isKhmer && member.name_km ? member.name_km : member.name}
+                          width={48}
+                          height={48}
+                          className="object-cover w-full h-full"
+                          sizes="48px"
+                        />
+                      ) : null}
+                    </div>
                     <div className="flex-1">
                       <h3
                         className={`text-xl font-bold text-gray-900 mb-2 ${isKhmer && member.name_km ? "font-khmer" : ""}`}
@@ -457,7 +502,6 @@ export default function NetworkMembersList({
                         </span>
                       </div>
                     </div>
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary/20 to-secondary-green/20 flex-shrink-0" />
                   </div>
 
                   <div className="space-y-3 text-sm mb-4">
@@ -539,10 +583,49 @@ export default function NetworkMembersList({
                 {isAdding ? `Add ${isClubs ? "Child & Youth Club" : "Network Member"}` : "Edit network member"}
               </h3>
               <p className="text-sm text-gray-500 mb-6">
-                Card fields only — open the profile page for full content, team, and image.
+                Card fields and list photo — open the profile page for full content and team. The same image appears on the profile.
               </p>
 
               <div className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
+                <div>
+                  <label className="block text-sm font-semibold mb-2">Organization photo</label>
+                  <p className="text-xs text-gray-500 mb-2">Shown on this card and on the member profile page.</p>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <div className="relative w-16 h-16 rounded-full overflow-hidden bg-gradient-to-br from-primary/20 to-secondary-green/20 ring-1 ring-gray-200 flex-shrink-0">
+                      {editingMember.image_url ? (
+                        <Image
+                          src={editingMember.image_url}
+                          alt={editingMember.name ? `${editingMember.name} logo` : "Organization preview"}
+                          width={64}
+                          height={64}
+                          className="object-cover w-full h-full"
+                          sizes="64px"
+                        />
+                      ) : null}
+                    </div>
+                    <div className="flex flex-col gap-2 min-w-0 flex-1">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleMemberImageUpload}
+                        disabled={isUploadingCardImage}
+                        className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-[#0d8a40]"
+                      />
+                      {isUploadingCardImage && <span className="text-xs text-primary">Uploading…</span>}
+                      {editingMember.image_url && (
+                        <button
+                          type="button"
+                          onClick={() => updateEditing({ image_url: undefined })}
+                          className="text-sm text-red-600 hover:underline self-start"
+                          disabled={isUploadingCardImage}
+                        >
+                          Remove photo
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-semibold mb-2">Name (English) *</label>
