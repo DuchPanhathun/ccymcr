@@ -144,13 +144,13 @@ export default function Navbar() {
                     href="/about#our-story" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
                   >
-                    {isKhmer ? "ប្រវត្តិ" : "History"}
+                    {isKhmer ? "ប្រវត្តិស្ថាប័ន" : "History"}
                   </Link>
                   <Link 
                     href="/about#about-us" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
                   >
-                    {isKhmer ? "អំពីយើង" : "About Us"}
+                    {isKhmer ? "អំពីពួកយើង" : "About Us"}
                   </Link>
                   {/* <Link 
                     href="/about#our-vision" 
@@ -188,13 +188,13 @@ export default function Navbar() {
                     href="/about#our-team" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
                   >
-                    {isKhmer ? "ក្រុមយើង" : "Our Team"}
+                    {isKhmer ? "ក្រុមពួកយើង" : "Our Team"}
                   </Link>
                   <Link 
                     href="/about#our-partner" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
                   >
-                    {isKhmer ? "ដៃគូរសហការយើង" : "Our Partner"}
+                    {isKhmer ? "ម្ចាស់ជំនួយ និងអង្គការដៃគូរ" : "Our Partner"}
                   </Link>
                 </div>
               </div>
@@ -304,7 +304,7 @@ export default function Navbar() {
                     className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    {isKhmer ? "អំពីយើង" : "About Us"}
+                    {isKhmer ? "អំពីពួកយើង" : "About Us"}
                   </Link>
                   {/* <Link 
                     href="/about#our-vision" 
@@ -348,14 +348,14 @@ export default function Navbar() {
                     className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    {isKhmer ? "ក្រុមយើង" : "Our Team"}
+                    {isKhmer ? "ក្រុមពួកយើង" : "Our Team"}
                   </Link>
                   <Link 
                     href="/about#our-partner" 
                     className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    {isKhmer ? "ដៃគូរសហការយើង" : "Our Partner"}
+                    {isKhmer ? "ម្ចាស់ជំនួយ និងអង្គការដៃគូរ" : "Our Partner"}
                   </Link>
                 </div>
               )}

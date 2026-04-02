@@ -19,6 +19,9 @@ export default function supabaseImageLoader({ src, width, quality }: ImageLoader
     const w = Math.min(width, 1920);
     url.searchParams.set('width', String(w));
     url.searchParams.set('quality', String(quality ?? 75));
+    // Next.js only passes width; Supabase defaults to resize=cover, which crops
+    // non-square assets (e.g. wide logos). Contain scales to fit without cropping.
+    url.searchParams.set('resize', 'contain');
     return url.href;
   } catch {
     return src;

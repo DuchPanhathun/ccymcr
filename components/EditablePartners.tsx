@@ -368,13 +368,13 @@ export default function EditablePartners() {
                   </button>
                   
                   {partner.logo_url && (
-                    <div className="mb-3 flex h-24 w-full min-w-0 items-center justify-center bg-gray-50 rounded-lg px-1">
+                    <div className="mb-3 flex h-24 w-full min-h-0 min-w-0 items-center justify-center bg-gray-50 rounded-lg p-2">
                       <Image
                         src={partner.logo_url}
                         alt={partnerDisplayName(partner)}
                         width={560}
                         height={200}
-                        className="h-auto max-h-full w-full min-w-0 object-contain object-center p-2"
+                        className="max-h-full max-w-full min-h-0 min-w-0 w-auto h-auto object-contain object-center"
                         sizes="(max-width: 1024px) 100vw, 560px"
                       />
                     </div>
@@ -449,13 +449,13 @@ export default function EditablePartners() {
                   </button>
                   
                   {partner.logo_url && (
-                    <div className="mb-3 flex h-24 w-full min-w-0 items-center justify-center bg-gray-50 rounded-lg px-1">
+                    <div className="mb-3 flex h-24 w-full min-h-0 min-w-0 items-center justify-center bg-gray-50 rounded-lg p-2">
                       <Image
                         src={partner.logo_url}
                         alt={partnerDisplayName(partner)}
                         width={560}
                         height={200}
-                        className="h-auto max-h-full w-full min-w-0 object-contain object-center p-2"
+                        className="max-h-full max-w-full min-h-0 min-w-0 w-auto h-auto object-contain object-center"
                         sizes="(max-width: 1024px) 100vw, 560px"
                       />
                     </div>
@@ -543,17 +543,17 @@ export default function EditablePartners() {
                 {[...displayRowOne, ...displayRowOne].map((partner, index) => (
                   <div
                     key={`${partner.id}-${index}`}
-                    className="flex-shrink-0 w-72 h-32 min-w-0 bg-white rounded-xl border border-gray-200 flex items-center justify-center p-5 hover:shadow-lg transition-all"
+                    className="flex h-32 min-h-0 w-72 min-w-0 flex-shrink-0 items-center justify-center overflow-visible rounded-xl border border-gray-200 bg-white p-4 hover:shadow-lg transition-all"
                   >
                     {partner.logo_url ? (
-                      <div className="flex h-full min-h-0 w-full min-w-0 flex-1 items-center justify-center self-stretch">
+                      <div className="flex h-full min-h-0 w-full min-w-0 flex-1 items-center justify-center self-stretch px-1 py-0.5">
                         <Image
                           src={partner.logo_url}
                           alt={partnerDisplayName(partner)}
                           width={560}
                           height={280}
-                          className="h-auto max-h-full w-full min-w-0 object-contain object-center"
-                          sizes="(max-width: 768px) 85vw, 288px"
+                          className="max-h-full max-w-full min-h-0 min-w-0 w-auto h-auto object-contain object-center"
+                          sizes="(max-width: 768px) 85vw, 256px"
                         />
                       </div>
                     ) : (
@@ -575,17 +575,17 @@ export default function EditablePartners() {
                 {[...displayRowTwo, ...displayRowTwo].map((partner, index) => (
                   <div
                     key={`${partner.id}-${index}`}
-                    className="flex-shrink-0 w-72 h-32 min-w-0 bg-white rounded-xl border border-gray-200 flex items-center justify-center p-5 hover:shadow-lg transition-all"
+                    className="flex h-32 min-h-0 w-72 min-w-0 flex-shrink-0 items-center justify-center overflow-visible rounded-xl border border-gray-200 bg-white p-4 hover:shadow-lg transition-all"
                   >
                     {partner.logo_url ? (
-                      <div className="flex h-full min-h-0 w-full min-w-0 flex-1 items-center justify-center self-stretch">
+                      <div className="flex h-full min-h-0 w-full min-w-0 flex-1 items-center justify-center self-stretch px-1 py-0.5">
                         <Image
                           src={partner.logo_url}
                           alt={partnerDisplayName(partner)}
                           width={560}
                           height={280}
-                          className="h-auto max-h-full w-full min-w-0 object-contain object-center"
-                          sizes="(max-width: 768px) 85vw, 288px"
+                          className="max-h-full max-w-full min-h-0 min-w-0 w-auto h-auto object-contain object-center"
+                          sizes="(max-width: 768px) 85vw, 256px"
                         />
                       </div>
                     ) : (
