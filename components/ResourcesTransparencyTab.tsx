@@ -274,9 +274,24 @@ export default function ResourcesTransparencyTab({
             <button
               type="button"
               onClick={startEdit}
-              className="px-4 py-2 bg-primary text-white font-semibold rounded-lg hover:bg-[#0d8a40] shadow-md"
+              className="p-2 bg-white rounded-full shadow-lg hover:bg-gray-100 transition-all"
+              title={isKhmer ? "កែផ្នែកភាពរសារ" : "Edit transparency"}
+              aria-label={isKhmer ? "កែផ្នែកភាពរសារ" : "Edit transparency"}
             >
-              Edit transparency
+              <svg
+                className="w-5 h-5 text-gray-700"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                />
+              </svg>
             </button>
           ) : (
             <>
@@ -677,7 +692,7 @@ export default function ResourcesTransparencyTab({
         </div>
       </section>
 
-      <section className="py-20 bg-gray-50">
+      {/* <section className="py-20 bg-gray-50">
         <div className="mx-auto max-w-7xl px-6">
           {!isEditing ? (
             <SectionHeading
@@ -1312,7 +1327,7 @@ export default function ResourcesTransparencyTab({
             </div>
           )}
         </div>
-      </section>
+      </section> */}
     </div>
   );
 }
