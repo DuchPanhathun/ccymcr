@@ -252,7 +252,7 @@ export default function EditableContactInfo() {
         {/* Contact Form */}
         <section className="py-20 bg-white">
             <div className="mx-auto max-w-3xl px-6">
-            <SectionHeading align="left" eyebrow={isKhmer ? "ទាក់ទង" : "Get in Touch"} title={isKhmer ? "ផ្ញើសារមកពួកយើង" : "Send Us a Message"} />
+            <SectionHeading align="left" title={isKhmer ? "ផ្ញើសារមកពួកយើង" : "Send Us a Message"} />
             <form onSubmit={handleFormSubmit} className="bg-white border border-gray-200 rounded-2xl p-8 shadow-lg">
                 <div className="mb-6">
                 <label className="block text-sm font-semibold text-gray-700 mb-2">{isKhmer ? "ឈ្មោះពេញ *" : "Full Name *"}</label>
@@ -445,7 +445,7 @@ export default function EditableContactInfo() {
                 <>
                 {/* ===== DISPLAY: OFFICES ===== */}
                 <div className="mb-12">
-                    <SectionHeading align="left" eyebrow={isKhmer ? "ព័ត៌មានទំនាក់ទំនង" : "Contact Information"} title={isKhmer ? "ការិយាល័យរបស់យើង" : "Our Offices"} />
+                    <SectionHeading align="left" title={isKhmer ? "ការិយាល័យរបស់យើង" : "Our Offices"} />
                     <div className="space-y-8">
                     {d.offices.map((office, idx) => (
                         <div key={idx} className="bg-gray-50 rounded-xl p-6">
@@ -513,7 +513,7 @@ export default function EditableContactInfo() {
       {!isEditing && (
         <section className="py-20 bg-gray-50">
           <div className="mx-auto max-w-7xl px-6">
-            <SectionHeading eyebrow={isKhmer ? "ទំនាក់ទំនងផ្នែក" : "Department Contacts"} title={isKhmer ? "ទាក់ទងក្រុមត្រឹមត្រូវ" : "Reach the Right Team"} />
+            <SectionHeading align="middle" title={isKhmer ? "ទំនាក់ទំនងតាមផ្នែក" : "Reach the Right Team"} />
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               {d.departments.map((dept, idx) => (
                 <div key={idx} className="bg-white p-6 rounded-xl shadow-md text-center hover:shadow-lg transition-shadow">
