@@ -194,7 +194,7 @@ export default function Navbar() {
                     href="/about#our-partner" 
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-secondary-blue transition-colors"
                   >
-                    {isKhmer ? "ម្ចាស់ជំនួយ និងអង្គការដៃគូរ" : "Our Partner"}
+                    {isKhmer ? "ម្ចាស់ជំនួយ និងអង្គការដៃគូរ" : "Our Donor and Partner"}
                   </Link>
                 </div>
               </div>
@@ -210,7 +210,7 @@ export default function Navbar() {
             {isKhmer ? "ធនធាន" : "Resources"}
           </Link>
           <Link className="text-gray-700 hover:text-secondary-blue transition-colors" href="/network">
-            {isKhmer ? "សមាជិកបណ្តាញ" : "Network Members"}
+            {isKhmer ? "បណ្តាញសមាជិក" : "Network Members"}
           </Link>
         </nav>
 
@@ -297,7 +297,7 @@ export default function Navbar() {
                     className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    {isKhmer ? "កាងារពួកយើង" : "Our Story"}
+                    {isKhmer ? "កាងារពួកយើង" : "History"}
                   </Link>
                   <Link 
                     href="/about#about-us" 
@@ -355,7 +355,7 @@ export default function Navbar() {
                     className="text-gray-600 hover:text-secondary-blue py-1 text-sm"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    {isKhmer ? "ម្ចាស់ជំនួយ និងអង្គការដៃគូរ" : "Our Partner"}
+                    {isKhmer ? "ម្ចាស់ជំនួយ និងអង្គការដៃគូរ" : "Our Donor and Partner"}
                   </Link>
                 </div>
               )}
@@ -371,11 +371,11 @@ export default function Navbar() {
               {isKhmer ? "ធនធាន" : "Resources"}
             </Link>
             {/* <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/about#partners">
-              Partners
+              {isKhmer ? "ម្ចាស់ជំនួយ និងអង្គការដៃគូរ" : "Our Donor and Partner"}
             </Link> */}
-            <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/network">
+            {/* <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/network">
               {isKhmer ? "សមាជិកបណ្តាញ" : "Network Members"}
-            </Link>
+            </Link> */}
             {/* <Link className="text-gray-700 hover:text-secondary-blue py-2" href="/report">
               Report Case
             </Link> */}
