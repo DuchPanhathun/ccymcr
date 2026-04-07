@@ -101,6 +101,9 @@ export const metadata: Metadata = {
       'km-KH': `${siteUrl}/km`,
     },
   },
+  icons: {
+    icon: '/ccymcr.ico',
+  },
   category: "Non-Profit Organization",
 };
 

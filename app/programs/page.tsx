@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { createBrowserClient } from '@supabase/ssr';
 import EditableProgramsApproach from "@/components/EditableProgramsApproach";
 import Image from "next/image";
-import TestImage from "../../public/test1.jpg"
 import FadeInSection from "@/components/FadeInSection";
 
 interface Program {
