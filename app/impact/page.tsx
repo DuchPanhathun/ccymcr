@@ -3,6 +3,7 @@ import EditableHero from "@/components/EditableHero";
 import EditableImpactMetrics from "@/components/EditableImpactMetrics";
 import EditableSuccessStories from "@/components/EditableSuccessStories";
 import EditableBeforeAfter from "@/components/EditableBeforeAfter";
+import FadeInSection from "@/components/FadeInSection";
 
 export const metadata: Metadata = {
   title: "Our Impact - Real Change in Cambodia",
@@ -18,16 +19,24 @@ export const metadata: Metadata = {
 export default function ImpactPage() {
   return (
     <>
-      <EditableHero
-        variant="centered"
-        page="impact"
-      />
+      <FadeInSection>
+        <EditableHero
+          variant="centered"
+          page="impact"
+        />
+      </FadeInSection>
 
-      <EditableImpactMetrics />
+      <FadeInSection>
+        <EditableImpactMetrics />
+      </FadeInSection>
 
-      <EditableSuccessStories />
+      <FadeInSection>
+        <EditableSuccessStories />
+      </FadeInSection>
 
-      <EditableBeforeAfter />
+      <FadeInSection>
+        <EditableBeforeAfter />
+      </FadeInSection>
     </>
   );
 }

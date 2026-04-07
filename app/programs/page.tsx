@@ -5,6 +5,7 @@ import { createBrowserClient } from '@supabase/ssr';
 import EditableProgramsApproach from "@/components/EditableProgramsApproach";
 import Image from "next/image";
 import TestImage from "../../public/test1.jpg"
+import FadeInSection from "@/components/FadeInSection";
 
 interface Program {
   id: string;
@@ -515,6 +516,7 @@ export default function ProgramsPage() {
         </div>
       </div>
 
+      <FadeInSection>
       {selectedProgram ? (
         <>
           {/* Full-Width Hero Carousel */}
@@ -831,6 +833,7 @@ export default function ProgramsPage() {
           </div>
         </section>
       )}
+      </FadeInSection>
 
       {editingProgram && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">

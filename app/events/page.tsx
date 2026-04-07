@@ -5,6 +5,7 @@ import EditableHero from "@/components/EditableHero";
 import EditableUpcomingEvents from "@/components/EditableUpcomingEvents";
 import EditablePastEvents from "@/components/EditablePastEvents";
 import EditableHostEvent from "@/components/EditableHostEvent";
+import FadeInSection from "@/components/FadeInSection";
 
 export default function EventsPage() {
   const [showRsvpModal, setShowRsvpModal] = useState(false);
@@ -17,16 +18,24 @@ export default function EventsPage() {
 
   return (
     <>
-      <EditableHero
-        variant="centered"
-        page="events"
-      />
+      <FadeInSection>
+        <EditableHero
+          variant="centered"
+          page="events"
+        />
+      </FadeInSection>
 
-      <EditableUpcomingEvents onRsvp={handleRsvp} />
+      <FadeInSection>
+        <EditableUpcomingEvents onRsvp={handleRsvp} />
+      </FadeInSection>
 
-      <EditablePastEvents />
+      <FadeInSection>
+        <EditablePastEvents />
+      </FadeInSection>
 
-      <EditableHostEvent />
+      <FadeInSection>
+        <EditableHostEvent />
+      </FadeInSection>
 
       {showRsvpModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">

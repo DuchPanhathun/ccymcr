@@ -10,6 +10,7 @@ import EditableBeforeAfter from "@/components/EditableBeforeAfter";
 import EditableTimeline from "@/components/EditableTimeline";
 import EditableTeam from "@/components/EditableTeam";
 import EditablePartners from "@/components/EditablePartners";
+import FadeInSection from "@/components/FadeInSection";
 
 export const metadata: Metadata = {
   title: "About Us - Our Mission, Vision, Values, Impact & Team",
@@ -25,12 +26,16 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <EditableHero
-        variant="centered"
-        page="about"
-      />
+      <FadeInSection>
+        <EditableHero
+          variant="centered"
+          page="about"
+        />
+      </FadeInSection>
 
-      <EditableAboutContent />
+      <FadeInSection>
+        <EditableAboutContent />
+      </FadeInSection>
 
       {/* <EditableMissionContent /> */}
 
@@ -38,17 +43,27 @@ export default function AboutPage() {
 
       {/* <EditableMissionCommitment /> */}
 
-      <EditableImpactMetrics />
+      <FadeInSection>
+        <EditableImpactMetrics />
+      </FadeInSection>
 
-      <EditableSuccessStories />
+      <FadeInSection>
+        <EditableSuccessStories />
+      </FadeInSection>
 
-      <EditableBeforeAfter />
+      <FadeInSection>
+        <EditableBeforeAfter />
+      </FadeInSection>
 
       {/* <EditableTimeline /> */}
 
-      <EditableTeam />
+      <FadeInSection>
+        <EditableTeam />
+      </FadeInSection>
 
-      <EditablePartners />
+      <FadeInSection>
+        <EditablePartners />
+      </FadeInSection>
     </>
   );
 }

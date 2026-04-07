@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import NetworkPageContent from "@/components/NetworkPageContent";
+import FadeInSection from "@/components/FadeInSection";
 import type { NetworkMember } from "@/types/network";
 
 export default async function NetworkPage() {
@@ -26,6 +27,7 @@ export default async function NetworkPage() {
   const clubCategories = ["all", ...new Set(childYouthClubsList.map((m) => m.category))].sort();
 
   return (
+    <FadeInSection>
     <NetworkPageContent
       networkMembersList={networkMembersList}
       networkProvinces={networkProvinces}
@@ -34,5 +36,6 @@ export default async function NetworkPage() {
       clubProvinces={clubProvinces}
       clubCategories={clubCategories}
     />
+    </FadeInSection>
   );
 }

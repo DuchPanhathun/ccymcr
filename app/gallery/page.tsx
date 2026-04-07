@@ -4,21 +4,29 @@ import EditableHero from "@/components/EditableHero";
 import EditableGallery from "@/components/EditableGallery";
 import EditableVideoStories from "@/components/EditableVideoStories";
 import { useSiteLanguage } from "@/lib/useSiteLanguage";
+import FadeInSection from "@/components/FadeInSection";
 
 export default function GalleryPage() {
   const isKhmer = useSiteLanguage() === "km";  
   return (
     <>
-      <EditableHero
-        variant="centered"
-        page="gallery"
-      />
+      <FadeInSection>
+        <EditableHero
+          variant="centered"
+          page="gallery"
+        />
+      </FadeInSection>
 
-      <EditableGallery />
+      <FadeInSection>
+        <EditableGallery />
+      </FadeInSection>
 
-      <EditableVideoStories />
+      <FadeInSection>
+        <EditableVideoStories />
+      </FadeInSection>
 
-      <section className="py-20 bg-white">
+      <FadeInSection>
+        <section className="py-20 bg-white">
         <div className="mx-auto max-w-7xl px-6 text-center">
           <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-6">{isKhmer ? "ចែករំលែករូបថតរបស់អ្នក" : "Share Your Photos"}</h2>
           <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
@@ -32,6 +40,7 @@ export default function GalleryPage() {
           </a>
         </div>
       </section>
+      </FadeInSection>
     </>
   );
 }

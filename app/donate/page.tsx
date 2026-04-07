@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Hero from "@/components/Hero";
 import SectionHeading from "@/components/SectionHeading";
+import FadeInSection from "@/components/FadeInSection";
 
 export default function DonatePage() {
   const [donationType, setDonationType] = useState<"once" | "monthly">("once");
@@ -23,12 +24,15 @@ export default function DonatePage() {
 
   return (
     <>
+      <FadeInSection>
       <Hero
         variant="centered"
         title="Support Our Mission"
         subtitle="Your generosity transforms lives. 95% of donations go directly to programs helping communities worldwide."
       />
+      </FadeInSection>
 
+      <FadeInSection>
       <section className="py-20 bg-white">
         <div className="mx-auto max-w-7xl px-6">
           <div className="grid lg:grid-cols-2 gap-16">
@@ -278,7 +282,9 @@ export default function DonatePage() {
           </div>
         </div>
       </section>
+      </FadeInSection>
 
+      <FadeInSection>
       <section className="py-20 bg-gray-50">
         <div className="mx-auto max-w-7xl px-6">
           <SectionHeading
@@ -343,6 +349,7 @@ export default function DonatePage() {
           </div>
         </div>
       </section>
+      </FadeInSection>
     </>
   );
 }

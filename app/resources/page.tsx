@@ -14,6 +14,7 @@ import Link from "next/link";
 import { createBrowserClient } from '@supabase/ssr';
 import { useEffect } from "react";
 import { useSiteLanguage } from "@/lib/useSiteLanguage";
+import FadeInSection from "@/components/FadeInSection";
 import type {
   AnnualReportRow,
   FinancialDocumentRow,
@@ -429,6 +430,7 @@ export default function ResourcesPage() {
       </div>
 
       {activeTab === "reports" && (
+        <FadeInSection>
         <ResourcesTransparencyTab
           transparencyPage={transparencyPage}
           transparencyPageId={transparencyPageId}
@@ -440,9 +442,11 @@ export default function ResourcesPage() {
           onRefresh={refreshTransparency}
           migrationNeeded={transparencyMigrationNeeded}
         />
+        </FadeInSection>
       )}
 
       {activeTab === "news" && (
+        <FadeInSection>
         <>
           {!mounted ? (
             <section className="py-20 bg-white">
@@ -1053,9 +1057,11 @@ export default function ResourcesPage() {
             </>
           )}
         </>
+        </FadeInSection>
       )}
 
       {activeTab === "events" && (
+        <FadeInSection>
         <>
           {/* <EditableUpcomingEvents onRsvp={handleRsvp} /> */}
 
@@ -1130,9 +1136,11 @@ export default function ResourcesPage() {
             </div>
           )}
         </>
+        </FadeInSection>
       )}
 
       {activeTab === "gallery" && (
+        <FadeInSection>
         <>
           <EditableGallery />
 
@@ -1153,6 +1161,7 @@ export default function ResourcesPage() {
             </div>
           </section>
         </>
+        </FadeInSection>
       )}
     </>
   );

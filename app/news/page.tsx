@@ -8,6 +8,7 @@ import EditableHero from "@/components/EditableHero";
 import EditablePressItems from "@/components/EditablePressItems";
 import SectionHeading from "@/components/SectionHeading";
 import Link from "next/link";
+import FadeInSection from "@/components/FadeInSection";
 
 interface Article {
   id: string;
@@ -234,11 +235,14 @@ export default function NewsPage() {
 
   return (
     <>
+      <FadeInSection>
       <EditableHero
         variant="centered"
         page="news"
       />
+      </FadeInSection>
 
+      <FadeInSection>
       <section className="py-20 bg-white relative group">
         {isAuthenticated && !isEditing && (
           <button
@@ -642,7 +646,9 @@ export default function NewsPage() {
           </div>
         </div>
       )}
+      </FadeInSection>
 
+      <FadeInSection>
       <section className="py-20 bg-gray-50">
         <div className="mx-auto max-w-7xl px-6">
           <div className="max-w-3xl mx-auto text-center">
@@ -667,8 +673,11 @@ export default function NewsPage() {
           </div>
         </div>
       </section>
+      </FadeInSection>
 
+      <FadeInSection>
       <EditablePressItems />
+      </FadeInSection>
     </>
   );
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Hero from "@/components/Hero";
 import SectionHeading from "@/components/SectionHeading";
+import FadeInSection from "@/components/FadeInSection";
 
 export default function FAQPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -145,12 +146,15 @@ export default function FAQPage() {
 
   return (
     <>
+      <FadeInSection>
       <Hero
         variant="centered"
         title="Frequently Asked Questions"
         subtitle="Find answers to common questions about our work, donations, volunteering, and impact."
       />
+      </FadeInSection>
 
+      <FadeInSection>
       <section className="py-20 bg-white">
         <div className="mx-auto max-w-4xl px-6">
           <div className="relative mb-8">
@@ -224,7 +228,9 @@ export default function FAQPage() {
           )}
         </div>
       </section>
+      </FadeInSection>
 
+      <FadeInSection>
       <section className="py-20 bg-gray-50">
         <div className="mx-auto max-w-7xl px-6">
           <SectionHeading eyebrow="Need More Help?" title="Still Have Questions?" subtitle="We're here to help." />
@@ -285,6 +291,7 @@ export default function FAQPage() {
           </div>
         </div>
       </section>
+      </FadeInSection>
     </>
   );
 }

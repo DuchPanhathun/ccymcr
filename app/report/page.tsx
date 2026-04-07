@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Hero from "@/components/Hero";
 import SectionHeading from "@/components/SectionHeading";
+import FadeInSection from "@/components/FadeInSection";
 
 export default function ReportPage() {
   const [formData, setFormData] = useState({
@@ -57,12 +58,15 @@ export default function ReportPage() {
 
   return (
     <>
+      <FadeInSection>
       <Hero
         variant="centered"
         title="Report a Case"
         subtitle="Help us maintain our standards of integrity, safety, and accountability. All reports are treated seriously and confidentially."
       />
+      </FadeInSection>
 
+      <FadeInSection>
       <section className="py-20 bg-white">
         <div className="mx-auto max-w-4xl px-6">
           <div className="bg-secondary-blue/5 border border-secondary-blue/20 rounded-2xl p-8 mb-12">
@@ -279,7 +283,9 @@ export default function ReportPage() {
           </form>
         </div>
       </section>
+      </FadeInSection>
 
+      <FadeInSection>
       <section className="py-20 bg-gray-50">
         <div className="mx-auto max-w-7xl px-6">
           <SectionHeading eyebrow="Alternative Options" title="Other Ways to Report" />
@@ -344,6 +350,7 @@ export default function ReportPage() {
           </div>
         </div>
       </section>
+      </FadeInSection>
     </>
   );
 }

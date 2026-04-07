@@ -4,6 +4,7 @@ import { useState } from "react";
 import Hero from "@/components/Hero";
 import SectionHeading from "@/components/SectionHeading";
 import Card from "@/components/Card";
+import FadeInSection from "@/components/FadeInSection";
 
 export default function VolunteerPage() {
   const [formData, setFormData] = useState({
@@ -87,13 +88,16 @@ export default function VolunteerPage() {
 
   return (
     <>
+      <FadeInSection>
       <Hero
         variant="centered"
         title="Volunteer With Us"
         subtitle="Join our global community of volunteers making a real difference. Whether on the ground or from home, your time and skills can change lives."
         primaryCTA={{ text: "Apply Now", href: "#apply" }}
       />
+      </FadeInSection>
 
+      <FadeInSection>
       <section className="py-20 bg-white">
         <div className="mx-auto max-w-7xl px-6">
           <SectionHeading
@@ -139,7 +143,9 @@ export default function VolunteerPage() {
           </div>
         </div>
       </section>
+      </FadeInSection>
 
+      <FadeInSection>
       <section className="py-20 bg-gray-50">
         <div className="mx-auto max-w-7xl px-6">
           <SectionHeading
@@ -190,7 +196,9 @@ export default function VolunteerPage() {
           </div>
         </div>
       </section>
+      </FadeInSection>
 
+      <FadeInSection>
       <section id="apply" className="py-20 bg-white">
         <div className="mx-auto max-w-4xl px-6">
           <SectionHeading
@@ -341,10 +349,13 @@ export default function VolunteerPage() {
           </form>
         </div>
       </section>
+      </FadeInSection>
 
+      <FadeInSection>
       <section className="py-20 bg-gray-50">
         <div className="mx-auto max-w-7xl px-6">
-          <SectionHeading eyebrow="FAQ" title="Common Questions" />
+          <SectionHeading
+            eyebrow="FAQ" title="Common Questions" />
           <div className="max-w-3xl mx-auto space-y-4">
             <details className="bg-white rounded-xl p-6 shadow-md group">
               <summary className="font-bold text-gray-900 cursor-pointer list-none flex items-center justify-between">
@@ -421,6 +432,7 @@ export default function VolunteerPage() {
           </div>
         </div>
       </section>
+      </FadeInSection>
     </>
   );
 }

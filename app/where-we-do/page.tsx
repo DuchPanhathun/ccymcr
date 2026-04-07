@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import EditableHero from "@/components/EditableHero";
 import EditableWhereWeDo from "@/components/EditableWhereWeDo";
+import FadeInSection from "@/components/FadeInSection";
 
 export const metadata: Metadata = {
   title: "Where We Do - Our Reach & Impact Areas",
@@ -16,7 +17,9 @@ export const metadata: Metadata = {
 export default function WhereWeDoPage() {
   return (
     <>
-      <EditableWhereWeDo />
+      <FadeInSection>
+        <EditableWhereWeDo />
+      </FadeInSection>
     </>
   );
 }
