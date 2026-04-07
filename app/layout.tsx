@@ -4,6 +4,7 @@ import "./globals.css";
 import "leaflet/dist/leaflet.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { createClient } from "@/lib/supabase/server";
 
 const battambang = Battambang({
   variable: "--font-battambang",
@@ -25,119 +26,152 @@ const geistMono = Geist_Mono({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ccymcr.org';
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "CCYMCR - Cambodia Children and Young People Movement for Child Rights",
-    template: "%s | CCYMCR",
-  },
-  description: "Cambodia Children and Young People Movement for Child Rights (CCYMCR) is a leading NGO empowering children and youth in Cambodia through education, advocacy, and child protection programs. Join us in creating lasting change.",
-  keywords: [
-    "CCYMCR",
-    "Cambodia children rights",
-    "child rights Cambodia",
-    "youth empowerment Cambodia",
-    "child protection Cambodia",
-    "NGO Cambodia",
-    "children NGO",
-    "youth movement Cambodia",
-    "child advocacy",
-    "education Cambodia",
-    "volunteer Cambodia",
-    "donate to children",
-    "child welfare Cambodia",
-    "youth development",
-    "human rights Cambodia",
-  ],
-  authors: [{ name: "CCYMCR" }],
-  creator: "CCYMCR",
-  publisher: "CCYMCR",
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+async function getSiteMetadata() {
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from('site_metadata')
+      .select('*')
+      .limit(1)
+      .single();
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const data = await getSiteMetadata();
+
+  const title = data?.site_title || 'CCYMCR - Cambodia Children and Young People Movement for Child Rights';
+  const titleTemplate = data?.site_title_template || '%s | CCYMCR';
+  const description = data?.site_description || 'Cambodia Children and Young People Movement for Child Rights (CCYMCR) is a leading NGO empowering children and youth in Cambodia through education, advocacy, and child protection programs. Join us in creating lasting change.';
+  const keywords: string[] = data?.keywords || [
+    "CCYMCR", "Cambodia children rights", "child rights Cambodia",
+    "youth empowerment Cambodia", "child protection Cambodia", "NGO Cambodia",
+    "children NGO", "youth movement Cambodia", "child advocacy",
+    "education Cambodia", "volunteer Cambodia", "donate to children",
+    "child welfare Cambodia", "youth development", "human rights Cambodia",
+  ];
+  const ogTitle = data?.og_title || 'CCYMCR - Empowering Children and Youth in Cambodia';
+  const ogDescription = data?.og_description || 'Cambodia Children and Young People Movement for Child Rights (CCYMCR) is a leading NGO empowering children and youth in Cambodia through education, advocacy, and child protection programs.';
+  const ogImage = data?.og_image || '/og-image.jpg';
+  const twitterTitle = data?.twitter_title || 'CCYMCR - Empowering Children and Youth in Cambodia';
+  const twitterDescription = data?.twitter_description || 'Cambodia Children and Young People Movement for Child Rights (CCYMCR) is a leading NGO empowering children and youth in Cambodia through education, advocacy, and child protection programs.';
+  const twitterCreator = data?.twitter_creator || '@CCYMCR';
+
+  const ogImageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`;
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: title,
+      template: titleTemplate,
+    },
+    description,
+    keywords,
+    authors: [{ name: "CCYMCR" }],
+    creator: "CCYMCR",
+    publisher: "CCYMCR",
+    robots: {
       index: true,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    alternateLocale: ["km_KH"],
-    url: siteUrl,
-    siteName: "CCYMCR - Cambodia Children and Young People Movement for Child Rights",
-    title: "CCYMCR - Empowering Children and Youth in Cambodia",
-    description: "Cambodia Children and Young People Movement for Child Rights (CCYMCR) is a leading NGO empowering children and youth in Cambodia through education, advocacy, and child protection programs.",
-    images: [
-      {
-        url: `${siteUrl}/og-image.jpg`,
-        width: 1200,
-        height: 630,
-        alt: "CCYMCR - Cambodia Children and Young People Movement for Child Rights",
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
       },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "CCYMCR - Empowering Children and Youth in Cambodia",
-    description: "Cambodia Children and Young People Movement for Child Rights (CCYMCR) is a leading NGO empowering children and youth in Cambodia through education, advocacy, and child protection programs.",
-    images: [`${siteUrl}/og-image.jpg`],
-    creator: "@CCYMCR",
-  },
-  facebook: {
-    appId: process.env.NEXT_PUBLIC_FACEBOOK_APP_ID,
-  },
-  verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION,
-    yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION,
-  },
-  alternates: {
-    canonical: siteUrl,
-    languages: {
-      'en-US': siteUrl,
-      'km-KH': `${siteUrl}/km`,
     },
-  },
-  icons: {
-    icon: '/ccymcr.ico',
-  },
-  category: "Non-Profit Organization",
-};
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      alternateLocale: ["km_KH"],
+      url: siteUrl,
+      siteName: title,
+      title: ogTitle,
+      description: ogDescription,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: twitterTitle,
+      description: twitterDescription,
+      images: [ogImageUrl],
+      creator: twitterCreator,
+    },
+    facebook: {
+      appId: process.env.NEXT_PUBLIC_FACEBOOK_APP_ID,
+    },
+    verification: {
+      google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION,
+      yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION,
+    },
+    alternates: {
+      canonical: siteUrl,
+      languages: {
+        'en-US': siteUrl,
+        'km-KH': `${siteUrl}/km`,
+      },
+    },
+    icons: {
+      icon: '/ccymcr.ico',
+    },
+    category: "Non-Profit Organization",
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const data = await getSiteMetadata();
+
+  const orgName = data?.org_name || 'Cambodia Children and Young People Movement for Child Rights';
+  const orgAlternateName = data?.org_alternate_name || 'CCYMCR';
+  const orgDescription = data?.org_description || 'Cambodia Children and Young People Movement for Child Rights (CCYMCR) is a leading NGO empowering children and youth in Cambodia through education, advocacy, and child protection programs.';
+  const orgLogo = data?.org_logo || '/logo.png';
+  const orgFoundingDate = data?.org_founding_date || '2010';
+  const orgEmail = data?.org_email || 'info@ccymcr.org';
+  const orgAddressCountry = data?.org_address_country || 'Cambodia';
+  const orgAddressRegion = data?.org_address_region || 'Phnom Penh';
+  const orgFacebookUrl = data?.org_facebook_url || 'https://www.facebook.com/CCYMCR/';
+
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "NGO",
-    "name": "Cambodia Children and Young People Movement for Child Rights",
-    "alternateName": "CCYMCR",
+    "name": orgName,
+    "alternateName": orgAlternateName,
     "url": siteUrl,
-    "logo": `${siteUrl}/logo.png`,
-    "description": "Cambodia Children and Young People Movement for Child Rights (CCYMCR) is a leading NGO empowering children and youth in Cambodia through education, advocacy, and child protection programs.",
+    "logo": orgLogo.startsWith('http') ? orgLogo : `${siteUrl}${orgLogo}`,
+    "description": orgDescription,
     "areaServed": {
       "@type": "Country",
-      "name": "Cambodia"
+      "name": orgAddressCountry
     },
-    "foundingDate": "2010",
+    "foundingDate": orgFoundingDate,
     "keywords": "child rights, youth empowerment, education, child protection, Cambodia NGO",
     "sameAs": [
-      "https://www.facebook.com/CCYMCR/"
+      orgFacebookUrl
     ],
     "contactPoint": {
       "@type": "ContactPoint",
       "contactType": "Customer Service",
-      "email": "info@ccymcr.org"
+      "email": orgEmail
     },
     "address": {
       "@type": "PostalAddress",
-      "addressCountry": "Cambodia",
-      "addressRegion": "Phnom Penh"
+      "addressCountry": orgAddressCountry,
+      "addressRegion": orgAddressRegion
     }
   };
 
