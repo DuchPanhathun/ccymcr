@@ -123,7 +123,7 @@ export async function generateMetadata(): Promise<Metadata> {
       },
     },
     icons: {
-      icon: '/ccymcr.ico',
+      icon: '/favicon.ico',
     },
     category: "Non-Profit Organization",
   };
