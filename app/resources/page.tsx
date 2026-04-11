@@ -29,7 +29,7 @@ interface NewsCategoryTabItem {
 
 const DEFAULT_NEWS_CATEGORY_TABS: NewsCategoryTabItem[] = [
   { id: "all", label_en: "All Stories", label_km: "ទាំងអស់រឿងរ៉ាវ" },
-  { id: "news", label_en: "News", label_km: "ព័ត៌មាន" },
+  { id: "news", label_en: "Newsletters", label_km: "អត្ថបទព័ត៌មាន" },
   { id: "case-study", label_en: "Case Studies", label_km: "រឿងរ៉ាវសាកល្បង" },
   { id: "success-story", label_en: "Success Stories", label_km: "រឿងរ៉ាវជោគជ័យ" },
   { id: "press", label_en: "Press Releases", label_km: "ព័ត៌មានចូលរួម" },
@@ -78,7 +78,6 @@ export default function ResourcesPage() {
   const [editingArticle, setEditingArticle] = useState<Article | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [newsCategoryItems, setNewsCategoryItems] =
     useState<NewsCategoryTabItem[]>(DEFAULT_NEWS_CATEGORY_TABS);
@@ -353,33 +352,33 @@ export default function ResourcesPage() {
     }
   };
 
-  const handleImageUpload = async (file: File) => {
-    if (!editingArticle) return;
+  // const handleImageUpload = async (file: File) => {
+  //   if (!editingArticle) return;
 
-    setIsUploadingImage(true);
-    try {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
-      const filePath = `news-articles/${fileName}`;
+  //   setIsUploadingImage(true);
+  //   try {
+  //     const fileExt = file.name.split('.').pop();
+  //     const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+  //     const filePath = `news-articles/${fileName}`;
 
-      const { error: uploadError } = await supabase.storage
-        .from('public-images')
-        .upload(filePath, file);
+  //     const { error: uploadError } = await supabase.storage
+  //       .from('public-images')
+  //       .upload(filePath, file);
 
-      if (uploadError) throw uploadError;
+  //     if (uploadError) throw uploadError;
 
-      const { data } = supabase.storage
-        .from('public-images')
-        .getPublicUrl(filePath);
+  //     const { data } = supabase.storage
+  //       .from('public-images')
+  //       .getPublicUrl(filePath);
 
-      setEditingArticle({ ...editingArticle, image_url: data.publicUrl });
-    } catch (error) {
-      console.error('Error uploading image:', error);
-      alert('Failed to upload image');
-    } finally {
-      setIsUploadingImage(false);
-    }
-  };
+  //     setEditingArticle({ ...editingArticle, image_url: data.publicUrl });
+  //   } catch (error) {
+  //     console.error('Error uploading image:', error);
+  //     alert('Failed to upload image');
+  //   } finally {
+  //     setIsUploadingImage(false);
+  //   }
+  // };
 
   const filteredArticles = activeCategory === "all" ? articles : articles.filter((a) => a.category === activeCategory);
   const featuredArticles = activeCategory === "all" 
@@ -401,7 +400,7 @@ export default function ResourcesPage() {
     isKhmer && a.read_time_km?.trim() ? a.read_time_km : a.read_time;
 
   const tabs = [
-    { id: "news" as const, label: isKhmer ? "ព័ត៌មាន" : "News" },
+    { id: "news" as const, label: isKhmer ? "អត្ថបទព័ត៌មាន" : "Newsletters" },
     { id: "events" as const, label: isKhmer ? "កម្មវិធី" : "Events" },
     { id: "gallery" as const, label: isKhmer ? "កម្រងរូបភាព" : "Gallery" },
     { id: "reports" as const, label: isKhmer ? "របាយការណ៍ប្រចាំឆ្នាំ" : "Annual Reports" },
@@ -493,115 +492,7 @@ export default function ResourcesPage() {
                 )}
 
                 <div className="mx-auto max-w-7xl px-6">
-                  {isEditing && newsCategoryDraft && (
-                    <div className="mb-10 max-w-4xl mx-auto p-6 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300">
-                      <h3 className="text-lg font-bold text-gray-900 mb-1">
-                        News filter categories
-                      </h3>
-                      <p className="text-sm text-gray-600 mb-4">
-                        Labels for the pill buttons. Filter IDs must stay aligned with article categories (do not change IDs unless you update articles). At least one category must remain; use Remove to drop a tab from the bar (articles with that category still exist—assign another category in each article if needed).
-                      </p>
-                      <div className="space-y-4 mb-4">
-                        {newsCategoryDraft.map((row, idx) => (
-                          <div
-                            key={row.id}
-                            className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
-                          >
-                            <div>
-                              <label className="block text-xs font-medium text-gray-500 mb-1">
-                                Filter ID
-                              </label>
-                              <input
-                                type="text"
-                                readOnly
-                                value={row.id}
-                                className="w-full px-3 py-2 border-2 border-gray-200 rounded-lg bg-gray-100 text-sm text-gray-700"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-medium text-gray-700 mb-1">
-                                English label
-                              </label>
-                              <input
-                                type="text"
-                                value={row.label_en}
-                                onChange={(e) => {
-                                  const next = [...newsCategoryDraft];
-                                  next[idx] = { ...next[idx], label_en: e.target.value };
-                                  setNewsCategoryDraft(next);
-                                }}
-                                className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none text-sm"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-medium text-gray-700 mb-1">
-                                Khmer label
-                              </label>
-                              <input
-                                type="text"
-                                value={row.label_km}
-                                onChange={(e) => {
-                                  const next = [...newsCategoryDraft];
-                                  next[idx] = { ...next[idx], label_km: e.target.value };
-                                  setNewsCategoryDraft(next);
-                                }}
-                                className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none text-sm"
-                                lang="km"
-                                dir="ltr"
-                              />
-                            </div>
-                            <div className="flex sm:justify-end sm:pb-0.5">
-                              <button
-                                type="button"
-                                onClick={() => removeNewsCategoryRow(idx)}
-                                disabled={newsCategoryDraft.length <= 1}
-                                title={
-                                  newsCategoryDraft.length <= 1
-                                    ? "At least one category is required"
-                                    : "Remove this filter tab"
-                                }
-                                className="w-full sm:w-auto px-3 py-2 rounded-lg border-2 border-red-200 text-red-700 text-sm font-semibold hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-                              >
-                                Remove
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleSaveNewsCategories}
-                        disabled={isSavingCategories || !newsCategoryRowId}
-                        className="px-5 py-2.5 bg-primary text-white font-semibold rounded-lg hover:bg-[#0d8a40] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        {isSavingCategories ? "Saving…" : "Save category labels"}
-                      </button>
-                      {!newsCategoryRowId && (
-                        <p className="mt-2 text-sm text-amber-700">
-                          Run migration <code className="bg-amber-100 px-1 rounded">071_resources_news_category_tabs.sql</code>{" "}
-                          to enable saving.
-                        </p>
-                      )}
-                    </div>
-                  )}
-
-                  <div className="flex flex-wrap gap-3 justify-center mb-12">
-                    {categories.map((category) => (
-                      <button
-                        key={category.id}
-                        onClick={() => setActiveCategory(category.id)}
-                        className={`px-6 py-2.5 rounded-full font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue ${
-                          activeCategory === category.id
-                            ? "bg-primary text-white shadow-lg"
-                            : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                        }`}
-                      >
-                        {category.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="grid md:grid-cols-3 gap-8 mb-20">
+                  <div className="space-y-8 mb-20">
                     {featuredArticles.map((article) => (
                       <div key={article.id} className="relative">
                         {isEditing && (
@@ -636,37 +527,51 @@ export default function ResourcesPage() {
                             </button>
                           </div>
                         )}
-                        <Link
-                          href={article.link}
-                          className="group block bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden hover:shadow-xl transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue"
-                        >
-                          <div className="aspect-video relative overflow-hidden bg-gradient-to-br from-primary/20 to-secondary-green/20">
-                            {article.image_url ? (
-                              <Image
-                                src={article.image_url}
-                                alt={articleTitle(article)}
-                                fill
-                                className="object-cover"
-                              />
-                            ) : null}
-                          </div>
-                          <div className="p-6">
-                            <div className="flex items-center gap-3 mb-3">
-                              <span className="px-3 py-1 rounded-full bg-primary/10 text-primary font-semibold text-xs uppercase">
-                                {article.category?.replace("-", " ")}
-                              </span>
-                              <span className="text-sm text-gray-500">{articleBadge(article)}</span>
+                        <div className="bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow">
+                          <div className="grid md:grid-cols-3 gap-8 p-8">
+                            <div className="md:col-span-2">
+                              <div className="flex items-start gap-4">
+                                <div className="w-16 h-16 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                                  <span className="text-xs font-bold text-primary uppercase text-center leading-tight px-1">
+                                    {article.category?.replace("-", " ")}
+                                  </span>
+                                </div>
+                                <div className="flex-1">
+                                  <h3 className="text-2xl font-bold text-gray-900 mb-2">{articleTitle(article)}</h3>
+                                  <p className="text-gray-600 leading-relaxed">{articleBlurb(article)}</p>
+                                </div>
+                              </div>
                             </div>
-                            <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-primary transition-colors">
-                              {articleTitle(article)}
-                            </h3>
-                            <p className="text-gray-600 text-sm leading-relaxed mb-4">{articleBlurb(article)}</p>
-                            <div className="flex items-center justify-between text-sm text-gray-500">
-                              <span>{articleAuthor(article)}</span>
-                              <span>{articleReadTime(article)}</span>
+
+                            <div className="flex flex-col justify-center gap-4">
+                              <Link
+                                href={article.link}
+                                className="w-full px-6 py-3 bg-primary text-white font-semibold rounded-lg hover:bg-[#0d8a40] transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue flex items-center justify-center gap-2"
+                              >
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                                  />
+                                </svg>
+                                Read Article
+                              </Link>
+                              {articleBadge(article) && (
+                                <p className="text-center text-sm text-gray-500">{articleBadge(article)}</p>
+                              )}
+                              <div className="text-center space-y-1">
+                                {articleAuthor(article) && (
+                                  <p className="text-sm text-gray-600">{articleAuthor(article)}</p>
+                                )}
+                                {articleReadTime(article) && (
+                                  <p className="text-sm text-gray-500">{articleReadTime(article)}</p>
+                                )}
+                              </div>
                             </div>
                           </div>
-                        </Link>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -682,7 +587,7 @@ export default function ResourcesPage() {
                     </div>
                   )}
 
-                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                  <div className="space-y-8">
                     {regularArticles.map((article) => (
                       <div key={article.id} className="relative">
                         {isEditing && (
@@ -717,37 +622,51 @@ export default function ResourcesPage() {
                             </button>
                           </div>
                         )}
-                        <Link
-                          href={article.link}
-                          className="group block bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden hover:shadow-xl transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue"
-                        >
-                          <div className="aspect-video relative overflow-hidden bg-gradient-to-br from-secondary-blue/20 to-primary/20">
-                            {article.image_url ? (
-                              <Image
-                                src={article.image_url}
-                                alt={articleTitle(article)}
-                                fill
-                                className="object-cover"
-                              />
-                            ) : null}
-                          </div>
-                          <div className="p-6">
-                            <div className="flex items-center gap-3 mb-3">
-                              <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-700 font-semibold text-xs uppercase">
-                                {article.category?.replace("-", " ")}
-                              </span>
-                              <span className="text-sm text-gray-500">{articleBadge(article)}</span>
+                        <div className="bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden hover:shadow-xl transition-shadow">
+                          <div className="grid md:grid-cols-3 gap-8 p-8">
+                            <div className="md:col-span-2">
+                              <div className="flex items-start gap-4">
+                                <div className="w-16 h-16 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                                  <span className="text-xs font-bold text-primary uppercase text-center leading-tight px-1">
+                                    {article.category?.replace("-", " ")}
+                                  </span>
+                                </div>
+                                <div className="flex-1">
+                                  <h3 className="text-2xl font-bold text-gray-900 mb-2">{articleTitle(article)}</h3>
+                                  <p className="text-gray-600 leading-relaxed">{articleBlurb(article)}</p>
+                                </div>
+                              </div>
                             </div>
-                            <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-primary transition-colors">
-                              {articleTitle(article)}
-                            </h3>
-                            <p className="text-gray-600 text-sm leading-relaxed mb-4">{articleBlurb(article)}</p>
-                            <div className="flex items-center justify-between text-sm text-gray-500">
-                              <span>{articleAuthor(article)}</span>
-                              <span>{articleReadTime(article)}</span>
+
+                            <div className="flex flex-col justify-center gap-4">
+                              <Link
+                                href={article.link}
+                                className="w-full px-6 py-3 bg-primary text-white font-semibold rounded-lg hover:bg-[#0d8a40] transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue flex items-center justify-center gap-2"
+                              >
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                                  />
+                                </svg>
+                                Read Article
+                              </Link>
+                              {articleBadge(article) && (
+                                <p className="text-center text-sm text-gray-500">{articleBadge(article)}</p>
+                              )}
+                              <div className="text-center space-y-1">
+                                {articleAuthor(article) && (
+                                  <p className="text-sm text-gray-600">{articleAuthor(article)}</p>
+                                )}
+                                {articleReadTime(article) && (
+                                  <p className="text-sm text-gray-500">{articleReadTime(article)}</p>
+                                )}
+                              </div>
                             </div>
                           </div>
-                        </Link>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -955,45 +874,6 @@ export default function ResourcesPage() {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-semibold mb-2">Article Image</label>
-                        {editingArticle.image_url && (
-                          <div className="mb-3 relative aspect-video rounded-lg overflow-hidden bg-gray-100">
-                            <Image
-                              src={editingArticle.image_url}
-                              alt="Article preview"
-                              fill
-                              className="object-cover"
-                            />
-                          </div>
-                        )}
-                        <div className="space-y-2">
-                          <label className="block">
-                            <span className="sr-only">Choose image</span>
-                            <input
-                              type="file"
-                              accept="image/*"
-                              onChange={(e) => {
-                                const file = e.target.files?.[0];
-                                if (file) handleImageUpload(file);
-                              }}
-                              disabled={isUploadingImage}
-                              className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-[#0d8a40] file:cursor-pointer disabled:opacity-50"
-                            />
-                          </label>
-                          {isUploadingImage && (
-                            <p className="text-xs text-primary">Uploading image...</p>
-                          )}
-                          <input
-                            type="text"
-                            value={editingArticle.image_url || ''}
-                            onChange={(e) => setEditingArticle({ ...editingArticle, image_url: e.target.value })}
-                            className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none text-sm"
-                            placeholder="Or paste image URL"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
                         <label className="flex items-center gap-2">
                           <input
                             type="checkbox"
@@ -1030,7 +910,7 @@ export default function ResourcesPage() {
                 </div>
               )}
 
-              <section className="py-20 bg-gray-50">
+              {/* <section className="py-20 bg-gray-50">
                 <div className="mx-auto max-w-7xl px-6">
                   <div className="max-w-3xl mx-auto text-center">
                     <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-6">{isKhmer ? "ជាវព្រឹត្តិប័ត្រព័ត៌មានរបស់យើង" : "Subscribe to Our Newsletter"}</h2>
@@ -1051,9 +931,9 @@ export default function ResourcesPage() {
                     <p className="text-sm text-gray-500 mt-4">{isKhmer ? "យើងគោរពភាពឯកជនរបស់អ្នក។ ឈប់ជាវនៅពេលណាក៏បាន។" : "We respect your privacy. Unsubscribe anytime."}</p>
                   </div>
                 </div>
-              </section>
+              </section> */}
 
-              <EditablePressItems />
+              {/* <EditablePressItems /> */}
             </>
           )}
         </>

@@ -18,7 +18,7 @@ export default function Footer() {
               <Image src={LogoImage} alt="CCYMCR Logo" width={100} height={100} />
             </div>
             <p className="text-sm leading-relaxed mb-4">
-              {isKhmer ? "ពង្រឹងសហគមន៍ និងបង្កើតការផ្លាស់ប្តូរយូរអង្វែងតាមរយៈកម្មវិធីប្រកបដោយនិរន្តរភាព និងសេវាកម្មដែលប្តេជ្ញាចិត្ត។" : "Empowering communities and creating lasting change through sustainable programs and dedicated service."}
+              {isKhmer ? "សមាគមចលនាកុមារនិងយុវជនកម្ពុជាដើម្បីសិទ្ធិកុមារ (ចលនាកុមារ) ជាបណ្តាញ ដែលដឹកនាំដោយយុវជននិងកុមារ ធ្វើការរួមគ្នាដើម្បីលើកកម្ពស់សិទ្ធិកុមារនៅកម្ពុជា។" : "CCYMCR is a Youth- and Child-led Network working to promote Child Rights in Cambodia."}
             </p>
             <div className="flex gap-3">
               <a

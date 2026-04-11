@@ -647,7 +647,7 @@ export default function NewsPage() {
         </div>
       )}
       </FadeInSection>
-
+{/* 
       <FadeInSection>
       <section className="py-20 bg-gray-50">
         <div className="mx-auto max-w-7xl px-6">
@@ -673,7 +673,7 @@ export default function NewsPage() {
           </div>
         </div>
       </section>
-      </FadeInSection>
+      </FadeInSection> */}
 
       <FadeInSection>
       <EditablePressItems />
