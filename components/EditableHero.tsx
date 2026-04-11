@@ -647,7 +647,7 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
             )}
           </div>
           {!isEditing && displayContent.background_images && displayContent.background_images.length > 1 && (
-            <div className="absolute top-110 left-1/2 transform -translate-x-1/2 flex gap-2 z-20">
+            <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex gap-2 z-20">
               {displayContent.background_images.map((_, index) => (
                 <button
                   key={index}
@@ -710,7 +710,7 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
         </div>
       )}
 
-      <div className="mx-auto max-w-7xl px-6 py-16 md:py-24 flex flex-col-reverse md:flex-row items-center gap-12">
+      <div className="mx-auto max-w-7xl px-6 py-6 md:py-24 flex flex-col-reverse md:flex-row items-center gap-6 md:gap-12">
         <div className="flex-1 max-w-xl">
           {isEditing ? (
             <>
@@ -832,7 +832,7 @@ export default function EditableHero({ variant = 'default', page = 'home' }: Edi
             </div>
           )}
         </div>
-        <div className="flex-1 relative">
+        <div className="flex-1 relative w-full">
           {isEditing ? (
             <div className="space-y-4">
               <div className="w-full aspect-[4/3] rounded-2xl bg-gray-100 shadow-2xl overflow-hidden relative">
