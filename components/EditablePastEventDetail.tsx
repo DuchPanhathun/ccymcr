@@ -298,7 +298,7 @@ export default function EditablePastEventDetail({ initialEvent }: { initialEvent
       <div className="bg-white border-b border-gray-100">
         <div className="mx-auto max-w-4xl px-6 py-6 flex flex-wrap items-center justify-between gap-4">
           <Link
-            href="/events"
+            href="/resources#events"
             className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-[#0d8a40] transition-colors"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -452,7 +452,7 @@ export default function EditablePastEventDetail({ initialEvent }: { initialEvent
                 </section>
               )}
 
-              {displaySpots.trim() && (
+              {/* {displaySpots.trim() && (
                 <div
                   className={`flex items-center gap-2 text-gray-700 pt-6 border-t border-gray-200 ${
                     isKhmer && event.spots_km?.trim() ? 'font-khmer' : ''
@@ -463,7 +463,7 @@ export default function EditablePastEventDetail({ initialEvent }: { initialEvent
                   </svg>
                   <span>{displaySpots.trim()}</span>
                 </div>
-              )}
+              )} */}
             </div>
 
             {event.collage_image_urls.length > 0 && (
