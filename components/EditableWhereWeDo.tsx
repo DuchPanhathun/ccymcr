@@ -273,8 +273,8 @@ export default function EditableWhereWeDo() {
       {/* Scope and Target Areas Section */}
       <section className="py-16 md:py-16 bg-white">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="flex gap-6">
-            <div className="mb-6 w-1/2">
+          <div className="flex flex-col md:flex-row gap-6">
+            <div className="mb-6 w-full md:w-1/2">
               <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
                 {isKhmer ? displayContent.scope_title_km : displayContent.scope_title_en}
               </h2>
@@ -451,7 +451,7 @@ export default function EditableWhereWeDo() {
                 )}
               </div>
             </div>
-            <div className="rounded-lg overflow-hidden shadow-md mb-6 w-1/2">
+            <div className="rounded-lg overflow-hidden shadow-md mb-6 w-full md:w-1/2">
               <ProvinceMap 
                 selectedProvinceIds={displayContent.selected_province_ids || []}
                 currentProvinces={displayContent.current_province_names}
