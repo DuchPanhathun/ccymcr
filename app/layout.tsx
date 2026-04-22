@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Battambang, Geist_Mono, Lato } from "next/font/google";
 import "./globals.css";
 import "leaflet/dist/leaflet.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import ConditionalShell from "@/components/ConditionalShell";
 import { createClient } from "@/lib/supabase/server";
 
 const battambang = Battambang({
@@ -187,9 +186,7 @@ export default async function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col">
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <ConditionalShell>{children}</ConditionalShell>
       </body>
     </html>
   );

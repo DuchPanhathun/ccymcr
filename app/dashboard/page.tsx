@@ -119,6 +119,24 @@ export default async function DashboardPage() {
                 </div>
               </div>
 
+              {/* Quick Links */}
+              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Link
+                  href="/linktree"
+                  className="group flex items-center gap-4 bg-white border border-gray-200 rounded-lg p-5 shadow-sm hover:shadow-md hover:border-primary transition-all"
+                >
+                  <div className="w-11 h-11 rounded-lg bg-primary/10 flex items-center justify-center text-primary text-lg font-bold group-hover:bg-primary group-hover:text-white transition-colors">
+                    🔗
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">Manage Linktree</p>
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      Customize your public social media links page
+                    </p>
+                  </div>
+                </Link>
+              </div>
+
               {/* Site Metadata & SEO Settings */}
               <div className="mt-8">
                 <EditableSiteMetadata />

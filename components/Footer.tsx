@@ -22,7 +22,7 @@ export default function Footer() {
             </p>
             <div className="flex gap-3">
               <a
-                href="#"
+                href="https://www.facebook.com/share/1ERy55qGM8/?mibextid=wwXIfr"
                 className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary transition-colors focus:outline-none focus:ring-2 focus:ring-secondary-blue"
                 aria-label="Facebook"
               >
@@ -40,7 +40,7 @@ export default function Footer() {
                 </svg>
               </a> */}
               <a
-                href="#"
+                href="https://t.me/+shmmdpTEMShiZTM1"
                 className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary transition-colors focus:outline-none focus:ring-2 focus:ring-secondary-blue"
                 aria-label="Telegram"
               >
