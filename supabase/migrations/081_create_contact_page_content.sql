@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS contact_page_content (
   social_description_km TEXT,
 
   -- Social links stored as JSONB array
-  -- Each entry: { name, url, icon (emoji) }
+  -- Each entry: { name, url, icon (FontAwesome brand icon name, e.g. "facebook") }
   social_links JSONB DEFAULT '[]'::jsonb,
 
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),

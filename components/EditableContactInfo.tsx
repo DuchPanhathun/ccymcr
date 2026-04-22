@@ -4,6 +4,42 @@ import { useState, useEffect } from "react";
 import SectionHeading from "@/components/SectionHeading";
 import { useSiteLanguage } from "@/lib/useSiteLanguage";
 import { createBrowserClient } from "@supabase/ssr";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
+import {
+  faFacebook,
+  faXTwitter,
+  faInstagram,
+  faLinkedin,
+  faYoutube,
+  faTiktok,
+  faTelegram,
+  faWhatsapp,
+  faPinterest,
+  faSnapchat,
+  faThreads,
+  faDiscord,
+  faGithub,
+} from "@fortawesome/free-brands-svg-icons";
+import { faLink } from "@fortawesome/free-solid-svg-icons";
+
+const SOCIAL_ICON_MAP: Record<string, IconDefinition> = {
+  facebook: faFacebook,
+  "x-twitter": faXTwitter,
+  twitter: faXTwitter,
+  instagram: faInstagram,
+  linkedin: faLinkedin,
+  youtube: faYoutube,
+  tiktok: faTiktok,
+  telegram: faTelegram,
+  whatsapp: faWhatsapp,
+  pinterest: faPinterest,
+  snapchat: faSnapchat,
+  threads: faThreads,
+  discord: faDiscord,
+  github: faGithub,
+  link: faLink,
+};
 
 interface Office {
   name: string;
@@ -183,7 +219,7 @@ export default function EditableContactInfo() {
     if (!editForm) return;
     setEditForm({
       ...editForm,
-      social_links: [...editForm.social_links, { name: "", url: "#", icon: "🔗" }],
+      social_links: [...editForm.social_links, { name: "", url: "#", icon: "link" }],
     });
   };
 
@@ -432,7 +468,7 @@ export default function EditableContactInfo() {
                     <div key={idx} className="bg-white rounded-lg p-3 mb-3 border border-gray-200 relative">
                         <button onClick={() => removeSocial(idx)} className="absolute top-2 right-2 text-red-500 hover:text-red-700 text-sm">✕</button>
                         <div className="grid grid-cols-3 gap-3">
-                        <input placeholder="Icon (emoji)" value={link.icon} onChange={(e) => updateSocial(idx, "icon", e.target.value)} className="px-3 py-2 border rounded-lg text-center" />
+                        <input placeholder="Icon (e.g. facebook)" value={link.icon} onChange={(e) => updateSocial(idx, "icon", e.target.value)} className="px-3 py-2 border rounded-lg" />
                         <input placeholder="Name" value={link.name} onChange={(e) => updateSocial(idx, "name", e.target.value)} className="px-3 py-2 border rounded-lg" />
                         <input placeholder="URL" value={link.url} onChange={(e) => updateSocial(idx, "url", e.target.value)} className="px-3 py-2 border rounded-lg" />
                         </div>
@@ -510,7 +546,7 @@ export default function EditableContactInfo() {
       </div>
 
       {/* ===== DISPLAY: DEPARTMENTS ===== */}
-      {!isEditing && (
+      {/* {!isEditing && (
         <section className="py-20 bg-gray-50">
           <div className="mx-auto max-w-7xl px-6">
             <SectionHeading align="middle" title={isKhmer ? "ទំនាក់ទំនងតាមផ្នែក" : "Reach the Right Team"} />
@@ -529,7 +565,7 @@ export default function EditableContactInfo() {
             </div>
           </div>
         </section>
-      )}
+      )} */}
 
       {/* ===== DISPLAY: SOCIAL MEDIA ===== */}
       {!isEditing && (
@@ -552,7 +588,11 @@ export default function EditableContactInfo() {
                     className="w-12 h-12 rounded-full bg-white shadow-md flex items-center justify-center hover:scale-110 transition-transform focus:outline-none focus:ring-2 focus:ring-secondary-blue"
                     aria-label={social.name}
                   >
-                    <span className="text-xl">{social.icon}</span>
+                    <FontAwesomeIcon
+                        icon={SOCIAL_ICON_MAP[social.icon] ?? faLink}
+                        className="w-5 h-5"
+                        style={{ width: "1.25rem", height: "1.25rem" }}
+                      />
                   </a>
                 ))}
               </div>

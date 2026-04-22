@@ -132,68 +132,97 @@ export default function EditablePastEvents() {
     setEditingEvent(event);
   };
 
+  const handleAddEvent = () => {
+    setEditingEvent({
+      id: '__new__',
+      title: '',
+      date: '',
+      time: '',
+      location: '',
+      description: '',
+      goal: '',
+      attendees: '',
+      title_km: '',
+      date_km: '',
+      time_km: '',
+      location_km: '',
+      description_km: '',
+      goal_km: '',
+      spots_km: '',
+      image_url: '',
+      collage_image_urls: [],
+      date_sort: '',
+    });
+  };
+
   const handleSaveEvent = async () => {
     if (!editingEvent) return;
     if (!editingEvent.title?.trim() && !editingEvent.title_km?.trim()) return;
 
+    const isNew = editingEvent.id === '__new__';
     setIsSaving(true);
     try {
-      // Update the event in the database
+      const payload = {
+        title: editingEvent.title,
+        date: editingEvent.date,
+        time: editingEvent.time ?? '',
+        location: editingEvent.location ?? '',
+        description: editingEvent.description ?? '',
+        goal: editingEvent.goal ?? '',
+        spots: editingEvent.attendees,
+        title_km: editingEvent.title_km ?? null,
+        date_km: editingEvent.date_km ?? null,
+        time_km: editingEvent.time_km ?? null,
+        location_km: editingEvent.location_km ?? null,
+        description_km: editingEvent.description_km ?? null,
+        goal_km: editingEvent.goal_km ?? null,
+        spots_km: editingEvent.spots_km ?? null,
+        image_url: editingEvent.image_url,
+        collage_image_urls: editingEvent.collage_image_urls,
+        date_sort: editingEvent.date_sort,
+        category: 'Past Event',
+        price: '',
+        display_order: 0,
+      };
+
       const response = await fetch('/api/events', {
-        method: 'PUT',
+        method: isNew ? 'POST' : 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: editingEvent.id,
-          title: editingEvent.title,
-          date: editingEvent.date,
-          time: editingEvent.time ?? '',
-          location: editingEvent.location ?? '',
-          description: editingEvent.description ?? '',
-          goal: editingEvent.goal ?? '',
-          spots: editingEvent.attendees,
-          title_km: editingEvent.title_km ?? null,
-          date_km: editingEvent.date_km ?? null,
-          time_km: editingEvent.time_km ?? null,
-          location_km: editingEvent.location_km ?? null,
-          description_km: editingEvent.description_km ?? null,
-          goal_km: editingEvent.goal_km ?? null,
-          spots_km: editingEvent.spots_km ?? null,
-          image_url: editingEvent.image_url,
-          collage_image_urls: editingEvent.collage_image_urls,
-          date_sort: editingEvent.date_sort,
-          category: 'Past Event',
-          price: '',
-          display_order: 0,
-        }),
+        body: JSON.stringify(isNew ? payload : { ...payload, id: editingEvent.id }),
       });
 
       if (response.ok) {
-        const updatedEvent = await response.json();
-        setEvents(events.map((e) => (e.id === updatedEvent.id ? {
-          id: updatedEvent.id,
-          title: updatedEvent.title,
-          date: updatedEvent.date,
-          time: updatedEvent.time,
-          location: updatedEvent.location,
-          description: updatedEvent.description,
-          goal: updatedEvent.goal,
-          attendees: updatedEvent.spots,
-          title_km: updatedEvent.title_km,
-          date_km: updatedEvent.date_km,
-          time_km: updatedEvent.time_km,
-          location_km: updatedEvent.location_km,
-          description_km: updatedEvent.description_km,
-          goal_km: updatedEvent.goal_km,
-          spots_km: updatedEvent.spots_km,
-          image_url: updatedEvent.image_url,
+        const savedEvent = await response.json();
+        const mapped: PastEvent = {
+          id: savedEvent.id,
+          title: savedEvent.title,
+          date: savedEvent.date,
+          time: savedEvent.time,
+          location: savedEvent.location,
+          description: savedEvent.description,
+          goal: savedEvent.goal,
+          attendees: savedEvent.spots,
+          title_km: savedEvent.title_km,
+          date_km: savedEvent.date_km,
+          time_km: savedEvent.time_km,
+          location_km: savedEvent.location_km,
+          description_km: savedEvent.description_km,
+          goal_km: savedEvent.goal_km,
+          spots_km: savedEvent.spots_km,
+          image_url: savedEvent.image_url,
           collage_image_urls: getCollageUrls({
-            collage_image_urls: updatedEvent.collage_image_urls,
-            collage_image_url: updatedEvent.collage_image_url ?? null,
+            collage_image_urls: savedEvent.collage_image_urls,
+            collage_image_url: savedEvent.collage_image_url ?? null,
           }),
-          date_sort: updatedEvent.date_sort,
-        } : e)));
+          date_sort: savedEvent.date_sort,
+        };
+        if (isNew) {
+          setEvents([...events, mapped]);
+        } else {
+          setEvents(events.map((e) => (e.id === mapped.id ? mapped : e)));
+        }
       } else {
-        alert('Failed to update event');
+        alert(isNew ? 'Failed to add event' : 'Failed to update event');
       }
       setEditingEvent(null);
     } catch (error) {
@@ -298,6 +327,15 @@ export default function EditablePastEvents() {
 
       {isEditing && (
         <div className="absolute top-4 right-4 z-10 flex gap-2">
+          <button
+            onClick={handleAddEvent}
+            className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all font-semibold flex items-center gap-2"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+            Add Event
+          </button>
           <button
             onClick={handleCancel}
             className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all"
@@ -474,7 +512,7 @@ export default function EditablePastEvents() {
         <div className="fixed inset-0 bg-black/50 z-50 overflow-y-auto">
           <div className="min-h-screen flex items-center justify-center p-4">
             <div className="bg-white rounded-lg max-w-2xl w-full my-8 p-6 relative">
-              <h3 className="text-2xl font-bold mb-6">Edit Past Event</h3>
+              <h3 className="text-2xl font-bold mb-6">{editingEvent.id === '__new__' ? 'Add Past Event' : 'Edit Past Event'}</h3>
 
             <div className="space-y-4">
               <p className="text-xs text-gray-500">At least one title (English or Khmer) is required.</p>
@@ -750,7 +788,7 @@ export default function EditablePastEvents() {
                   (!editingEvent.title?.trim() && !editingEvent.title_km?.trim())
                 }
               >
-                {isSaving ? 'Saving...' : 'Save Changes'}
+                {isSaving ? 'Saving...' : editingEvent.id === '__new__' ? 'Add Event' : 'Save Changes'}
               </button>
             </div>
           </div>
