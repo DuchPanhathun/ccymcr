@@ -15,7 +15,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <Image src={LogoImage} alt="CCYMCR Logo" width={100} height={100} />
+              <Image src={LogoImage} alt="CCYMCR Logo" width={100} height={100} unoptimized />
             </div>
             <p className="text-sm leading-relaxed mb-4">
               {isKhmer ? "សមាគមចលនាកុមារនិងយុវជនកម្ពុជាដើម្បីសិទ្ធិកុមារ (ចលនាកុមារ) ជាបណ្តាញ ដែលដឹកនាំដោយយុវជននិងកុមារ ធ្វើការរួមគ្នាដើម្បីលើកកម្ពស់សិទ្ធិកុមារនៅកម្ពុជា។" : "CCYMCR is a Youth- and Child-led Network working to promote Child Rights in Cambodia."}

@@ -113,7 +113,7 @@ export default function Navbar() {
     <header className="bg-white shadow-sm sticky top-0 z-50">
       <div className="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
         <Link className="flex items-center gap-3" href="/">
-          <Image src={LogoImage} alt="CCYMCR Logo" width={100} height={100} />
+          <Image src={LogoImage} alt="CCYMCR Logo" width={100} height={100} priority unoptimized />
         </Link>
 
         <nav className="hidden lg:flex gap-6 items-center">

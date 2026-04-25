@@ -107,9 +107,15 @@ export default function ResourcesPage() {
   }));
 
   useEffect(() => {
-    if (typeof window !== "undefined" && window.location.hash === "#annual-reports") {
-      setActiveTab("reports");
-    }
+    if (typeof window === "undefined") return;
+    const hashToTab: Record<string, "news" | "events" | "gallery" | "reports"> = {
+      "#events": "events",
+      "#gallery": "gallery",
+      "#annual-reports": "reports",
+      "#news": "news",
+    };
+    const tab = hashToTab[window.location.hash];
+    if (tab) setActiveTab(tab);
   }, []);
 
   useEffect(() => {

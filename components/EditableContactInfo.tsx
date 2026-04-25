@@ -284,12 +284,12 @@ export default function EditableContactInfo() {
 
   return (
     <>
-      <div className="flex justify-center ">
+      <div className="flex flex-col lg:flex-row">
         {/* Contact Form */}
-        <section className="py-20 bg-white">
-            <div className="mx-auto max-w-3xl px-6">
+        <section className="py-16 lg:py-20 bg-white w-full lg:w-1/2">
+            <div className="mx-auto max-w-xl lg:max-w-none px-6 lg:px-10">
             <SectionHeading align="left" title={isKhmer ? "ផ្ញើសារមកពួកយើង" : "Send Us a Message"} />
-            <form onSubmit={handleFormSubmit} className="bg-white border border-gray-200 rounded-2xl p-8 shadow-lg">
+            <form onSubmit={handleFormSubmit} className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 shadow-lg">
                 <div className="mb-6">
                 <label className="block text-sm font-semibold text-gray-700 mb-2">{isKhmer ? "ឈ្មោះពេញ *" : "Full Name *"}</label>
                 <input
@@ -364,7 +364,7 @@ export default function EditableContactInfo() {
         </section>
 
         {/* Offices & Office Hours */}
-        <section className="py-20 bg-white relative group">
+        <section className="py-16 lg:py-20 bg-gray-50 lg:bg-white w-full lg:w-1/2 relative group">
             {isAuthenticated && !isEditing && (
             <button
                 onClick={handleEdit}
@@ -388,7 +388,7 @@ export default function EditableContactInfo() {
             </div>
             )}
 
-            <div className="mx-auto max-w-7xl px-6">
+            <div className="mx-auto max-w-xl lg:max-w-none px-6 lg:px-10">
             {isEditing ? (
                 <div className="space-y-8">
                 {/* ===== OFFICES EDIT ===== */}
@@ -569,16 +569,16 @@ export default function EditableContactInfo() {
 
       {/* ===== DISPLAY: SOCIAL MEDIA ===== */}
       {!isEditing && (
-        <section className="py-20 bg-white">
-          <div className="mx-auto max-w-7xl px-6">
-            <div className="bg-gradient-to-br from-primary/5 to-secondary-green/5 rounded-2xl p-12 text-center border border-primary/20">
-              <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-6">
+        <section className="py-16 lg:py-20 bg-white">
+          <div className="mx-auto max-w-5xl px-6">
+            <div className="bg-gradient-to-br from-primary/5 to-secondary-green/5 rounded-2xl p-8 sm:p-12 text-center border border-primary/20">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 mb-6">
                 {isKhmer && d.social_heading_km ? d.social_heading_km : d.social_heading}
               </h2>
               <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
                 {isKhmer && d.social_description_km ? d.social_description_km : d.social_description}
               </p>
-              <div className="flex justify-center gap-4">
+              <div className="flex flex-wrap justify-center gap-4">
                 {d.social_links.map((social, idx) => (
                   <a
                     key={idx}
