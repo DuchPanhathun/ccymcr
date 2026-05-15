@@ -32,6 +32,10 @@ export type PastEventDetailInitial = {
   display_order: number;
   category: string;
   price: string;
+  participants_girls: number | null;
+  participants_boys: number | null;
+  participants_nonbinary: number | null;
+  participants_indigenous: number | null;
 };
 
 type Draft = {
@@ -55,6 +59,10 @@ type Draft = {
   display_order: number;
   category: string;
   price: string;
+  participants_girls: string;
+  participants_boys: string;
+  participants_nonbinary: string;
+  participants_indigenous: string;
 };
 
 function toDraft(row: PastEventDetailInitial): Draft {
@@ -79,6 +87,10 @@ function toDraft(row: PastEventDetailInitial): Draft {
     display_order: row.display_order,
     category: row.category,
     price: row.price,
+    participants_girls: row.participants_girls != null ? String(row.participants_girls) : '',
+    participants_boys: row.participants_boys != null ? String(row.participants_boys) : '',
+    participants_nonbinary: row.participants_nonbinary != null ? String(row.participants_nonbinary) : '',
+    participants_indigenous: row.participants_indigenous != null ? String(row.participants_indigenous) : '',
   };
 }
 
@@ -109,6 +121,10 @@ function eventFromApi(updated: Record<string, unknown>): PastEventDetailInitial 
     display_order: typeof updated.display_order === 'number' ? updated.display_order : Number(updated.display_order) || 0,
     category: String(updated.category ?? ''),
     price: String(updated.price ?? ''),
+    participants_girls: updated.participants_girls != null ? Number(updated.participants_girls) : null,
+    participants_boys: updated.participants_boys != null ? Number(updated.participants_boys) : null,
+    participants_nonbinary: updated.participants_nonbinary != null ? Number(updated.participants_nonbinary) : null,
+    participants_indigenous: updated.participants_indigenous != null ? Number(updated.participants_indigenous) : null,
   };
 }
 
@@ -186,6 +202,10 @@ export default function EditablePastEventDetail({ initialEvent }: { initialEvent
           category: draft.category,
           price: draft.price,
           display_order: draft.display_order,
+          participants_girls: draft.participants_girls !== '' ? Number(draft.participants_girls) : null,
+          participants_boys: draft.participants_boys !== '' ? Number(draft.participants_boys) : null,
+          participants_nonbinary: draft.participants_nonbinary !== '' ? Number(draft.participants_nonbinary) : null,
+          participants_indigenous: draft.participants_indigenous !== '' ? Number(draft.participants_indigenous) : null,
         }),
       });
 
@@ -437,6 +457,40 @@ export default function EditablePastEventDetail({ initialEvent }: { initialEvent
                 </section>
               )}
 
+              {(event.participants_girls != null || event.participants_boys != null || event.participants_nonbinary != null || event.participants_indigenous != null) && (
+                <section className="mb-8">
+                  <h2 className="text-sm font-bold uppercase tracking-wide text-primary mb-3">
+                    {isKhmer ? 'អ្នកចូលរួម' : 'Participants'}
+                  </h2>
+                  <div className="flex flex-wrap gap-x-6 gap-y-2">
+                    {event.participants_girls != null && (
+                      <div className="flex items-center gap-1.5 text-sm text-gray-700">
+                        <span className="font-semibold text-gray-900">{event.participants_girls}</span>
+                        <span>{isKhmer ? 'ក្មេងស្រី' : 'Girls'}</span>
+                      </div>
+                    )}
+                    {event.participants_boys != null && (
+                      <div className="flex items-center gap-1.5 text-sm text-gray-700">
+                        <span className="font-semibold text-gray-900">{event.participants_boys}</span>
+                        <span>{isKhmer ? 'ក្មេងប្រុស' : 'Boys'}</span>
+                      </div>
+                    )}
+                    {event.participants_nonbinary != null && (
+                      <div className="flex items-center gap-1.5 text-sm text-gray-700">
+                        <span className="font-semibold text-gray-900">{event.participants_nonbinary}</span>
+                        <span>{isKhmer ? 'មិនប្រកាន់ភេទ' : 'Non-binary'}</span>
+                      </div>
+                    )}
+                    {event.participants_indigenous != null && (
+                      <div className="flex items-center gap-1.5 text-sm text-gray-700">
+                        <span className="font-semibold text-gray-900">{event.participants_indigenous}</span>
+                        <span>{isKhmer ? 'ជនជាតិដើម' : 'Indigenous'}</span>
+                      </div>
+                    )}
+                  </div>
+                </section>
+              )}
+
               {displayDescription.trim() && (
                 <section className="mb-8">
                   <h2 className="text-lg font-bold text-gray-900 mb-3">
@@ -615,6 +669,56 @@ export default function EditablePastEventDetail({ initialEvent }: { initialEvent
                     className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none resize-none font-khmer"
                     rows={5}
                   />
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-gray-200 space-y-4">
+                <p className="text-sm font-semibold text-gray-800">Participant breakdown — optional</p>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-semibold mb-2">Girls</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={draft.participants_girls}
+                      onChange={(e) => setDraft({ ...draft, participants_girls: e.target.value })}
+                      className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                      placeholder="e.g. 190"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold mb-2">Boys</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={draft.participants_boys}
+                      onChange={(e) => setDraft({ ...draft, participants_boys: e.target.value })}
+                      className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                      placeholder="e.g. 23"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold mb-2">Non-binary</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={draft.participants_nonbinary}
+                      onChange={(e) => setDraft({ ...draft, participants_nonbinary: e.target.value })}
+                      className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                      placeholder="e.g. 3"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold mb-2">Indigenous</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={draft.participants_indigenous}
+                      onChange={(e) => setDraft({ ...draft, participants_indigenous: e.target.value })}
+                      className="w-full px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
+                      placeholder="e.g. 23"
+                    />
+                  </div>
                 </div>
               </div>
 

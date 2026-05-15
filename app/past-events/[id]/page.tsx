@@ -56,6 +56,10 @@ export default async function PastEventDetailPage({ params }: { params: Promise<
     display_order: typeof row.display_order === 'number' ? row.display_order : Number(row.display_order) || 0,
     category: String(row.category ?? 'Past Event'),
     price: String(row.price ?? ''),
+    participants_girls: row.participants_girls != null ? Number(row.participants_girls) : null,
+    participants_boys: row.participants_boys != null ? Number(row.participants_boys) : null,
+    participants_nonbinary: row.participants_nonbinary != null ? Number(row.participants_nonbinary) : null,
+    participants_indigenous: row.participants_indigenous != null ? Number(row.participants_indigenous) : null,
   };
 
   return <EditablePastEventDetail initialEvent={initialEvent} />;

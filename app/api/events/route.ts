@@ -73,6 +73,10 @@ export async function POST(request: Request) {
     goal,
     display_order,
     date_sort,
+    participants_girls,
+    participants_boys,
+    participants_nonbinary,
+    participants_indigenous,
   } = body;
   const collageUrls = collageUrlsFromBody(body);
   const km = kmFieldsFromBody(body as Record<string, unknown>);
@@ -94,6 +98,10 @@ export async function POST(request: Request) {
       goal,
       display_order,
       date_sort,
+      participants_girls: participants_girls ?? null,
+      participants_boys: participants_boys ?? null,
+      participants_nonbinary: participants_nonbinary ?? null,
+      participants_indigenous: participants_indigenous ?? null,
       ...km,
       updated_by: user.id,
     })
@@ -131,6 +139,10 @@ export async function PUT(request: Request) {
     goal,
     display_order,
     date_sort,
+    participants_girls,
+    participants_boys,
+    participants_nonbinary,
+    participants_indigenous,
   } = body;
   const collageUrls = collageUrlsFromBody(body);
   const km = kmFieldsFromBody(body as Record<string, unknown>);
@@ -152,6 +164,10 @@ export async function PUT(request: Request) {
       goal,
       display_order,
       date_sort,
+      participants_girls: participants_girls ?? null,
+      participants_boys: participants_boys ?? null,
+      participants_nonbinary: participants_nonbinary ?? null,
+      participants_indigenous: participants_indigenous ?? null,
       ...km,
       updated_at: new Date().toISOString(),
       updated_by: user.id,
