@@ -217,7 +217,7 @@ export default function EditablePastEvents() {
           date_sort: savedEvent.date_sort,
         };
         if (isNew) {
-          setEvents([...events, mapped]);
+          setEvents([mapped, ...events]);
         } else {
           setEvents(events.map((e) => (e.id === mapped.id ? mapped : e)));
         }

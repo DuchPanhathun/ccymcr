@@ -466,25 +466,25 @@ export default function EditablePastEventDetail({ initialEvent }: { initialEvent
                     {event.participants_girls != null && (
                       <div className="flex items-center gap-1.5 text-sm text-gray-700">
                         <span className="font-semibold text-gray-900">{event.participants_girls}</span>
-                        <span>{isKhmer ? 'ក្មេងស្រី' : 'Girls'}</span>
+                        <span>{isKhmer ? 'ស្រី' : 'Girls'}</span>
                       </div>
                     )}
                     {event.participants_boys != null && (
                       <div className="flex items-center gap-1.5 text-sm text-gray-700">
                         <span className="font-semibold text-gray-900">{event.participants_boys}</span>
-                        <span>{isKhmer ? 'ក្មេងប្រុស' : 'Boys'}</span>
+                        <span>{isKhmer ? 'ប្រុស' : 'Boys'}</span>
                       </div>
                     )}
                     {event.participants_nonbinary != null && (
                       <div className="flex items-center gap-1.5 text-sm text-gray-700">
                         <span className="font-semibold text-gray-900">{event.participants_nonbinary}</span>
-                        <span>{isKhmer ? 'មិនប្រកាន់ភេទ' : 'Non-binary'}</span>
+                        <span>{isKhmer ? 'អ្នកប្លែងយេនឌ័រ' : 'Non-binary'}</span>
                       </div>
                     )}
                     {event.participants_indigenous != null && (
                       <div className="flex items-center gap-1.5 text-sm text-gray-700">
                         <span className="font-semibold text-gray-900">{event.participants_indigenous}</span>
-                        <span>{isKhmer ? 'ជនជាតិដើម' : 'Indigenous'}</span>
+                        <span>{isKhmer ? 'សុំមិនឆ្លើយ' : 'Not Prefer to say'}</span>
                       </div>
                     )}
                   </div>

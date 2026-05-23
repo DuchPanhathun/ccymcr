@@ -35,11 +35,13 @@ export async function GET(request: Request) {
   
   if (filter === 'upcoming') {
     query = query.gte('date_sort', today);
+    query = query.order('display_order', { ascending: true });
   } else if (filter === 'past') {
     query = query.lt('date_sort', today);
+    query = query.order('date_sort', { ascending: false, nullsFirst: false });
+  } else {
+    query = query.order('display_order', { ascending: true });
   }
-  
-  query = query.order('display_order', { ascending: true });
 
   const { data, error } = await query;
 
