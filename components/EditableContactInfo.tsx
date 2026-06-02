@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import emailjs from "@emailjs/browser";
 import SectionHeading from "@/components/SectionHeading";
 import { useSiteLanguage } from "@/lib/useSiteLanguage";
 import { createBrowserClient } from "@supabase/ssr";
@@ -90,6 +91,9 @@ export default function EditableContactInfo() {
   const [editForm, setEditForm] = useState<ContactContent | null>(null);
   const [formData, setFormData] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
+  const [isSendingForm, setIsSendingForm] = useState(false);
+  const [formError, setFormError] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const language = useSiteLanguage();
   const isKhmer = language === "km";
 
@@ -228,9 +232,26 @@ export default function EditableContactInfo() {
     setEditForm({ ...editForm, social_links: editForm.social_links.filter((_, i) => i !== idx) });
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    if (!formRef.current) return;
+    setIsSendingForm(true);
+    setFormError(false);
+    try {
+      await emailjs.sendForm(
+        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID!,
+        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID!,
+        formRef.current,
+        { publicKey: process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY! }
+      );
+      setSubmitted(true);
+      setFormData({ name: "", email: "", phone: "", subject: "", message: "" });
+    } catch (err) {
+      console.error("EmailJS error:", err);
+      setFormError(true);
+    } finally {
+      setIsSendingForm(false);
+    }
   };
 
   if (submitted) {
@@ -289,11 +310,12 @@ export default function EditableContactInfo() {
         <section className="py-16 lg:py-20 bg-white w-full lg:w-1/2">
             <div className="mx-auto max-w-xl lg:max-w-none px-6 lg:px-10">
             <SectionHeading align="left" title={isKhmer ? "ផ្ញើសារមកពួកយើង" : "Send Us a Message"} />
-            <form onSubmit={handleFormSubmit} className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 shadow-lg">
+            <form ref={formRef} onSubmit={handleFormSubmit} className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 shadow-lg">
                 <div className="mb-6">
                 <label className="block text-sm font-semibold text-gray-700 mb-2">{isKhmer ? "ឈ្មោះពេញ *" : "Full Name *"}</label>
                 <input
                     type="text"
+                    name="from_name"
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -306,6 +328,7 @@ export default function EditableContactInfo() {
                     <label className="block text-sm font-semibold text-gray-700 mb-2">{isKhmer ? "អ៊ីមែល *" : "Email *"}</label>
                     <input
                     type="email"
+                    name="from_email"
                     required
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -316,6 +339,7 @@ export default function EditableContactInfo() {
                     <label className="block text-sm font-semibold text-gray-700 mb-2">{isKhmer ? "ទូរស័ព្ទ" : "Phone"}</label>
                     <input
                     type="tel"
+                    name="phone"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-blue"
@@ -326,25 +350,27 @@ export default function EditableContactInfo() {
                 <div className="mb-6">
                 <label className="block text-sm font-semibold text-gray-700 mb-2">{isKhmer ? "ប្រធានបទ *" : "Subject *"}</label>
                 <select
+                    name="subject"
                     required
                     value={formData.subject}
                     onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-blue text-gray-900"
                 >
                     <option value="">{isKhmer ? "ជ្រើសរើសប្រធានបទ" : "Select a subject"}</option>
-                    <option value="general">{isKhmer ? "សំណួរទូទៅ" : "General Inquiry"}</option>
-                    <option value="donate">{isKhmer ? "សំណួរអំពីការបរិច្ចាគ" : "Donation Questions"}</option>
-                    <option value="volunteer">{isKhmer ? "ឱកាសស្ម័គ្រចិត្ត" : "Volunteer Opportunities"}</option>
-                    <option value="partnership">{isKhmer ? "សំណួរអំពីភាពជាដៃគូ" : "Partnership Inquiry"}</option>
-                    <option value="media">{isKhmer ? "ប្រព័ន្ធផ្សព្វផ្សាយ និងសារព័ត៌មាន" : "Media & Press"}</option>
-                    <option value="programs">{isKhmer ? "ព័ត៌មានកម្មវិធី" : "Program Information"}</option>
-                    <option value="other">{isKhmer ? "ផ្សេងទៀត" : "Other"}</option>
+                    <option value="General Inquiry">{isKhmer ? "សំណួរទូទៅ" : "General Inquiry"}</option>
+                    <option value="Donation Questions">{isKhmer ? "សំណួរអំពីការបរិច្ចាគ" : "Donation Questions"}</option>
+                    <option value="Volunteer Opportunities">{isKhmer ? "ឱកាសស្ម័គ្រចិត្ត" : "Volunteer Opportunities"}</option>
+                    <option value="Partnership Inquiry">{isKhmer ? "សំណួរអំពីភាពជាដៃគូ" : "Partnership Inquiry"}</option>
+                    <option value="Media & Press">{isKhmer ? "ប្រព័ន្ធផ្សព្វផ្សាយ និងសារព័ត៌មាន" : "Media & Press"}</option>
+                    <option value="Program Information">{isKhmer ? "ព័ត៌មានកម្មវិធី" : "Program Information"}</option>
+                    <option value="Other">{isKhmer ? "ផ្សេងទៀត" : "Other"}</option>
                 </select>
                 </div>
 
                 <div className="mb-6">
                 <label className="block text-sm font-semibold text-gray-700 mb-2">{isKhmer ? "សារ *" : "Message *"}</label>
                 <textarea
+                    name="message"
                     required
                     rows={6}
                     value={formData.message}
@@ -353,11 +379,18 @@ export default function EditableContactInfo() {
                 />
                 </div>
 
+                {formError && (
+                <p className="mb-4 text-sm text-red-600 text-center">
+                    {isKhmer ? "ការផ្ញើបានបរាជ័យ។ សូមព្យាយាមម្ដងទៀត។" : "Failed to send. Please try again."}
+                </p>
+                )}
+
                 <button
                 type="submit"
-                className="w-full py-4 bg-primary text-white font-bold rounded-lg shadow-lg hover:bg-[#0d8a40] transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue"
+                disabled={isSendingForm}
+                className="w-full py-4 bg-primary text-white font-bold rounded-lg shadow-lg hover:bg-[#0d8a40] transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                {isKhmer ? "ផ្ញើសារ" : "Send Message"}
+                {isSendingForm ? (isKhmer ? "កំពុងផ្ញើ..." : "Sending...") : (isKhmer ? "ផ្ញើសារ" : "Send Message")}
                 </button>
             </form>
             </div>
