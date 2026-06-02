@@ -10,6 +10,7 @@ import EditableBeforeAfter from "@/components/EditableBeforeAfter";
 import EditableTimeline from "@/components/EditableTimeline";
 import EditableTeam from "@/components/EditableTeam";
 import EditablePartners from "@/components/EditablePartners";
+import AboutContactForm from "@/components/AboutContactForm";
 import FadeInSection from "@/components/FadeInSection";
 
 export const metadata: Metadata = {
@@ -63,6 +64,10 @@ export default function AboutPage() {
 
       <FadeInSection>
         <EditablePartners />
+      </FadeInSection>
+
+      <FadeInSection>
+        <AboutContactForm />
       </FadeInSection>
     </>
   );
