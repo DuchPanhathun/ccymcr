@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import SectionHeading from "@/components/SectionHeading";
+import DocumentLinkInput from "@/components/DocumentLinkInput";
+import { isLocalFileLink } from "@/lib/articleLink";
 import Link from "next/link";
 import {
   DEFAULT_TRANSPARENCY_PAGE,
@@ -35,6 +37,13 @@ function parseHighlights(raw: unknown): string[] {
     }
   }
   return [];
+}
+
+/** Applied on save only: trimming while typing would swallow spaces and new lines. */
+function cleanHighlights(raw: unknown): string[] {
+  return parseHighlights(raw)
+    .map((s) => s.trim())
+    .filter(Boolean);
 }
 
 function deepClone<T>(x: T): T {
@@ -101,6 +110,7 @@ export default function ResourcesTransparencyTab({
 
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [pendingUploads, setPendingUploads] = useState(0);
   const [pageDraft, setPageDraft] = useState<TransparencyPageContent>(DEFAULT_TRANSPARENCY_PAGE);
   const [reportsDraft, setReportsDraft] = useState<ReportDraft[]>([]);
   const [docsDraft, setDocsDraft] = useState<DocDraft[]>([]);
@@ -170,7 +180,12 @@ export default function ResourcesTransparencyTab({
       }
 
       for (const r of reportsDraft) {
-        const { _isNew, ...rest } = r;
+        const { _isNew, ...draft } = r;
+        const rest = {
+          ...draft,
+          highlights: cleanHighlights(draft.highlights),
+          highlights_km: cleanHighlights(draft.highlights_km),
+        };
         if (_isNew) {
           const { id: _id, ...insertBody } = rest;
           const res = await fetch("/api/annual-reports", {
@@ -237,6 +252,11 @@ export default function ResourcesTransparencyTab({
 
   const displayReports = isEditing ? reportsDraft : annualReports;
   const displayDocs = isEditing ? docsDraft : financialDocuments;
+  const hasLocalFileLink = reportsDraft.some(
+    (r) => isLocalFileLink(r.pdf_url ?? "") || isLocalFileLink(r.online_url ?? "")
+  );
+  const trackUpload = (uploading: boolean) =>
+    setPendingUploads((n) => n + (uploading ? 1 : -1));
 
   const inputClass =
     "w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none text-sm text-gray-900";
@@ -306,10 +326,10 @@ export default function ResourcesTransparencyTab({
               <button
                 type="button"
                 onClick={saveAll}
-                disabled={isSaving}
+                disabled={isSaving || pendingUploads > 0 || hasLocalFileLink}
                 className="px-4 py-2 bg-primary text-white font-semibold rounded-lg hover:bg-[#0d8a40] disabled:opacity-50"
               >
-                {isSaving ? "Saving…" : "Save all"}
+                {isSaving ? "Saving…" : pendingUploads > 0 ? "Uploading…" : "Save all"}
               </button>
             </>
           )}
@@ -335,13 +355,17 @@ export default function ResourcesTransparencyTab({
                 const highlightsKm = parseHighlights(report.highlights_km);
                 const highlights =
                   !isEditing && isKhmer && highlightsKm.length > 0 ? highlightsKm : highlightsEn;
+                const usableLink = (url: string | null) =>
+                  url && !isLocalFileLink(url) ? url : null;
+                const pdfUrl = usableLink(report.pdf_url);
+                // An uploaded PDF can be viewed online without a separate link
+                const viewUrl = usableLink(report.online_url) ?? pdfUrl;
 
                 if (isEditing) {
                   const rd = report as ReportDraft;
-                  const idx = reportsDraft.findIndex((x) => x.id === rd.id);
                   const update = (patch: Partial<ReportDraft>) => {
                     setReportsDraft((prev) =>
-                      prev.map((x, i) => (i === idx ? { ...x, ...patch } : x))
+                      prev.map((x) => (x.id === rd.id ? { ...x, ...patch } : x))
                     );
                   };
                   return (
@@ -426,14 +450,7 @@ export default function ResourcesTransparencyTab({
                         <textarea
                           className={`${inputClass} min-h-[100px] font-mono text-xs`}
                           value={parseHighlights(rd.highlights).join("\n")}
-                          onChange={(e) =>
-                            update({
-                              highlights: e.target.value
-                                .split("\n")
-                                .map((s) => s.trim())
-                                .filter(Boolean),
-                            })
-                          }
+                          onChange={(e) => update({ highlights: e.target.value.split("\n") })}
                         />
                       </div>
                       <div>
@@ -443,36 +460,29 @@ export default function ResourcesTransparencyTab({
                         <textarea
                           className={`${inputClass} min-h-[100px] font-mono text-xs`}
                           value={parseHighlights(rd.highlights_km).join("\n")}
-                          onChange={(e) =>
-                            update({
-                              highlights_km: e.target.value
-                                .split("\n")
-                                .map((s) => s.trim())
-                                .filter(Boolean),
-                            })
-                          }
+                          onChange={(e) => update({ highlights_km: e.target.value.split("\n") })}
                           lang="km"
                         />
                       </div>
-                      <div className="grid sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="text-xs text-gray-600">PDF URL</label>
-                          <input
-                            className={inputClass}
-                            value={rd.pdf_url ?? ""}
-                            onChange={(e) => update({ pdf_url: e.target.value || null })}
-                            placeholder="https://..."
-                          />
-                        </div>
-                        <div>
-                          <label className="text-xs text-gray-600">View online URL</label>
-                          <input
-                            className={inputClass}
-                            value={rd.online_url ?? ""}
-                            onChange={(e) => update({ online_url: e.target.value || null })}
-                            placeholder="https://..."
-                          />
-                        </div>
+                      <div>
+                        <label className="text-xs text-gray-600">PDF file</label>
+                        <DocumentLinkInput
+                          folder="annual-reports"
+                          value={rd.pdf_url ?? ""}
+                          onChange={(url) => update({ pdf_url: url || null })}
+                          onUploadingChange={trackUpload}
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs text-gray-600">
+                          View online link (optional, uses the PDF file if empty)
+                        </label>
+                        <DocumentLinkInput
+                          folder="annual-reports"
+                          value={rd.online_url ?? ""}
+                          onChange={(url) => update({ online_url: url || null })}
+                          onUploadingChange={trackUpload}
+                        />
                       </div>
                     </div>
                   );
@@ -505,9 +515,9 @@ export default function ResourcesTransparencyTab({
                       </div>
 
                       <div className="flex flex-col justify-center gap-4">
-                        {report.pdf_url ? (
+                        {pdfUrl ? (
                           <a
-                            href={report.pdf_url}
+                            href={pdfUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="w-full px-6 py-3 bg-primary text-white font-semibold rounded-lg hover:bg-[#0d8a40] transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue flex items-center justify-center gap-2"
@@ -542,9 +552,9 @@ export default function ResourcesTransparencyTab({
                         {report.pdf_size ? (
                           <p className="text-center text-sm text-gray-500">{report.pdf_size}</p>
                         ) : null}
-                        {report.online_url ? (
+                        {viewUrl ? (
                           <a
-                            href={report.online_url}
+                            href={viewUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-secondary-blue font-medium text-sm hover:underline text-center"

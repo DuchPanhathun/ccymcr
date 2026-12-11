@@ -15,6 +15,8 @@ import { createBrowserClient } from '@supabase/ssr';
 import { useEffect } from "react";
 import { useSiteLanguage } from "@/lib/useSiteLanguage";
 import FadeInSection from "@/components/FadeInSection";
+import { isDocumentLink, isLocalFileLink } from "@/lib/articleLink";
+import DocumentLinkInput from "@/components/DocumentLinkInput";
 import type {
   AnnualReportRow,
   FinancialDocumentRow,
@@ -279,7 +281,7 @@ export default function ResourcesPage() {
       description: '',
       badge: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
       badge_color: 'blue',
-      link: '/news/',
+      link: '',
       image_url: '',
       author: 'CCYMCR Team',
       read_time: '5 min read',
@@ -359,36 +361,6 @@ export default function ResourcesPage() {
     }
   };
 
-  const handleArticleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !editingArticle) return;
-
-    setIsUploadingFile(true);
-    try {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
-      const filePath = `article-files/${fileName}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('public-images')
-        .upload(filePath, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data } = supabase.storage
-        .from('public-images')
-        .getPublicUrl(filePath);
-
-      setEditingArticle({ ...editingArticle, link: data.publicUrl });
-    } catch (error) {
-      console.error('Error uploading file:', error);
-      alert('Failed to upload file');
-    } finally {
-      setIsUploadingFile(false);
-      if (e.target) e.target.value = '';
-    }
-  };
-
   // const handleImageUpload = async (file: File) => {
   //   if (!editingArticle) return;
 
@@ -435,6 +407,38 @@ export default function ResourcesPage() {
     isKhmer && a.author_km?.trim() ? a.author_km : a.author;
   const articleReadTime = (a: Article) =>
     isKhmer && a.read_time_km?.trim() ? a.read_time_km : a.read_time;
+
+  const renderArticleButton = (article: Article) => {
+    const base = "w-full px-6 py-3 font-semibold rounded-lg flex items-center justify-center gap-2";
+    const active = `${base} bg-primary text-white hover:bg-[#0d8a40] transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue`;
+
+    if (isLocalFileLink(article.link)) {
+      return (
+        <button type="button" disabled className={`${base} bg-gray-200 text-gray-500 cursor-not-allowed`}>
+          File not available
+        </button>
+      );
+    }
+
+    const isDocument = isDocumentLink(article.link);
+    return (
+      <Link
+        href={article.link}
+        {...(isDocument ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        className={active}
+      >
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+          />
+        </svg>
+        {isDocument ? "View Document" : "Read Article"}
+      </Link>
+    );
+  };
 
   const tabs = [
     { id: "news" as const, label: isKhmer ? "អត្ថបទព័ត៌មាន" : "Newsletters" },
@@ -581,20 +585,7 @@ export default function ResourcesPage() {
                             </div>
 
                             <div className="flex flex-col justify-center gap-4">
-                              <Link
-                                href={article.link}
-                                className="w-full px-6 py-3 bg-primary text-white font-semibold rounded-lg hover:bg-[#0d8a40] transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue flex items-center justify-center gap-2"
-                              >
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                  />
-                                </svg>
-                                Read Article
-                              </Link>
+                              {renderArticleButton(article)}
                               {articleBadge(article) && (
                                 <p className="text-center text-sm text-gray-500">{articleBadge(article)}</p>
                               )}
@@ -676,20 +667,7 @@ export default function ResourcesPage() {
                             </div>
 
                             <div className="flex flex-col justify-center gap-4">
-                              <Link
-                                href={article.link}
-                                className="w-full px-6 py-3 bg-primary text-white font-semibold rounded-lg hover:bg-[#0d8a40] transition-all focus:outline-none focus:ring-2 focus:ring-secondary-blue flex items-center justify-center gap-2"
-                              >
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                  />
-                                </svg>
-                                Read Article
-                              </Link>
+                              {renderArticleButton(article)}
                               {articleBadge(article) && (
                                 <p className="text-center text-sm text-gray-500">{articleBadge(article)}</p>
                               )}
@@ -901,48 +879,16 @@ export default function ResourcesPage() {
 
                       <div>
                         <label className="block text-sm font-semibold mb-2">Link / File</label>
-                        <div className="flex gap-2">
-                          <input
-                            type="text"
-                            value={editingArticle.link}
-                            onChange={(e) => setEditingArticle({ ...editingArticle, link: e.target.value })}
-                            className="flex-1 px-4 py-2 border-2 border-gray-300 rounded-lg focus:border-primary focus:outline-none"
-                            placeholder="Paste URL or upload a file →"
-                          />
-                          <label className={`cursor-pointer flex-shrink-0 flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-all ${isUploadingFile ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-primary text-white hover:bg-[#0d8a40]'}`}>
-                            {isUploadingFile ? (
-                              <>
-                                <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                                </svg>
-                                Uploading…
-                              </>
-                            ) : (
-                              <>
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                                </svg>
-                                Upload File
-                              </>
-                            )}
-                            <input
-                              type="file"
-                              accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.webp"
-                              onChange={handleArticleFileUpload}
-                              disabled={isUploadingFile}
-                              className="hidden"
-                            />
-                          </label>
-                        </div>
-                        {editingArticle.link && editingArticle.link.includes('supabase') && (
-                          <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
-                            <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                              <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                            </svg>
-                            File uploaded successfully
-                          </p>
-                        )}
+                        <DocumentLinkInput
+                          folder="article-files"
+                          value={editingArticle.link}
+                          onChange={(link) =>
+                            setEditingArticle((prev) =>
+                              prev?.id === editingArticle.id ? { ...prev, link } : prev
+                            )
+                          }
+                          onUploadingChange={setIsUploadingFile}
+                        />
                       </div>
 
                       <div>
@@ -972,7 +918,7 @@ export default function ResourcesPage() {
                       <button
                         onClick={handleSaveArticle}
                         className="flex-1 px-6 py-3 bg-primary text-white rounded-lg hover:bg-[#0d8a40] transition-all font-semibold disabled:opacity-50"
-                        disabled={isSaving || !editingArticle.title}
+                        disabled={isSaving || isUploadingFile || !editingArticle.title || isLocalFileLink(editingArticle.link)}
                       >
                         {isSaving ? 'Saving...' : isAdding ? 'Add Article' : 'Save Changes'}
                       </button>

@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { isLocalFileLink, LOCAL_FILE_LINK_MESSAGE } from '@/lib/articleLink';
 import { NextResponse } from 'next/server';
 
 export async function GET() {
@@ -46,6 +47,10 @@ export async function POST(request: Request) {
     author_km,
     read_time_km,
   } = body;
+
+  if (typeof link === 'string' && isLocalFileLink(link)) {
+    return NextResponse.json({ error: LOCAL_FILE_LINK_MESSAGE }, { status: 400 });
+  }
 
   const { data, error } = await supabase
     .from('news_stories')
@@ -110,6 +115,10 @@ export async function PUT(request: Request) {
     author_km,
     read_time_km,
   } = body;
+
+  if (typeof link === 'string' && isLocalFileLink(link)) {
+    return NextResponse.json({ error: LOCAL_FILE_LINK_MESSAGE }, { status: 400 });
+  }
 
   const { data, error } = await supabase
     .from('news_stories')
